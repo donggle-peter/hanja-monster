@@ -1,0 +1,17 @@
+{
+  "name": "글자 몬스터",
+  "short_name": "글자몬",
+  "description": "뜻과 음을 불러 한자 몬스터를 잡는 모험 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#23252b",
+  "theme_color": "#23252b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

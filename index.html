@@ -1,0 +1,1656 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<style>.wrap{padding-top:max(8px,env(safe-area-inset-top,0px))!important;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))!important}</style>
+<meta name="theme-color" content="#23252b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="글자몬">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>글자 몬스터</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap">
+<style>
+/* Layout: one handheld-style column. 320x288 low-res canvas scaled up pixelated with a dot grid on top. Colour by default, optional 4-colour retro palettes. */
+:root {
+  --body: #23252b;
+  --bezel: #3a3d46;
+  --btn: #5b2f45;
+  --btn-hi: #7a3d5c;
+  --pad: #16171b;
+  --label: #a9adb8;
+  --f-ui: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--body); color: var(--label); font-family: var(--f-ui); overflow-x: hidden; }
+.wrap {
+  min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px 20px;
+}
+.bezel { width: 100%; max-width: 640px; background: var(--bezel); border-radius: 14px 14px 40px 14px; padding: 14px; box-sizing: border-box; }
+.screen { position: relative; width: 100%; aspect-ratio: 320 / 288; max-width: 100%; background: #000; }
+canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.screen::after { /* 점점이 보이는 LCD 격자 */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(0,0,0,.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,0,0,.14) 1px, transparent 1px);
+  background-size: calc(100% / 320) calc(100% / 288);
+}
+.screen.nogrid::after { display: none; }
+.bezel .brand { margin-top: 8px; font-weight: 900; font-size: 13px; letter-spacing: .3em; color: var(--label); font-style: italic; }
+.controls { width: 100%; max-width: 640px; display: flex; justify-content: space-between; align-items: center; gap: 12px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.dpad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }
+.dpad button, .ab button, .sys button { border: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.dpad button { background: var(--pad); color: #555; font-size: 16px; }
+.dpad .u { grid-area: 1 / 2; border-radius: 6px 6px 0 0; } .dpad .l { grid-area: 2 / 1; border-radius: 6px 0 0 6px; }
+.dpad .r { grid-area: 2 / 3; border-radius: 0 6px 6px 0; } .dpad .d { grid-area: 3 / 2; border-radius: 0 0 6px 6px; }
+.dpad .c { grid-area: 2 / 2; background: var(--pad); }
+.ab { display: flex; gap: 14px; transform: rotate(-18deg); }
+.ab button { width: 60px; height: 60px; border-radius: 50%; background: var(--btn); color: #e6c9d6; font-weight: 900; font-size: 18px; box-shadow: 0 4px 0 #2c1621; }
+.ab button:active, .ab button.on { background: var(--btn-hi); transform: translateY(2px); box-shadow: 0 2px 0 #2c1621; }
+.dpad button:active, .dpad button.on { background: #000; }
+.sys { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.sys button { background: var(--pad); color: var(--label); border-radius: 99px; padding: 5px 14px; font-size: 12px; font-family: var(--f-ui); font-weight: 700; }
+.help { max-width: 640px; font-size: 13px; line-height: 1.7; text-align: center; margin: 0; }
+.help kbd { background: var(--pad); border-radius: 4px; padding: 1px 6px; font-family: var(--f-ui); font-size: 12px; color: #ddd; }
+button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
+@media (max-width: 380px) { .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); } .ab button { width: 52px; height: 52px; } }
+/* 핸드폰: 한 화면에 화면+버튼이 다 들어오게, 확대·스크롤·길게 누르기 막기 */
+.wrap { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dpad { touch-action: none; }
+@media (pointer: coarse) {
+  html, body { overflow: hidden; overscroll-behavior: none; }
+  .wrap { height: 100%; min-height: 0; justify-content: space-between; gap: 10px; padding-block: 8px 14px; }
+  .bezel { max-width: min(640px, calc((100dvh - 290px) * 1.11 + 28px)); padding: 10px; border-radius: 12px 12px 30px 12px; }
+  .bezel .brand { display: none; }
+  .help { display: none; }
+  .dpad { grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); }
+  .dpad button { font-size: 18px; }
+  .ab { gap: 16px; }
+  .ab button { width: 70px; height: 70px; font-size: 22px; }
+  .controls { padding-inline: 6px; box-sizing: border-box; }
+}
+/* 가로로 눕히면: 왼쪽 십자키 · 가운데 화면 · 오른쪽 A/B */
+@media (pointer: coarse) and (orientation: landscape) {
+  .wrap { flex-direction: row; justify-content: center; align-items: center; gap: 18px; padding-block: 6px; }
+  .controls { display: contents; }
+  .dpad { order: 1; }
+  .bezel { order: 2; width: auto; height: calc(100dvh - 12px); max-width: none; aspect-ratio: 340 / 308; padding: 8px; }
+  .screen { height: 100%; width: auto; }
+  .ab { order: 3; flex-direction: column-reverse; transform: none; }
+  .sys { position: fixed; right: max(8px, env(safe-area-inset-right, 0px)); top: 6px; flex-direction: column; gap: 6px; }
+  .sys button { padding: 4px 10px; font-size: 11px; }
+}
+</style>
+
+<div class="wrap">
+  <div class="bezel">
+    <div class="screen"><canvas id="cv" width="320" height="288" aria-label="글자 몬스터 게임 화면"></canvas></div>
+    <div class="brand">HANJA MONSTER · 글자 몬스터 수집</div>
+  </div>
+  <div class="controls">
+    <div class="dpad" id="dpad">
+      <button class="u" data-dir="up" aria-label="위">▲</button>
+      <button class="l" data-dir="left" aria-label="왼쪽">◀</button>
+      <span class="c"></span>
+      <button class="r" data-dir="right" aria-label="오른쪽">▶</button>
+      <button class="d" data-dir="down" aria-label="아래">▼</button>
+    </div>
+    <div class="ab"><button data-btn="b" aria-label="B 버튼">B</button><button data-btn="a" aria-label="A 버튼">A</button></div>
+  </div>
+  <div class="sys"><button data-btn="menu">메뉴</button><button id="palbtn">화면 색 바꾸기</button><button id="sndbtn">소리 끄기</button></div>
+  <p class="help">이동 <kbd>← ↑ → ↓</kbd> · 확인 <kbd>Z</kbd> <kbd>Enter</kbd> · 취소·메뉴 <kbd>X</kbd> <kbd>Esc</kbd> · 메뉴 <kbd>M</kbd> · 퀴즈 답 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></p>
+</div>
+
+<script>
+// ===== 글자 몬스터 =====
+// t = 오행 속성(木火土金水) 또는 人. evo = 진화하는 글자, st = 진화 단계
+const MON = {
+  '木': { h: '나무 목', t: '木', evo: '林' },
+  '林': { h: '수풀 림', t: '木', evo: '森', st: 1, why: '나무(木)가 둘 모이면 수풀(林)!' },
+  '森': { h: '빽빽할 삼', t: '木', st: 2, why: '나무(木)가 셋이면 빽빽한 숲(森)!' },
+  '火': { h: '불 화', t: '火', evo: '炎' },
+  '炎': { h: '불꽃 염', t: '火', evo: '焱', st: 1, why: '불(火) 위에 불(火)! 활활 불꽃(炎)!' },
+  '焱': { h: '불꽃 염', t: '火', st: 2, why: '불(火)이 셋! 이글이글 큰 불꽃(焱)!' },
+  '水': { h: '물 수', t: '水', evo: '氷' },
+  '氷': { h: '얼음 빙', t: '水', evo: '淼', st: 1, why: '물(水)에 점 하나! 꽁꽁 얼음(氷)!' },
+  '淼': { h: '아득할 묘', t: '水', st: 2, why: '물(水)이 셋! 끝없이 넓은 물(淼)!' },
+  '日': { h: '날 일', t: '火', evo: '昌' },
+  '昌': { h: '창성할 창', t: '火', evo: '晶', st: 1, why: '해(日)가 둘! 크게 번성할 창(昌)!' },
+  '晶': { h: '맑을 정', t: '火', st: 2, why: '해(日)가 셋! 반짝반짝 맑을 정(晶)!' },
+  '月': { h: '달 월', t: '水' }, '雨': { h: '비 우', t: '水' }, '魚': { h: '물고기 어', t: '水' },
+  '竹': { h: '대 죽', t: '木' }, '花': { h: '꽃 화', t: '木' }, '鳥': { h: '새 조', t: '木' },
+  '土': { h: '흙 토', t: '土' }, '田': { h: '밭 전', t: '土' }, '牛': { h: '소 우', t: '土' },
+  '石': { h: '돌 석', t: '土', evo: '磊' },
+  '磊': { h: '돌무더기 뢰', t: '土', st: 1, why: '돌(石)이 셋! 높이 쌓인 돌무더기(磊)!' },
+  '山': { h: '메 산', t: '土' }, '馬': { h: '말 마', t: '火' }, '金': { h: '쇠 금', t: '金' }, '刀': { h: '칼 도', t: '金' },
+  '車': { h: '수레 거', t: '金', evo: '轟' },
+  '轟': { h: '울릴 굉', t: '金', st: 1, why: '수레(車)가 셋! 우르릉 쾅, 울릴 굉(轟)!' },
+  '口': { h: '입 구', t: '人', evo: '品' },
+  '品': { h: '물건 품', t: '人', st: 1, why: '입(口)이 셋! 여러 가지 물건, 품(品)!' },
+  '人': { h: '사람 인', t: '人' }, '力': { h: '힘 력', t: '人' }, '足': { h: '발 족', t: '人' },
+  '手': { h: '손 수', t: '人' }, '心': { h: '마음 심', t: '人' }, '大': { h: '큰 대', t: '人' },
+  '王': { h: '임금 왕', t: '人', rare: 1 }, '天': { h: '하늘 천', t: '人', rare: 1 },
+  '忘': { h: '잊을 망', t: '人', st: 2, rare: 1, boss: 1 }
+};
+// 더 많은 글자 몬스터: 속성별 '글자:훈음' 목록
+const EXTRA = {
+  '木': '東:동녘 동,春:봄 춘,靑:푸를 청,草:풀 초,葉:잎 엽,根:뿌리 근,松:소나무 송,果:실과 과,米:쌀 미,麥:보리 맥,禾:벼 화,風:바람 풍,生:날 생,本:근본 본,末:끝 말,村:마을 촌,校:학교 교,植:심을 식,樹:나무 수,菜:나물 채,茶:차 다,藥:약 약,英:꽃부리 영,羽:깃 우,角:뿔 각,鹿:사슴 록',
+  '火': '南:남녘 남,夏:여름 하,赤:붉을 적,光:빛 광,明:밝을 명,熱:더울 열,炭:숯 탄,燈:등 등,午:낮 오,晝:낮 주,時:때 시,朝:아침 조,早:이를 조,星:별 성,血:피 혈,羊:양 양,美:아름다울 미,煙:연기 연,灰:재 회,晴:갤 청,暖:따뜻할 난,昨:어제 작,虎:범 호',
+  '土': '中:가운데 중,黃:누를 황,地:땅 지,野:들 야,里:마을 리,場:마당 장,城:재 성,堂:집 당,基:터 기,岩:바위 암,島:섬 도,谷:골 곡,原:언덕 원,平:평평할 평,坐:앉을 좌,在:있을 재,豆:콩 두,瓜:오이 과,穴:구멍 혈,犬:개 견,丘:언덕 구,農:농사 농,園:동산 원,陸:뭍 륙',
+  '金': '西:서녘 서,秋:가을 추,白:흰 백,銀:은 은,鐵:쇠 철,錢:돈 전,弓:활 궁,矢:화살 시,戈:창 과,兵:병사 병,軍:군사 군,戰:싸움 전,勝:이길 승,鐘:쇠북 종,針:바늘 침,工:장인 공,玉:구슬 옥,寶:보배 보,劍:칼 검,鏡:거울 경,銅:구리 동,盾:방패 순',
+  '水': '北:북녘 북,冬:겨울 동,黑:검을 흑,海:바다 해,江:강 강,川:내 천,河:물 하,洋:큰바다 양,湖:호수 호,泉:샘 천,雪:눈 설,雲:구름 운,電:번개 전,油:기름 유,波:물결 파,洗:씻을 세,泳:헤엄칠 영,漁:고기잡을 어,龍:용 룡,貝:조개 패,夜:밤 야,夕:저녁 석,池:못 지,港:항구 항,船:배 선,冷:찰 랭',
+  '人': '父:아비 부,母:어미 모,兄:형 형,弟:아우 제,子:아들 자,女:계집 녀,男:사내 남,老:늙을 로,少:적을 소,友:벗 우,民:백성 민,目:눈 목,耳:귀 이,鼻:코 비,面:낯 면,首:머리 수,頭:머리 두,身:몸 신,毛:털 모,見:볼 견,言:말씀 언,話:말씀 화,食:먹을 식,休:쉴 휴,立:설 립,走:달릴 주,行:다닐 행,來:올 래,入:들 입,出:날 출,學:배울 학,文:글월 문,字:글자 자,名:이름 명,先:먼저 선,正:바를 정,方:모 방,自:스스로 자,家:집 가,門:문 문,室:집 실,國:나라 국,韓:한국 한,姓:성 성,命:목숨 명,愛:사랑 애,樂:즐길 락,笑:웃음 소,夢:꿈 몽,歌:노래 가,音:소리 음,書:글 서,道:길 도,世:인간 세,一:한 일,二:두 이,三:석 삼,四:넉 사,五:다섯 오,六:여섯 륙,七:일곱 칠,八:여덟 팔,九:아홉 구,十:열 십,百:일백 백,千:일천 천,萬:일만 만,小:작을 소,上:윗 상,下:아래 하,左:왼 좌,右:오른 우,前:앞 전,後:뒤 후'
+};
+for (const t in EXTRA) for (const s of EXTRA[t].split(',')) { const [g, h] = s.split(':'); if (!MON[g]) MON[g] = { h, t }; }
+['龍', '虎', '寶'].forEach(g => MON[g].rare = 1);
+// 합체 문제용: 진화한 글자를 이루는 조각
+const PARTS = {
+  '林': ['木', '木'], '森': ['木', '木', '木'], '炎': ['火', '火'], '焱': ['火', '火', '火'],
+  '氷': ['水', '丶'], '淼': ['水', '水', '水'], '昌': ['日', '日'], '晶': ['日', '日', '日'],
+  '磊': ['石', '石', '石'], '轟': ['車', '車', '車'], '品': ['口', '口', '口'], '忘': ['亡', '心']
+};
+// 같은 글자를 겹쳐 진화하는 새 몬스터들
+[['月', '朋', '벗 붕', 2, '달(月)이 둘 나란히! 함께 다니는 벗(朋)!'], ['金', '鑫', '기쁠 흠', 3, '쇠(金)가 셋! 보물이 넘쳐 기쁠 흠(鑫)!'],
+ ['牛', '犇', '달아날 분', 3, '소(牛)가 셋! 우르르 달아날 분(犇)!'], ['鹿', '麤', '거칠 추', 3, '사슴(鹿)이 셋! 우당탕 거칠 추(麤)!'],
+ ['魚', '鱻', '생선 선', 3, '물고기(魚)가 셋! 싱싱한 생선 선(鱻)!'], ['毛', '毳', '솜털 취', 3, '털(毛)이 셋! 보송보송 솜털 취(毳)!'],
+ ['耳', '聶', '소곤거릴 섭', 3, '귀(耳)가 셋! 소곤소곤 속삭일 섭(聶)!'], ['犬', '猋', '개 달릴 표', 3, '개(犬)가 셋! 바람처럼 달릴 표(猋)!'],
+ ['土', '圭', '홀 규', 2, '흙(土)이 둘! 옥으로 만든 홀 규(圭)!']
+].forEach(([base, g, h, n, why]) => { MON[base].evo = g; MON[g] = { h, t: MON[base].t, st: 1, why }; PARTS[g] = Array(n).fill(base); });
+
+const IDS = Object.keys(MON).filter(k => !MON[k].boss);
+const BASES = IDS.filter(k => !MON[k].st);
+const BEATS = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
+
+// ===== 물건 =====
+const ITEMS = [
+  { k: 'ball', name: '글자볼', price: 200, ball: 1, desc: '기본 글자볼' },
+  { k: 'super', name: '슈퍼글자볼', price: 600, ball: 1.5, desc: '글자볼보다 1.5배 잘 잡힌다' },
+  { k: 'hyper', name: '하이퍼글자볼', price: 1200, ball: 2, desc: '글자볼보다 2배 잘 잡힌다' },
+  { k: 'master', name: '마스터글자볼', price: 0, ball: 99, desc: '이름만 맞히면 반드시 잡힌다', noShop: true },
+  { k: 'pot1', name: '상처약', price: 300, heal: 20, desc: '기운을 20 회복' },
+  { k: 'pot2', name: '좋은상처약', price: 700, heal: 60, desc: '기운을 60 회복' },
+  { k: 'pot3', name: '고급상처약', price: 1500, heal: 150, desc: '기운을 150 회복' },
+  { k: 'pot4', name: '풀회복약', price: 3000, heal: 99999, desc: '기운을 모두 회복' }
+];
+const ITEM = Object.fromEntries(ITEMS.map(i => [i.k, i]));
+const SHOP = ITEMS.filter(i => !i.noShop);
+
+// ===== 20개 지역 =====
+const SEQ = ['village', 'forest', 'field', 'village', 'mountain', 'sea', 'village', 'forest', 'sea', 'village',
+  'mountain', 'cave', 'village', 'field', 'sea', 'village', 'forest', 'mountain', 'village', 'final'];
+const NAMES = {
+  village: ['첫글자 마을', '돌담 마을', '물결 마을', '쇠북 마을', '화로 마을', '한마음 마을', '구름 마을'],
+  forest: ['솔숲', '깊은 숲', '안개 숲'], field: ['꽃들판', '바람 들판'],
+  mountain: ['바위산', '우뚝산', '구름산'], sea: ['파도 바다', '등대 바다', '산호 바다'], cave: ['어둠 동굴'], final: ['망각의 서고']
+};
+const KIND_WORD = { village: '마을', forest: '숲', field: '들판', mountain: '산', sea: '바다', cave: '동굴', final: '서고' };
+const GRASS_OF = { village: '"', forest: '"', field: '"', mountain: '^', sea: ':', cave: '^', final: '^' };
+// 마을마다 서당 하나. 마지막은 망각의 서고
+const GYMS = [
+  { el: '木', boss: '솔바람 훈장', team: ['竹', '林'], hi: '나무는 뿌리부터 단단해야 하는 법! 木의 서당에 잘 왔다.', bye: '허허, 뿌리가 튼튼하구나. 木 인장을 주마!' },
+  { el: '土', boss: '바위샘 훈장', team: ['石', '牛', '磊'], hi: '흙과 돌은 쉽게 무너지지 않는다! 덤벼 보거라.', bye: '단단한 마음이로구나. 土 인장을 받아라!' },
+  { el: '水', boss: '물안개 훈장', team: ['魚', '雨', '氷'], hi: '물은 낮은 곳으로 흐르지만 바위도 뚫는단다.', bye: '물 흐르듯 막힘이 없구나. 水 인장이다!' },
+  { el: '金', boss: '쇠북 훈장', team: ['刀', '車', '轟'], hi: '쇠는 두드릴수록 단단해진다! 쾅쾅!', bye: '쇠북이 울리는구나! 金 인장을 주마.' },
+  { el: '火', boss: '불꽃눈 훈장', team: ['馬', '炎', '晶'], hi: '불처럼 뜨거운 공부 열정을 보여 다오!', bye: '활활 타오르는 실력이로다! 火 인장이다!' },
+  { el: '人', boss: '한마음 훈장', team: ['足', '手', '品', '王'], hi: '사람 人, 둘이 기대야 서는 글자지. 너와 동료의 마음을 보자!', bye: '마음이 잘 맞는구나. 人 인장이다!' },
+  { el: '天', boss: '구름결 훈장', team: ['天', '森', '淼', '焱'], hi: '하늘 아래 마지막 서당이다. 모든 글자를 걸고 겨루자!', bye: '하늘이 놀랄 실력이구나! 天 인장을 받아라. 이제 망각의 서고로 가거라.' }
+];
+const FINAL = { el: '忘', boss: '망각왕', final: true, team: ['晶', '轟', '磊', '忘'],
+  hi: '크크크… 나는 망각왕 忘. 아이들이 배운 글자를 모조리 잊게 만들 테다!',
+  bye: '으윽… 이렇게 많은 글자를 기억하다니… 잊히지 않는 글자도 있구나…' };
+const SEALS_NEEDED = GYMS.length;
+// 라이벌 마루: 주인공이 고르지 않은 첫 몬스터로 시작해 점점 강해진다. 'R'은 마루의 첫 몬스터(레벨에 따라 진화형)
+const RIVAL_EVENTS = [
+  { area: 0, team: [['R', 5]], hi: ['???: 잠깐! 너도 자박사님한테 몬스터 받았지?', '마루: 나는 마루! 옆집 사는 네 라이벌이지. 나도 방금 첫 몬스터를 받았거든.', '마루: 누가 글자를 더 잘 아는지, 지금 바로 한 판 붙자!'],
+    win: '뭐야, 처음치고 제법인데? 다음엔 안 봐줄 거야!', lose: '하하! 아직 멀었네. 집에서 쉬고 다시 덤벼!' },
+  { area: 4, team: [['鳥', 9], ['R', 11]], hi: ['마루: 어이! 여기서 또 보네!', '마루: 내 몬스터도 진화했다고. 얼마나 강해졌는지 보여 주지!'],
+    win: '쳇, 또 졌잖아… 진화까지 했는데!', lose: '봤지? 이게 진화의 힘이야!' },
+  { area: 8, team: [['魚', 13], ['馬', 14], ['R', 16]], hi: ['마루: 바다 냄새 좋지? 나는 여기서 몬스터를 세 마리나 잡았어!', '마루: 새 동료들 실력 좀 보여 줄게!'],
+    win: '으으, 상극을 잘 쓰는구나… 나도 공부 좀 해야겠다.', lose: '헤헤, 바다에서는 내가 한 수 위지!' },
+  { area: 13, team: [['羽', 20], ['虎', 22], ['電', 21], ['R', 24]], hi: ['마루: 너 도감 몇 마리 채웠어? 나는 벌써 백 마리 넘게 봤다고!', '마루: 오늘은 진짜 진지하게 간다!'],
+    win: '…강해졌구나. 인정할게. 하지만 다음이 마지막 승부다!', lose: '도감만 채운다고 강해지는 건 아니라고!' },
+  { area: 17, team: [['龍', 28], ['寶', 27], ['鑫', 28], ['犇', 27], ['R', 31]], hi: ['마루: 드디어 왔구나. 망각왕한테 가기 전에 나부터 넘어야지!', '마루: 지금까지 모은 최강 팀이다. 덤벼!'],
+    win: '…졌다. 네가 더 강해. 망각왕, 꼭 이겨! 응원할게.', lose: '이 정도로는 망각왕 못 이겨! 더 강해져서 와!' }
+];
+const STARTERS = ['木', '火', '水'];
+function rivalMon(lv) { let id = S.rival; if (lv >= 8 && MON[id].evo) id = MON[id].evo; if (lv >= 14 && MON[id].evo) id = MON[id].evo; return id; }
+const TALK = [
+  '할아버지: 상극을 잘 쓰면 훈장님도 이길 수 있지. 木은 土를 이긴단다.',
+  '아이: 하이퍼글자볼은 글자볼보다 두 배나 잘 잡힌대!',
+  '아주머니: 글자몬 센터는 홀수 번째 마을에, 상점은 짝수 번째 마을에 있단다.',
+  '아저씨: 몬스터 기운이 적을 때 볼을 던지면 잘 잡혀.',
+  '누나: 합체 문제는 조각을 잘 보면 풀려. 木이 셋이면 森이지!',
+  '할머니: 상처약은 가방에서 꺼내 쓰면 된단다. 상점이 있는 마을에서 넉넉히 사 두렴.',
+  '형: 망각왕을 이기면 마스터글자볼을 준다는 소문이 있어!',
+  `꼬마: 도감 다 채운 사람 있을까? 글자 몬스터가 ${IDS.length}종이나 된대!`
+];
+
+// 서식지: 木→숲, 水→바다, 人→마을, 火·土·金은 두 곳에 나눠 산다
+const HABITAT = {};
+(() => { const n = {}; BASES.forEach(id => { const t = MON[id].t; n[t] = (n[t] || 0) + 1; const odd = n[t] % 2;
+  HABITAT[id] = t === '木' ? 'forest' : t === '水' ? 'sea' : t === '人' ? 'village' : t === '火' ? (odd ? 'field' : 'cave') : t === '土' ? (odd ? 'mountain' : 'field') : (odd ? 'mountain' : 'cave'); }); })();
+
+const MW = 30, MH = 22, MID = 10;
+const SLOTS = [2, 7, 12, 17, 22];
+const AREAS = (() => {
+  const count = {}; let v = 0;
+  const list = SEQ.map((kind, i) => {
+    count[kind] = (count[kind] || 0);
+    const k = count[kind]++;
+    const lo = 2 + Math.floor(i * 1.4);
+    const a = { i, kind, k, name: NAMES[kind][k], lo, hi: lo + 3, buildings: [] };
+    if (kind === 'village') {
+      const vn = v + 1;
+      // 센터는 홀수 번째 마을, 상점은 짝수 번째 마을
+      a.vn = vn; a.hasCenter = vn % 2 === 1; a.hasShop = vn % 2 === 0;
+      const types = vn === 1 ? ['home', 'center', 'lab', 'house', 'gym'] : a.hasCenter ? ['house', 'center', 'house', 'house', 'gym'] : ['house', 'house', 'shop', 'house', 'gym'];
+      types.forEach((type, s) => a.buildings.push({ type, x: SLOTS[s], y: 4, slot: s }));
+      a.gym = Object.assign({ x: SLOTS[4], y: 4 }, GYMS[v]); a.gymIndex = v++;
+    }
+    if (kind === 'final') { a.gym = Object.assign({ x: SLOTS[2], y: 4 }, FINAL); a.buildings.push({ type: 'gym', x: SLOTS[2], y: 4, slot: 2 }); }
+    if (a.gym) a.gym.base = 5 + Math.round(i * 1.5);
+    return a;
+  });
+  // 서식지 몬스터를 같은 종류의 지역들에 골고루 나눠 담기
+  for (const kind of ['village', 'forest', 'field', 'mountain', 'sea', 'cave']) {
+    const areas = list.filter(a => a.kind === kind), mons = BASES.filter(id => HABITAT[id] === kind);
+    areas.forEach((a, k) => {
+      a.table = mons.filter((_, j) => j % areas.length === k).map(id => [id, MON[id].rare ? 1 : 3]);
+      if (a.i >= 10) a.table.slice().forEach(([id]) => { if (MON[id].evo) a.table.push([MON[id].evo, 1]); });
+    });
+  }
+  return list;
+})();
+
+function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const MAPS = {};
+function getMap(i) { return MAPS[i] || (MAPS[i] = genArea(AREAS[i])); }
+function genArea(a) {
+  const r = mulberry(1000 + a.i * 7919);
+  const dark = a.kind === 'cave' || a.kind === 'final';
+  const floor = dark ? 'c' : '.';
+  const road = dark ? 'c' : '=';
+  const border = a.kind === 'mountain' || dark ? 'R' : 'T';
+  const m = Array.from({ length: MH }, (_, y) => Array.from({ length: MW }, (_, x) => (x === 0 || y === 0 || x === MW - 1 || y === MH - 1) ? border : floor));
+  const inside = (x, y) => x > 0 && y > 0 && x < MW - 1 && y < MH - 1;
+  const blob = (ch, cx, cy, rx, ry) => { for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) {
+    if (!inside(x, y)) continue; const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; if (d <= 1 && r() > .12) m[y][x] = ch; } };
+  const scatter = (ch, p) => { for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (r() < p) m[y][x] = ch; };
+  const g = GRASS_OF[a.kind];
+  if (a.kind === 'forest') { scatter('T', .16); for (let k = 0; k < 7; k++) blob(g, 3 + Math.floor(r() * 24), 3 + Math.floor(r() * 16), 2 + Math.floor(r() * 3), 2 + Math.floor(r() * 2)); }
+  if (a.kind === 'field') { scatter(',', .07); scatter('T', .03); for (let k = 0; k < 6; k++) blob(g, 3 + Math.floor(r() * 24), 3 + Math.floor(r() * 16), 3 + Math.floor(r() * 3), 2 + Math.floor(r() * 2)); }
+  if (a.kind === 'mountain') { scatter('R', .12); for (let k = 0; k < 7; k++) blob(g, 3 + Math.floor(r() * 24), 3 + Math.floor(r() * 16), 2 + Math.floor(r() * 3), 2 + Math.floor(r() * 2)); }
+  if (a.kind === 'cave') { scatter('R', .18); for (let k = 0; k < 7; k++) blob(g, 3 + Math.floor(r() * 24), 3 + Math.floor(r() * 16), 2 + Math.floor(r() * 3), 2); }
+  if (a.kind === 'sea') {
+    for (let y = 15; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) m[y][x] = '~';
+    for (let x = 1; x < MW - 1; x++) { m[13][x] = g; m[14][x] = r() < .7 ? g : '~'; }
+    for (let k = 0; k < 4; k++) blob(g, 3 + Math.floor(r() * 24), 4 + Math.floor(r() * 6), 2 + Math.floor(r() * 2), 1 + Math.floor(r() * 2));
+    scatter(',', .03);
+  }
+  if (a.kind === 'village') { scatter(',', .04); for (let x = 1; x < MW - 1; x++) { if (r() < .5) m[1][x] = 'T'; } blob('"', 14, 17, 5, 2); }
+  if (a.kind === 'final') { for (let x = 1; x < MW - 1; x++) for (const y of [1, 2]) if (r() < .5) m[y][x] = 'R'; }
+  // 서쪽→동쪽 길
+  const town = a.kind === 'village' || a.kind === 'final';
+  const yMin = town ? 10 : 3, yMax = a.kind === 'sea' ? 10 : town ? 13 : MH - 5;
+  const pathY = []; let y = MID;
+  for (let x = 0; x < MW; x++) {
+    if (x > 2 && x < MW - 7 && r() < .3) y = clamp(y + (r() < .5 ? -1 : 1), yMin, yMax);
+    if (x >= MW - 7) y += Math.sign(MID - y);
+    pathY[x] = y;
+    for (const yy of [y, y + 1]) if (!WALKABLE(m[yy][x]) || x === 0 || x === MW - 1 || town || m[yy][x] === floor) m[yy][x] = road;
+  }
+  if (a.i === 0) { m[MID][0] = border; m[MID + 1][0] = border; }
+  if (a.i === AREAS.length - 1) { m[MID][MW - 1] = border; m[MID + 1][MW - 1] = border; }
+  const connect = (cx, fromY) => { for (let yy = fromY; yy <= pathY[cx]; yy++) m[yy][cx] = road; };
+  // 건물: 모두 가로 4칸 · 세로 3칸, 지붕선을 한 줄로 맞춘다
+  const DOOR = { home: 'k', center: 'D', shop: 'p', gym: 'g', lab: 'L' };
+  for (const b of a.buildings) {
+    for (let yy = b.y; yy < b.y + 3; yy++) for (let xx = b.x; xx < b.x + 4; xx++) m[yy][xx] = 'B';
+    if (DOOR[b.type]) { m[b.y + 2][b.x + 1] = DOOR[b.type]; connect(b.x + 1, b.y + 3); }
+    for (let xx = b.x; xx < b.x + 4; xx++) if (m[3][xx] === 'T') m[3][xx] = floor;
+  }
+  // 팻말
+  a.signs = {};
+  const sign = (x, yy, s) => { m[yy][x] = 'S'; a.signs[x + ',' + yy] = s; };
+  if (a.kind === 'village') {
+    sign(11, 8, `${a.name}. ${a.hasCenter ? '글자몬 센터가 있다. 상점은 짝수 번째 마을에 있다. ' : '상점이 있다. 센터는 홀수 번째 마을에 있다. '}${a.gym.el} 서당의 ${a.gym.boss}께 이기면 동쪽 길이 열린다.`);
+    if (a.i === 0) sign(16, 8, '오행 상극! 木은 土를, 土는 水를, 水는 火를, 火는 金을, 金은 木을 이긴다. 이기면 피해 두 배!');
+    if (a.i === 0) sign(6, 8, '팁: 몬스터의 기운(HP)이 적을수록 글자볼로 잡기 쉽다. 이름을 틀리면 볼이 튕겨 나온다!');
+  } else if (a.kind === 'final') {
+    sign(11, 8, `망각의 서고. 인장 ${SEALS_NEEDED}개가 모이면 문이 열린다고 한다…`);
+  } else {
+    sign(2, pathY[2] - 1, `${a.name} · 글자 몬스터 Lv.${a.lo}~${a.hi}. ${a.kind === 'sea' ? '물가' : a.kind === 'mountain' || a.kind === 'cave' ? '자갈밭' : '풀숲'}에 몬스터가 숨어 있다.`);
+  }
+  a.pathY = pathY;
+  return m;
+}
+
+const PALS = {
+  '컬러': null,
+  '풀빛': [[224, 236, 186], [150, 186, 110], [70, 112, 72], [24, 44, 36]],
+  '먹빛': [[236, 234, 226], [168, 166, 160], [92, 92, 98], [26, 26, 32]],
+  '호박': [[255, 220, 150], [218, 146, 66], [132, 72, 34], [44, 20, 12]],
+  '밤하늘': [[208, 224, 255], [120, 144, 214], [64, 62, 140], [20, 16, 44]]
+};
+const PAL_NAMES = Object.keys(PALS);
+
+// ===== 유틸 =====
+const W = 320, H = 288;
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d', { willReadFrequently: true });
+const G4 = ['#fbfaf4', '#b9c1cc', '#5c6474', '#1c1c26'];   // 글상자용 흰색 · 연회색 · 진회색 · 먹색
+// 컬러 팔레트
+const C = {
+  grass: '#86d46a', grass2: '#6fbf57', tall: '#3f9a45', tall2: '#2c7434', road: '#e8d59e', road2: '#d2bb7c',
+  sand: '#f3e2a6', sand2: '#e0c97f', shore: '#4fc2a8', shore2: '#2f9a86', water: '#3d8ee8', water2: '#9fd8ff',
+  tree: '#2f9a48', tree2: '#1e6e34', treeHi: '#5cc46a', trunk: '#7a4a2a', rock: '#a59a8f', rock2: '#706459', rockHi: '#cfc6bb',
+  gravel: '#d8c8a0', gravel2: '#a89470', cave: '#5a4f70', cave2: '#3f3654', caveRock: '#2c2440', caveHi: '#7a6c96',
+  flowerR: '#ff6b7f', flowerY: '#ffd84a', flowerW: '#ffffff', sign: '#a8743c', sign2: '#6e4622',
+  wall: '#f6eedb', wallLine: '#c9b994', door: '#8a5530', door2: '#5e3a20', glass: '#a8dcff', ink: '#1c1c26',
+  rCenter: '#e8504c', rShop: '#3f78e0', rHome: '#ee9a3a', rGym: '#3a3f55', rFinal: '#2a1e3a', plaque: '#f6d36b',
+  houses: ['#8a5ac8', '#36a888', '#c8902e', '#d0607a', '#4a8ad0'],
+  hat: '#e04848', shirt: '#3a6ad0', pants: '#2a2a3a', skin: '#f8d0a8', hair: '#3a2a1a',
+  gHair: '#e0e0e0', gRobe: '#9a74c4', robe: '#efe9da', gat: '#22222a', beard: '#d8d8d8',
+  bar: '#1c1c26', hpG: '#46c25a', hpY: '#f0c030', hpR: '#e84848', xp: '#3f8ee8'
+};
+const FONT = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+const rand = (a, b) => a + Math.random() * (b - a);
+const ri = (a, b) => Math.floor(rand(a, b + 1));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function WALKABLE(ch) { return ch === '.' || ch === ',' || ch === '"' || ch === ':' || ch === '^' || ch === 'D' || ch === 'g' || ch === 'k' || ch === 'p' || ch === 'L' || ch === 'c' || ch === '='; }
+const GRASS = new Set(['"', ':', '^']);
+function jongOf(s) { const c = s.charCodeAt(s.length - 1) - 0xAC00; return c >= 0 && c < 11172 ? c % 28 : 0; }
+function jong(id) { return jongOf(MON[id].h); }
+const iga = id => id + (jong(id) ? '이' : '가');
+const eunn = id => id + (jong(id) ? '은' : '는');
+const ro = id => id + (jong(id) && jong(id) !== 8 ? '으로' : '로');
+const eulS = s => s + (jongOf(s) ? '을' : '를');
+const maxhp = lv => 16 + lv * 4;
+const atk = lv => 3 + lv * 2;
+const mult = (a, d) => BEATS[MON[a].t] === MON[d].t ? 2 : BEATS[MON[d].t] === MON[a].t ? .5 : 1;
+const evoLv = id => (MON[id].st || 0) === 0 ? 8 : 14;
+// 몬스터마다 다른 색: 속성 기본 색상에 글자마다 조금씩 다른 색조
+const TYPE_HUE = { '木': 115, '火': 10, '水': 205, '土': 34, '金': 48, '人': 325 };
+const COLOR_CACHE = {};
+function monColor(id) {
+  if (COLOR_CACHE[id]) return COLOR_CACHE[id];
+  const m = MON[id]; let h = 7;
+  for (const ch of id) h = (h * 131 + ch.charCodeAt(0)) % 100003;
+  const hue = (TYPE_HUE[m.t] + (h % 56) - 28 + 360) % 360;
+  const sat = m.t === '金' ? 18 + (h % 20) : 52 + (h % 22);
+  const light = m.boss ? 30 : 62 + (h % 12);
+  return COLOR_CACHE[id] = { body: `hsl(${hue},${sat}%,${light}%)`, dark: `hsl(${hue},${sat + 8}%,${light - 24}%)`, belly: `hsl(${hue},${Math.max(10, sat - 20)}%,${Math.min(92, light + 18)}%)` };
+}
+
+// ===== 소리: 칩튠 배경음 + 효과음 (Web Audio, 첫 입력 후 시작) =====
+const SND_KEY = 'hanja-monster-sound';
+let muted = false;
+try { muted = localStorage.getItem(SND_KEY) === 'off'; } catch (e) {}
+let ac = null, master = null, noiseBuf = null;
+function audioInit() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    ac = new AC(); master = ac.createGain(); master.gain.value = muted ? 0 : .5; master.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) { ac = null; }
+}
+function setMuted(v) {
+  muted = v; try { localStorage.setItem(SND_KEY, v ? 'off' : 'on'); } catch (e) {}
+  if (master) master.gain.value = v ? 0 : .5;
+  document.getElementById('sndbtn').textContent = v ? '소리 켜기' : '소리 끄기';
+}
+const midi = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); return ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[m[1]] + (m[2] ? 1 : 0) + (+m[3] + 1) * 12; };
+const hz = n => 440 * Math.pow(2, (midi(n) - 69) / 12);
+function tone(f, t0, dur, type = 'square', vol = .12, f2) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+  o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .02);
+}
+function noise(t0, dur, vol = .15) {
+  if (!ac) return;
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = noiseBuf; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+  s.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur);
+}
+const seq = (notes, step, type = 'square', vol = .1, at = 0) => { if (!ac) return; const t = ac.currentTime + at; notes.forEach((n, i) => n && tone(hz(n), t + i * step, step * 1.6, type, vol)); };
+const SFX = {
+  blip: () => tone(1046, ac.currentTime, .04, 'square', .05),
+  move: () => tone(784, ac.currentTime, .03, 'square', .04),
+  ok: () => seq(['E5', 'B5'], .05, 'square', .07),
+  right: () => seq(['C5', 'E5', 'G5', 'C6'], .06, 'square', .09),
+  wrong: () => tone(196, ac.currentTime, .3, 'square', .1, 98),
+  hit: () => { noise(ac.currentTime, .14, .2); tone(320, ac.currentTime, .12, 'square', .08, 90); },
+  hurt: () => { noise(ac.currentTime, .2, .25); tone(160, ac.currentTime, .2, 'triangle', .2, 50); },
+  throw: () => tone(300, ac.currentTime, .3, 'triangle', .15, 1200),
+  shake: () => { tone(220, ac.currentTime, .05, 'square', .07); tone(180, ac.currentTime + .08, .05, 'square', .07); },
+  bump: () => tone(90, ac.currentTime, .06, 'square', .06),
+  catch: () => seq(['G5', 'B5', 'D6', null, 'G6'], .09, 'square', .09),
+  win: () => seq(['C5', 'E5', 'G5', 'C6', null, 'G5', 'C6'], .1, 'square', .08),
+  levelup: () => seq(['C5', 'E5', 'G5', 'C6', 'E6'], .07, 'square', .08, .1),
+  heal: () => seq(['G5', 'E5', 'G5', 'C6', null, 'C6'], .12, 'triangle', .2),
+  door: () => tone(220, ac.currentTime, .1, 'square', .06, 440),
+  encounter: () => { for (let i = 0; i < 6; i++) tone(i % 2 ? 880 : 660, ac.currentTime + i * .06, .06, 'square', .07); },
+  evo: () => { for (let i = 0; i < 12; i++) tone(300 + i * 80, ac.currentTime + i * .18, .16, 'triangle', .15); },
+  seal: () => seq(['C5', 'C5', 'C5', 'G5', null, 'E5', 'G5', 'C6', null, null, 'C6'], .1, 'square', .09),
+  item: () => seq(['A5', 'C#6', 'E6', 'A6'], .08, 'square', .08),
+  coin: () => seq(['B5', 'E6'], .06, 'square', .07)
+};
+function sfx(n) { if (ac && !muted && SFX[n]) try { SFX[n](); } catch (e) {} }
+// 배경음: 8분음표 단위, '-'는 쉼표
+const TRACKS = {
+  title: { bpm: 120, mel: 'C5 E5 G5 C6 B5 G5 E5 G5 A5 F5 A5 C6 G5 - E5 - F5 A5 C6 A5 G5 E5 C5 E5 D5 E5 F5 D5 C5 - - -', bass: 'C3 - G3 - C3 - G3 - F3 - C4 - C3 - G3 - F3 - A3 - C3 - E3 - G3 - G2 - C3 - - -' },
+  town: { bpm: 100, mel: 'E5 - G5 A5 G5 - E5 D5 C5 - D5 E5 D5 - - - E5 - G5 A5 C6 - A5 G5 A5 G5 E5 D5 C5 - - -', bass: 'C3 - G3 - A2 - E3 - F2 - C3 - G2 - D3 - C3 - G3 - A2 - E3 - F2 - G2 - C3 - - -' },
+  route: { bpm: 132, mel: 'A4 C5 E5 A5 G5 E5 D5 E5 F5 E5 D5 C5 D5 - - - A4 C5 E5 A5 B5 A5 G5 E5 F5 G5 E5 C5 A4 - - -', bass: 'A2 - E3 - A2 - E3 - F2 - C3 - G2 - D3 - A2 - E3 - G2 - D3 - F2 - E2 - A2 - - -' },
+  cave: { bpm: 92, mel: 'E4 - G4 - F#4 - D4 - E4 - B3 - C4 - - - E4 - G4 - A4 - B4 - C5 B4 A4 F#4 E4 - - -', bass: 'E2 - - - D2 - - - C2 - - - B1 - - - E2 - - - A2 - - - C2 - B1 - E2 - - -' },
+  shop: { bpm: 112, mel: 'G5 E5 C5 E5 G5 - A5 G5 F5 D5 B4 D5 F5 - G5 F5 E5 C5 A4 C5 E5 - F5 E5 D5 B4 G4 B4 C5 - - -', bass: 'C3 - G3 - C3 - G3 - G2 - D3 - G2 - D3 - A2 - E3 - A2 - E3 - G2 - D3 - C3 - - -' },
+  battle: { bpm: 160, mel: 'E5 E5 G5 E5 A5 G5 E5 D5 E5 E5 G5 E5 B5 A5 G5 A5 C6 B5 A5 G5 A5 G5 E5 D5 E5 D5 C5 D5 E5 - E5 -', bass: 'E3 E2 E3 E2 E3 E2 E3 E2 C3 C2 C3 C2 D3 D2 D3 D2 A2 A3 A2 A3 C3 C2 C3 C2 D3 D2 D3 D2 E3 E2 E3 E2' },
+  boss: { bpm: 168, mel: 'A4 C5 E5 A5 G#5 E5 B4 E5 A4 C5 E5 A5 B5 C6 B5 G#5 F5 E5 D5 C5 D5 E5 F5 G#5 A5 - E5 - A4 - - -', bass: 'A2 A3 A2 A3 E2 E3 E2 E3 A2 A3 A2 A3 E2 E3 G#2 E3 F2 F3 F2 F3 D2 D3 E2 E3 A2 A3 E2 E3 A2 - - -' }
+};
+for (const k in TRACKS) { TRACKS[k].mel = TRACKS[k].mel.split(' '); TRACKS[k].bass = TRACKS[k].bass.split(' '); }
+const music = { name: null, step: 0, next: 0 };
+function wantTrack() {
+  if (mode === 'title' || mode === 'starter' || mode === 'ending') return 'title';
+  if (mode === 'shop') return 'shop';
+  if (mode === 'battle') return B && B.trainer ? 'boss' : 'battle';
+  if (!AREA) return 'title';
+  return AREA.kind === 'village' ? 'town' : AREA.kind === 'cave' || AREA.kind === 'final' ? 'cave' : 'route';
+}
+function musicTick() {
+  if (!ac || muted) return;
+  const want = wantTrack();
+  if (want !== music.name) { music.name = want; music.step = 0; music.next = ac.currentTime + .15; }
+  if (music.next < ac.currentTime - .1) music.next = ac.currentTime + .05; // 소리를 껐다 켜거나 탭이 멈췄던 뒤 밀린 음 건너뛰기
+  const T = TRACKS[music.name], dt = 60 / T.bpm / 2;
+  while (music.next < ac.currentTime + .25) {
+    const i = music.step % T.mel.length, m = T.mel[i], b = T.bass[i % T.bass.length];
+    if (m && m !== '-') tone(hz(m), music.next, dt * .9, 'square', .035);
+    if (b && b !== '-') tone(hz(b), music.next, dt * 1.6, 'triangle', .11);
+    if (music.name === 'battle' || music.name === 'boss') { if (i % 2 === 0) noise(music.next, .03, .03); }
+    music.step++; music.next += dt;
+  }
+}
+
+// ===== 상태 =====
+const SAVE_KEY = 'hanja-monster-v3';
+let S = null;          // 저장되는 진행 상태
+let MAP = null, AREA = null;
+let mode = 'title';    // title | starter | world | wmenu | party | bag | bagParty | shop | dex | map | battle | ending
+let msgs = [], after = null, anim = null, frame = 0, banner = null, lastMsg = null, npc = null;
+let B = null;          // 전투
+let cur = 0, starterCur = 0, dexCur = 0, wmenuCur = 0, mapCur = 0, titleCur = 0, confirmNew = false, bumpT = 0, bagCur = 0, shopCur = 0, useItem = null;
+const START = { area: 0, x: 3, y: 7 };
+const PL = { x: START.x, y: START.y, fx: START.x, fy: START.y, t: 1, dir: 'down', moving: false };
+
+function newSave() { return { party: [], box: [], caught: [], seen: [], bag: { ball: 5, pot1: 3 }, money: 500, area: 0, x: START.x, y: START.y, pal: '컬러', colorV: 1, started: false, seals: [], cleared: false, respawn: { ...START }, visited: [0], gotMap: false, rival: null, rivalDone: {} }; }
+function save() { if (!S || !S.started) return; S.x = PL.x; S.y = PL.y; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function loadSave() { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); if (v && v.party) return v; } catch (e) {} return null; }
+function say(lines, then) { msgs = msgs.concat(Array.isArray(lines) ? lines : [lines]); after = then || null; }
+const msgText = m => typeof m === 'string' ? m : m.text;
+function lead() { return S.party[0]; }
+function healAll() { S.party.forEach(m => m.hp = maxhp(m.lv)); }
+function addSeen(id) { if (MON[id].boss) return; if (!S.seen.includes(id)) S.seen.push(id); }
+function addCaught(id) { addSeen(id); if (!S.caught.includes(id)) S.caught.push(id); }
+const has = k => (S.bag[k] || 0) > 0;
+function enterArea(i, x, y, quiet) {
+  S.area = i; AREA = AREAS[i]; MAP = getMap(i);
+  PL.x = PL.fx = x; PL.y = PL.fy = y; PL.moving = false; PL.t = 1;
+  if (!S.visited.includes(i)) S.visited.push(i);
+  if (!quiet) banner = { text: AREA.name + (AREA.kind === 'village' || AREA.kind === 'final' ? '' : `  Lv.${AREA.lo}~${AREA.hi}`), t: 110 };
+  save();
+  if (i === 1 && !S.gotMap && !quiet) grannyEvent();
+  const ev = RIVAL_EVENTS.findIndex(e => e.area === i);
+  if (!quiet && i !== 0 && ev >= 0 && S.rival && !S.rivalDone[ev]) rivalEvent(ev);
+}
+// 연구소: 자박사가 지금 진행에 맞춘 특급 비법을 알려 준다
+let inLab = false;
+function labTips() {
+  const counter = el => Object.keys(BEATS).find(k => BEATS[k] === el);
+  const eul = g => g + (jongOf(MON[g].h) ? '을' : '를');
+  const lines = ['자박사: 오, 왔구먼! 내 연구소에 온 걸 환영하네. 연구로 알아낸 특급 비법을 알려 주지.'];
+  if (!S.labGift) {
+    S.labGift = 1; S.bag.super = (S.bag.super || 0) + 3; S.bag.pot2 = (S.bag.pot2 || 0) + 2;
+    lines.push({ text: '자박사에게 슈퍼글자볼 3개와 좋은상처약 2개를 받았다!', sfx: 'item' });
+  }
+  const next = AREAS.find(a => a.kind === 'village' && !S.seals.includes(a.i));
+  if (next) {
+    const g = next.gym, c = counter(g.el), lvs = `훈장님 몬스터는 Lv.${g.base}~${g.base + (g.team.length - 1) * 2}이니 그보다 높게 키워 가게.`;
+    lines.push(c ? `자박사: 다음은 ${next.name}의 ${g.el} 서당이지. ${eul(g.el)} 이기는 건 ${c} 속성! ${c} 몬스터를 앞장세우면 피해가 두 배라네. ${lvs}`
+      : `자박사: 다음은 ${next.name}의 ${g.el} 서당. 상극이 없는 상대라 레벨과 합체 문제가 중요하네. ${lvs}`);
+  } else if (!S.cleared) lines.push('자박사: 인장을 모두 모았구먼! 망각왕의 마지막 몬스터 忘은 亡과 心을 합친 글자라네. 합체 문제에 대비하게!');
+  const nr = RIVAL_EVENTS.findIndex((e, k) => !S.rivalDone[k]);
+  if (S.rival && nr >= 0) {
+    const t = MON[S.rival].t, c = counter(t);
+    lines.push(`자박사: 마루는 ${S.rival} 계열을 키우고 있지. ${t} 속성은 ${c} 속성에 약하다네. 다음엔 ${AREAS[RIVAL_EVENTS[nr].area].name}에서 기다릴 걸세.`);
+  }
+  const rares = BASES.filter(id => MON[id].rare).map(id => { const a = AREAS.find(a => a.table && a.table.some(t => t[0] === id)); return a ? `${eunn(id)} ${a.name}` : null; }).filter(Boolean);
+  lines.push(`자박사: 왕관 쓴 희귀 몬스터는 잘 안 나온다네. ${rares.join(', ')}에서 찾아보게.`);
+  let best = null, bestN = 0;
+  AREAS.forEach(a => { if (!a.table) return; const n = a.table.filter(t => !S.seen.includes(t[0])).length; if (n > bestN) { bestN = n; best = a; } });
+  if (best) lines.push(`자박사: 도감은 ${S.caught.length}/${IDS.length}종. 아직 못 본 몬스터가 가장 많은 곳은 ${best.name}(${bestN}종)이라네.`);
+  const ADV = [
+    '자박사: 볼 비법! 기운이 1/4 이하면 글자볼로도 잘 잡히고, 하이퍼글자볼은 거의 확실하다네. 기운이 가득할 땐 볼을 아끼게.',
+    '자박사: 합체 문제를 맞히면 공격이 1.3배! 상극까지 겹치면 무려 2.6배라네.',
+    '자박사: 진화는 Lv.8과 Lv.14. 같은 글자가 겹치는 몬스터(月, 金, 魚, 耳, 鹿…)도 Lv.8에 진화한다네.',
+    '자박사: 서당과 마루를 이기면 경험치가 1.5배! 이긴 서당에 다시 도전해서 수련할 수도 있지.',
+    '자박사: 센터 없는 마을로 가기 전엔 상처약을 넉넉히! 풀회복약 하나가 좋은상처약 여럿보다 나을 때가 많지.',
+    '자박사: 퀴즈 보기 하나는 꼭 같은 속성 글자라네. 헷갈리면 뜻을 천천히 떠올려 보게.'
+  ];
+  S.labTip = ((S.labTip || 0) + 1) % ADV.length;
+  lines.push(ADV[S.labTip], '자박사: 막히면 언제든 다시 오게나!');
+  save();
+  return lines;
+}
+function drawLab() {
+  // 연구소 안: 책장 · 실험대 · 자박사
+  rect(0, 0, W, H, '#e8f0f8'); rect(0, 150, W, 46, '#c8b48a');
+  for (let x = 0; x < W; x += 32) rect(x, 150, 1, 46, '#a8946a');
+  rect(20, 30, 60, 80, '#9ab8d8'); rect(24, 34, 52, 72, '#cfe4f8');
+  rect(240, 40, 60, 70, '#8a6a4a'); for (let i = 0; i < 3; i++) { rect(244, 46 + i * 22, 52, 3, '#5a4a3a'); for (let j = 0; j < 5; j++) rect(246 + j * 10, 34 + i * 22, 6, 12, ['#e85050', '#3f78e0', '#36a888', '#f0c030', '#8a5ac8'][(i + j) % 5]); }
+  rect(30, 120, 70, 6, '#7a5a3a'); rect(36, 126, 4, 24, '#7a5a3a'); rect(90, 126, 4, 24, '#7a5a3a');
+  circle(48, 112, 6, '#5fd48a', C.ink); circle(66, 114, 5, '#ff7f9a', C.ink); circle(82, 113, 5, '#7fc8ff', C.ink);
+  ctx.save(); ctx.translate(120, 46); ctx.scale(5, 5); drawProf(0, 0); ctx.restore();
+  text(inLab ? '자박사의 연구소' : '자박사', W / 2, 20, C.ink, 14, 'center', 900);
+}
+// 마루가 달려와 말을 걸고 바로 대결
+function rivalEvent(k) {
+  const e = RIVAL_EVENTS[k];
+  npc = { x: Math.min(PL.x + 2, MW - 2), y: PL.y, who: 'rival' };
+  PL.dir = 'right';
+  say(e.hi, () => { npc = null; startRival(k); });
+}
+function startRival(k) {
+  const e = RIVAL_EVENTS[k];
+  const teamLv = e.team.map(([id, lv]) => [id === 'R' ? rivalMon(lv) : id, lv]);
+  startTrainer({ rival: true, evIdx: k, boss: '마루', el: '', teamLv, bye: e.win, lose: e.lose, prize: Math.max(...teamLv.map(t => t[1])) * 60 });
+}
+// 솔숲에 처음 들어서면 자박사가 쫓아와 지도를 준다
+function grannyEvent() {
+  npc = { x: Math.min(PL.x + 2, MW - 2), y: PL.y };
+  PL.dir = 'right';
+  say(['자박사: 이보게! 잠깐만, 거기 서 보게!',
+    '자박사: 헉헉… 木 인장을 받았다면서? 대단하구먼! 그런데 연구소에서 깜빡하고 이걸 안 줬지 뭔가.',
+    { text: '자박사에게 글자 지도를 받았다!', sfx: 'item' },
+    '자박사: B 버튼 메뉴에서 「지도」를 열면 20곳의 마을과 숲, 바다가 다 보인다네. 서당이 어디 있는지도 알 수 있지.',
+    '자박사: 글자몬 센터는 홀수 번째 마을에, 상점은 짝수 번째 마을에 있네. 다음 돌담 마을 상점에서 상처약을 사 두게. 도감도 꼭 채워 주게나!'],
+  () => { S.gotMap = true; npc = null; save(); });
+}
+
+// ===== 입력 =====
+const held = {}, pressed = {};
+const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right',
+  z: 'a', Z: 'a', Enter: 'a', ' ': 'a', x: 'b', X: 'b', Escape: 'b', Backspace: 'b', m: 'menu', M: 'menu', '1': 'n0', '2': 'n1', '3': 'n2' };
+addEventListener('keydown', e => {
+  audioInit();
+  const k = KEYMAP[e.key]; if (!k) return;
+  e.preventDefault();
+  if (!e.repeat) pressed[k] = true;
+  held[k] = true;
+});
+addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k) held[k] = false; });
+addEventListener('pointerdown', audioInit);
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+document.querySelectorAll('[data-btn]').forEach(b => {
+  const k = b.dataset.btn;
+  const down = e => { e.preventDefault(); audioInit(); try { b.setPointerCapture(e.pointerId); } catch (_) {} held[k] = true; pressed[k] = true; b.classList.add('on'); buzz(); };
+  const up = () => { held[k] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', down);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, up));
+});
+// 십자키: 엄지를 떼지 않고 미끄러뜨려도 방향이 바뀐다
+(() => {
+  const pad = document.getElementById('dpad');
+  let dir = null, pid = null;
+  const set = d => {
+    if (d === dir) return;
+    if (dir) held[dir] = false;
+    dir = d;
+    pad.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.dir === d));
+    if (d) { held[d] = true; pressed[d] = true; buzz(); }
+  };
+  const dirOf = e => {
+    const r = pad.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+    if (Math.hypot(x, y) < r.width * .1) return dir;
+    return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up');
+  };
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); pid = e.pointerId; try { pad.setPointerCapture(pid); } catch (_) {} set(dirOf(e)); });
+  pad.addEventListener('pointermove', e => { if (e.pointerId === pid) set(dirOf(e)); });
+  const end = e => { if (e.pointerId === pid) { pid = null; set(null); } };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => pad.addEventListener(ev, end));
+})();
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+// 게임하는 동안 화면이 꺼지지 않게 (지원하는 기기만)
+let wakeLock = null;
+const keepAwake = () => { try { if (!wakeLock && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {}); } catch (e) {} };
+addEventListener('pointerdown', keepAwake);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeLock = null; });
+document.getElementById('palbtn').onclick = () => cyclePal();
+document.getElementById('sndbtn').onclick = () => { audioInit(); setMuted(!muted); };
+function cyclePal() { if (!S) S = newSave(); S.pal = PAL_NAMES[(PAL_NAMES.indexOf(S.pal) + 1) % PAL_NAMES.length]; try { localStorage.setItem(SAVE_KEY + '-pal', S.pal); } catch (e) {} save(); }
+
+// ===== 그리기 기본 =====
+const col = c => typeof c === 'number' ? G4[c] : c;
+function rect(x, y, w, h, c) { ctx.fillStyle = col(c); ctx.fillRect(x, y, w, h); }
+function circle(x, y, r, c, stroke) { ctx.fillStyle = col(c); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (stroke) { ctx.strokeStyle = col(stroke); ctx.lineWidth = 1; ctx.stroke(); } }
+function text(s, x, y, c = 3, size = 14, align = 'left', weight = 700) {
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.fillStyle = col(c); ctx.textAlign = align; ctx.textBaseline = 'top';
+  ctx.fillText(s, x, y);
+}
+function box(x, y, w, h) { rect(x, y, w, h, 3); rect(x + 2, y + 2, w - 4, h - 4, 0); rect(x + 4, y + 4, w - 8, h - 8, '#3f6fb8'); rect(x + 5, y + 5, w - 10, h - 10, 0); }
+function wrap(s, maxW, size = 14) {
+  ctx.font = `700 ${size}px ${FONT}`;
+  const out = []; let line = '';
+  for (const ch of s) {
+    if (ctx.measureText(line + ch).width > maxW) { out.push(line); line = ch === ' ' ? '' : ch; }
+    else line += ch;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function hpBar(x, y, w, hp, max) {
+  rect(x, y, w, 6, 3); rect(x + 1, y + 1, w - 2, 4, 1);
+  const r = clamp(hp / max, 0, 1);
+  rect(x + 1, y + 1, Math.round((w - 2) * r), 4, r < .25 ? C.hpR : r < .5 ? C.hpY : C.hpG);
+}
+function cursor(x, y) { ctx.fillStyle = C.hpR; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 7, y + 5); ctx.lineTo(x, y + 10); ctx.fill(); }
+
+// 글자 몬스터 스프라이트: 몸통 + 속성 장식 + 배에 한자. 색은 몬스터마다 다르다
+function drawMon(id, x, y, s) {
+  const m = MON[id], st = m.st || 0, pc = monColor(id);
+  const k = s * (0.82 + st * 0.09);
+  const cx = x + s / 2, cy = y + s * 0.6;
+  ctx.save();
+  ctx.lineWidth = 2; ctx.strokeStyle = C.ink;
+  ctx.fillStyle = pc.dark;
+  ctx.beginPath(); ctx.ellipse(cx - k * .2, cy + k * .34, k * .11, k * .06, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx + k * .2, cy + k * .34, k * .11, k * .06, 0, 0, 7); ctx.fill(); ctx.stroke();
+  if (m.t === '木') { ctx.fillStyle = '#4fbf4f'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + sx * k * .14, cy - k * .44, k * .07, k * .16, sx * .6, 0, 7); ctx.fill(); ctx.stroke(); } }
+  if (m.t === '火') for (const sx of [-.24, 0, .24]) { ctx.fillStyle = sx === 0 ? '#ffd84a' : '#ff7a3a'; ctx.beginPath(); ctx.moveTo(cx + sx * k - k * .09, cy - k * .26); ctx.lineTo(cx + sx * k, cy - k * (.52 + (sx === 0 ? .1 : 0))); ctx.lineTo(cx + sx * k + k * .09, cy - k * .26); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  if (m.t === '水') { ctx.fillStyle = '#7fc8ff'; ctx.beginPath(); ctx.moveTo(cx - k * .14, cy - k * .26); ctx.quadraticCurveTo(cx, cy - k * .7, cx + k * .14, cy - k * .26); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  if (m.t === '金') { ctx.fillStyle = '#e8c860'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sx * k * .36, cy - k * .12); ctx.lineTo(cx + sx * k * .56, cy - k * .02); ctx.lineTo(cx + sx * k * .36, cy + k * .1); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+  if (m.t === '人') { ctx.fillStyle = pc.dark; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sx * k * .34, cy); ctx.lineTo(cx + sx * k * .52, cy - k * .16); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + sx * k * .53, cy - k * .18, k * .05, 0, 7); ctx.fill(); ctx.stroke(); } }
+  if (m.t === '土') { ctx.fillStyle = '#8a6a3a'; ctx.beginPath(); ctx.moveTo(cx - k * .22, cy - k * .32); ctx.lineTo(cx - k * .12, cy - k * .46); ctx.lineTo(cx - k * .02, cy - k * .32); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  if (m.rare) { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.moveTo(cx - k * .16, cy - k * .3); ctx.lineTo(cx - k * .16, cy - k * .46); ctx.lineTo(cx - k * .06, cy - k * .36); ctx.lineTo(cx, cy - k * .5); ctx.lineTo(cx + k * .06, cy - k * .36); ctx.lineTo(cx + k * .16, cy - k * .46); ctx.lineTo(cx + k * .16, cy - k * .3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = pc.body;
+  ctx.beginPath();
+  if (m.t === '土') { const bx = cx - k * .38, by = cy - k * .32, bw = k * .76, bh = k * .66; ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, k * .1) : ctx.rect(bx, by, bw, bh); }
+  else ctx.ellipse(cx, cy, k * .38, k * .34, 0, 0, 7);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = pc.belly; ctx.beginPath(); ctx.ellipse(cx, cy + k * .1, k * .24, k * .17, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.ellipse(cx - k * .2, cy - k * .16, k * .06, k * .04, -.6, 0, 7); ctx.fill();
+  const ex = k * .13, ey = cy - k * .13;
+  for (const sx of [-1, 1]) { rect(Math.round(cx + sx * ex - 2), Math.round(ey - 3), 4, 6, C.ink); rect(Math.round(cx + sx * ex - 1), Math.round(ey - 2), 1, 2, '#ffffff'); }
+  rect(Math.round(cx - ex - 7), Math.round(ey + 4), 4, 2, 'rgba(255,110,130,.7)'); rect(Math.round(cx + ex + 3), Math.round(ey + 4), 4, 2, 'rgba(255,110,130,.7)');
+  ctx.font = `900 ${Math.round(k * .3)}px ${FONT}`; ctx.fillStyle = m.boss ? '#ffffff' : C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(id, cx, cy + k * .1);
+  ctx.restore();
+}
+// 훈장님: 갓 + 수염 + 도포
+function drawTeacher(x, y) {
+  rect(x + 14, y + 40, 44, 40, C.robe); rect(x + 14, y + 40, 44, 2, C.ink); rect(x + 34, y + 42, 4, 38, '#4a6ab0');
+  rect(x + 8, y + 52, 8, 22, C.robe); rect(x + 56, y + 52, 8, 22, C.robe);
+  circle(x + 36, y + 30, 12, C.skin, C.ink);
+  rect(x + 30, y + 27, 3, 3, C.ink); rect(x + 39, y + 27, 3, 3, C.ink);
+  ctx.fillStyle = C.beard; ctx.beginPath(); ctx.moveTo(x + 28, y + 36); ctx.lineTo(x + 44, y + 36); ctx.lineTo(x + 36, y + 56); ctx.closePath(); ctx.fill();
+  rect(x + 12, y + 17, 48, 3, C.gat); rect(x + 27, y + 4, 18, 14, C.gat); rect(x + 29, y + 6, 14, 10, '#44444e');
+}
+// 자박사 (16px): 흰 연구복 + 회색 머리 + 안경
+function drawProf(x, y) {
+  rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
+  rect(x + 5, y + 12, 2, 3, '#6a4a2a'); rect(x + 9, y + 12, 2, 3, '#6a4a2a');
+  rect(x + 3, y + 7, 10, 6, C.ink); rect(x + 4, y + 7, 8, 6, '#ffffff'); rect(x + 7, y + 7, 2, 4, '#c84848');
+  rect(x + 2, y + 8, 2, 4, '#ffffff'); rect(x + 12, y + 8, 2, 4, '#ffffff');
+  rect(x + 4, y + 1, 8, 7, C.ink); rect(x + 5, y + 2, 6, 5, C.skin);
+  rect(x + 4, y + 0, 8, 2, C.gHair); rect(x + 3, y + 1, 2, 3, C.gHair); rect(x + 11, y + 1, 2, 3, C.gHair);
+  rect(x + 5, y + 3, 2, 2, '#8fd0ff'); rect(x + 9, y + 3, 2, 2, '#8fd0ff'); rect(x + 7, y + 3, 2, 1, C.ink);
+  rect(x + 7, y + 6, 2, 1, '#b06048');
+}
+// 라이벌 마루 (16px): 삐죽삐죽 주황 머리 + 보라 점퍼
+function drawRival(x, y) {
+  rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
+  rect(x + 5, y + 12, 2, 3, '#2f6a3a'); rect(x + 9, y + 12, 2, 3, '#2f6a3a');
+  rect(x + 3, y + 7, 10, 6, C.ink); rect(x + 4, y + 7, 8, 6, '#8a4ac8'); rect(x + 7, y + 7, 2, 6, '#ffd84a');
+  rect(x + 4, y + 2, 8, 6, C.ink); rect(x + 5, y + 3, 6, 4, C.skin);
+  rect(x + 3, y + 1, 10, 3, '#f07a2a'); rect(x + 2, y + 0, 2, 2, '#f07a2a'); rect(x + 6, y - 1, 2, 2, '#f07a2a'); rect(x + 10, y - 1, 2, 2, '#f07a2a'); rect(x + 12, y + 0, 2, 2, '#f07a2a');
+  rect(x + 6, y + 4, 1, 2, C.ink); rect(x + 9, y + 4, 1, 2, C.ink); rect(x + 7, y + 6, 3, 1, '#b04040');
+}
+// 문지기 (16px): 남색 제복 + 모자 + 창
+function drawGuard(x, y) {
+  rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
+  rect(x + 5, y + 12, 2, 3, '#1c2440'); rect(x + 9, y + 12, 2, 3, '#1c2440');
+  rect(x + 3, y + 7, 10, 6, C.ink); rect(x + 4, y + 7, 8, 6, '#2c4a8a'); rect(x + 4, y + 10, 8, 1, C.plaque);
+  rect(x + 4, y + 1, 8, 7, C.ink); rect(x + 5, y + 3, 6, 4, C.skin);
+  rect(x + 3, y + 0, 10, 3, '#2c4a8a'); rect(x + 7, y + 1, 2, 1, C.plaque); rect(x + 3, y + 3, 10, 1, C.ink);
+  rect(x + 6, y + 4, 1, 1, C.ink); rect(x + 9, y + 4, 1, 1, C.ink);
+  rect(x + 14, y - 5, 1, 19, C.trunk); rect(x + 13, y - 7, 3, 3, C.rockHi);
+}
+// 마을 동쪽 출구: 인장이 없으면 문지기와 차단봉이 길을 막는다
+const gateTile = (x, y) => AREA.kind === 'village' && x === MW - 2 && (y === MID || y === MID + 1);
+const gateLocked = () => AREA.kind === 'village' && !S.seals.includes(AREA.i);
+function drawGate(cx, cy) {
+  if (AREA.kind !== 'village') return;
+  const gx = (MW - 2) * 16 - cx;
+  if (gx < -32 || gx > W) return;
+  if (gateLocked()) {
+    const by = (MID + 1) * 16 - cy;
+    rect(gx + 2, by + 2, 3, 13, C.ink); rect(gx + 11, by + 2, 3, 13, C.ink);
+    rect(gx, by + 5, 16, 4, C.ink); for (let i = 0; i < 16; i += 4) rect(gx + i + 1, by + 6, 2, 2, i % 8 ? '#ffffff' : C.hpR);
+    drawGuard(gx, MID * 16 - cy);
+  } else drawGuard(gx, (MID - 1) * 16 - cy + 2);
+}
+
+// ===== 맵 그리기 =====
+function tile(ch, x, y) {
+  const kind = AREA ? AREA.kind : 'village';
+  const dark = kind === 'cave' || kind === 'final';
+  const ground = kind === 'sea' ? C.sand : C.grass, ground2 = kind === 'sea' ? C.sand2 : C.grass2;
+  if (ch === '.' || ch === 'S' || ch === ',') { rect(x, y, 16, 16, ground); if ((x * 7 + y * 3) % 5 === 0) { rect(x + 5, y + 9, 1, 2, ground2); rect(x + 7, y + 8, 1, 2, ground2); } }
+  if (ch === '=' || ch === 'D' || ch === 'g' || ch === 'k' || ch === 'p' || ch === 'L') { rect(x, y, 16, 16, C.road); if ((x * 5 + y * 11) % 7 === 0) rect(x + 4, y + 10, 2, 1, C.road2); if ((x * 3 + y * 7) % 5 === 0) rect(x + 11, y + 4, 1, 1, C.road2); }
+  if (ch === 'c') { rect(x, y, 16, 16, C.cave); if ((x * 5 + y * 7) % 3 === 0) rect(x + 6, y + 8, 2, 1, C.cave2); }
+  if (ch === ',') { rect(x + 3, y + 4, 2, 2, C.flowerR); rect(x + 10, y + 9, 2, 2, C.flowerY); rect(x + 6, y + 12, 2, 2, C.flowerW); rect(x + 4, y + 6, 1, 2, C.tall); rect(x + 11, y + 11, 1, 2, C.tall); }
+  if (ch === '"') {
+    rect(x, y, 16, 16, C.tall);
+    for (const [bx, by] of [[2, 3], [9, 2], [5, 9], [12, 10]]) { rect(x + bx, y + by + 2, 1, 3, C.tall2); rect(x + bx + 2, y + by, 1, 5, C.tall2); rect(x + bx + 4, y + by + 2, 1, 3, C.tall2); rect(x + bx + 2, y + by, 1, 1, C.treeHi); }
+  }
+  if (ch === ':') {
+    rect(x, y, 16, 16, C.shore);
+    for (const [bx, by] of [[2, 3], [9, 2], [5, 9], [12, 10]]) { rect(x + bx, y + by + 2, 1, 3, C.shore2); rect(x + bx + 2, y + by, 1, 5, C.shore2); rect(x + bx + 4, y + by + 2, 1, 3, C.shore2); }
+    rect(x + 1, y + 14, 4, 1, C.water2); rect(x + 9, y + 7, 4, 1, C.water2);
+  }
+  if (ch === '^') {
+    rect(x, y, 16, 16, dark ? C.cave2 : C.gravel);
+    const p = dark ? C.caveRock : C.gravel2, hi = dark ? C.caveHi : '#efe2c0';
+    for (const [bx, by] of [[2, 3], [9, 2], [5, 9], [12, 11], [1, 12]]) { rect(x + bx, y + by, 3, 2, p); rect(x + bx, y + by, 1, 1, hi); }
+  }
+  if (ch === 'T') {
+    rect(x, y, 16, 16, ground);
+    rect(x + 7, y + 11, 2, 5, C.trunk);
+    circle(x + 8, y + 7, 7, C.tree, C.tree2);
+    circle(x + 6, y + 5, 2, C.treeHi);
+  }
+  if (ch === '~') {
+    rect(x, y, 16, 16, C.water);
+    const o = Math.floor(frame / 20) % 4;
+    rect(x + ((2 + o * 2) % 12), y + 4, 4, 1, C.water2); rect(x + ((8 + o * 2) % 12), y + 11, 4, 1, C.water2);
+  }
+  if (ch === 'R') {
+    rect(x, y, 16, 16, dark ? C.cave : ground);
+    ctx.fillStyle = dark ? C.caveRock : C.rock; ctx.beginPath(); ctx.ellipse(x + 8, y + 9, 7, 6, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = dark ? '#18121f' : C.rock2; ctx.lineWidth = 1; ctx.stroke();
+    rect(x + 5, y + 6, 3, 1, dark ? C.caveHi : C.rockHi);
+  }
+  if (ch === 'S') { rect(x + 3, y + 3, 10, 7, C.sign2); rect(x + 4, y + 4, 8, 5, C.sign); rect(x + 5, y + 5, 6, 1, C.sign2); rect(x + 5, y + 7, 4, 1, C.sign2); rect(x + 7, y + 10, 2, 5, C.sign2); }
+}
+// 모든 건물은 64x48(4x3칸), 지붕선과 문 높이가 같다
+function drawBuilding(b, x, y) {
+  const g = b.type === 'gym' ? AREA.gym : null;
+  const roof = b.type === 'center' ? C.rCenter : b.type === 'shop' ? C.rShop : b.type === 'home' ? C.rHome : b.type === 'lab' ? '#2fa8a0' : b.type === 'gym' ? (g.final ? C.rFinal : C.rGym) : C.houses[(AREA.i + b.slot) % C.houses.length];
+  const locked = g && g.final && S.seals.length < SEALS_NEEDED;
+  if (b.type === 'home') { rect(x + 46, y - 6, 7, 12, '#8a4a3a'); rect(x + 47, y - 5, 5, 10, '#a85a44'); circle(x + 50 + Math.sin(frame / 20) * 2, y - 10 - (frame / 6) % 6, 2, '#e8e8f0'); }
+  // 지붕
+  rect(x - 3, y + 1, 70, 25, C.ink); rect(x - 2, y + 2, 68, 23, roof);
+  for (let i = 0; i < 64; i += 6) rect(x + i, y + 4, 2, 20, 'rgba(0,0,0,.18)');
+  rect(x - 4, y + 24, 72, 3, C.ink);
+  // 현판 (줄무늬와 겹치지 않게 바탕을 깐다)
+  const label = b.type === 'center' ? '센터' : b.type === 'shop' ? '상점' : b.type === 'home' ? '우리 집' : b.type === 'lab' ? '연구소' : g ? `${g.el} ${g.final ? '서고' : '서당'}` : '';
+  if (label) { rect(x + 10, y + 6, 44, 16, C.ink); rect(x + 11, y + 7, 42, 14, g ? C.plaque : C.wall); text(label, x + 32, y + 8, C.ink, 11, 'center', 900); }
+  // 벽
+  rect(x, y + 27, 64, 21, g && g.final ? '#5a4a6a' : C.wall); rect(x, y + 27, 64, 1, C.wallLine); rect(x, y + 47, 64, 1, C.ink);
+  if (g) { rect(x + 2, y + 27, 3, 21, '#a8442e'); rect(x + 59, y + 27, 3, 21, '#a8442e'); }
+  // 문 (왼쪽에서 두 번째 칸)
+  rect(x + 17, y + 31, 14, 17, C.ink); rect(x + 18, y + 32, 12, 16, locked ? C.ink : b.type === 'house' ? C.door2 : C.door);
+  if (b.type !== 'house' && !locked) rect(x + 19, y + 33, 10, 6, C.glass);
+  rect(x + 27, y + 40, 1, 2, C.plaque);
+  // 오른쪽 창 / 표시
+  if (b.type === 'lab') {
+    // 플라스크 그림 창문 + 지붕 위 안테나
+    rect(x + 50, y - 8, 2, 10, C.ink); circle(x + 51, y - 9, 2, C.hpR);
+    rect(x + 38, y + 31, 18, 14, C.ink); rect(x + 39, y + 32, 16, 12, '#e8fbff');
+    rect(x + 45, y + 33, 4, 4, '#9ad'); ctx.fillStyle = '#5fd48a'; ctx.beginPath(); ctx.moveTo(x + 44, y + 37); ctx.lineTo(x + 50, y + 37); ctx.lineTo(x + 53, y + 43); ctx.lineTo(x + 41, y + 43); ctx.closePath(); ctx.fill();
+    rect(x + 46, y + 39, 1, 1, '#ffffff'); rect(x + 48, y + 41, 1, 1, '#ffffff');
+  } else if (b.type === 'center') { rect(x + 38, y + 31, 18, 14, C.ink); rect(x + 39, y + 32, 16, 12, '#ffffff'); rect(x + 45, y + 33, 4, 10, C.rCenter); rect(x + 42, y + 36, 10, 4, C.rCenter); }
+  else if (b.type === 'shop') { rect(x + 36, y + 29, 22, 4, C.rShop); for (let i = 0; i < 22; i += 4) rect(x + 36 + i, y + 29, 2, 4, '#ffffff'); rect(x + 38, y + 34, 18, 11, C.ink); rect(x + 39, y + 35, 16, 9, C.glass); circle(x + 47, y + 39, 3, C.plaque); }
+  else { rect(x + 38, y + 31, 18, 12, C.ink); rect(x + 39, y + 32, 16, 10, C.glass); rect(x + 46, y + 32, 1, 10, C.ink); rect(x + 39, y + 36, 16, 1, C.ink); }
+  if (b.type === 'home') { rect(x + 4, y + 40, 8, 6, '#a85a44'); circle(x + 6, y + 38, 2, C.flowerR); circle(x + 10, y + 38, 2, C.flowerY); }
+  if (g && (g.final ? S.cleared : S.seals.includes(AREA.i))) circle(x + 10, y + 36, 3, C.hpR, C.ink);
+}
+function drawPlayer(x, y, dir, step) {
+  rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
+  const leg = step ? 1 : 0;
+  rect(x + 5, y + 11 - leg, 2, 3, C.pants); rect(x + 9, y + 11 + leg - 1, 2, 3, C.pants);
+  rect(x + 4, y + 7, 8, 5, C.shirt); rect(x + 4, y + 7, 8, 1, C.ink);
+  rect(x + 4, y + 1, 8, 7, C.ink); rect(x + 5, y + 2, 6, 5, C.skin);
+  rect(x + 3, y + 0, 10, 3, C.hat); rect(x + 6, y + 0, 4, 1, '#ffffff');
+  if (dir === 'down') { rect(x + 6, y + 4, 1, 2, C.ink); rect(x + 9, y + 4, 1, 2, C.ink); rect(x + 3, y + 3, 10, 1, C.hat); }
+  if (dir === 'left') { rect(x + 6, y + 4, 1, 2, C.ink); rect(x + 1, y + 2, 4, 1, C.hat); }
+  if (dir === 'right') { rect(x + 9, y + 4, 1, 2, C.ink); rect(x + 11, y + 2, 4, 1, C.hat); }
+  if (dir === 'up') rect(x + 5, y + 2, 6, 5, C.hair);
+}
+function drawWorld() {
+  const t = PL.moving ? PL.t : 1;
+  const px = (PL.fx + (PL.x - PL.fx) * t) * 16, py = (PL.fy + (PL.y - PL.fy) * t) * 16;
+  const cx = clamp(Math.round(px - W / 2 + 8), 0, MW * 16 - W), cy = clamp(Math.round(py - H / 2 + 8), 0, MH * 16 - H);
+  const x0 = Math.floor(cx / 16), y0 = Math.floor(cy / 16);
+  const floor = AREA.kind === 'cave' || AREA.kind === 'final' ? 'c' : '.';
+  for (let ty = y0; ty <= y0 + 18 && ty < MH; ty++) for (let tx = x0; tx <= x0 + 20 && tx < MW; tx++) {
+    const ch = MAP[ty][tx];
+    tile(ch === 'B' ? floor : ch, tx * 16 - cx, ty * 16 - cy);
+  }
+  for (const b of AREA.buildings) drawBuilding(b, b.x * 16 - cx, b.y * 16 - cy);
+  drawGate(cx, cy);
+  if (npc) (npc.who === 'rival' ? drawRival : drawProf)(npc.x * 16 - cx, npc.y * 16 - cy);
+  drawPlayer(Math.round(px - cx), Math.round(py - cy), PL.dir, PL.moving && t < .5 ? 1 : 0);
+  const under = MAP[PL.y][PL.x];
+  if (GRASS.has(under) && !PL.moving) rect(Math.round(px - cx) + 2, Math.round(py - cy) + 12, 12, 4, under === '"' ? C.tall : under === ':' ? C.shore : C.gravel);
+  for (const [ex, dirc] of [[0, '◀'], [MW - 1, '▶']]) {
+    const sx = ex * 16 - cx + (ex ? 2 : 4), sy = MID * 16 - cy + 10;
+    if (WALKABLE(MAP[MID][ex]) && sx > -16 && sx < W) text(dirc, sx, sy, C.ink, 10);
+  }
+  rect(0, 0, W, 18, C.bar);
+  text(`${S.money}냥`, 6, 2, C.plaque, 12);
+  text(`도감 ${S.caught.length}/${IDS.length} · 인장 ${S.seals.length}/${SEALS_NEEDED}`, 150, 2, '#ffffff', 12, 'center');
+  text(AREA.name, W - 6, 2, '#ffffff', 12, 'right');
+  if (banner) { box(60, 26, 200, 34); text(banner.text, W / 2, 34, 3, 14, 'center'); }
+}
+
+// ===== 화면별 그리기 =====
+function titleItems() { return S.started ? ['불러오기', '처음부터 시작'] : ['처음부터 시작']; }
+function drawTitle() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7fc8ff'); g.addColorStop(.62, '#d8f0ff'); g.addColorStop(.63, '#86d46a'); g.addColorStop(1, '#5fae46');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  circle(52, 40, 10, '#ffffff'); circle(64, 36, 13, '#ffffff'); circle(78, 41, 9, '#ffffff');
+  circle(250, 60, 9, '#ffffff'); circle(262, 56, 12, '#ffffff'); circle(275, 61, 8, '#ffffff');
+  // 로고: 둥근 테두리를 글자 밑에 깔고 노란 글자를 위에 (그림자 덩어리 없이 깔끔하게)
+  ctx.font = `900 42px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#1c3c8c'; ctx.strokeText('글자 몬스터', W / 2, 16);
+  ctx.fillStyle = '#ffd84a'; ctx.fillText('글자 몬스터', W / 2, 16);
+  ctx.lineJoin = 'miter';
+  text('뜻과 음을 불러 잡는 한자 모험', W / 2, 68, '#1c3c8c', 12, 'center');
+  const bob = i => Math.round(Math.sin((frame + i * 20) / 16) * 3);
+  drawMon('火', 26, 104 + bob(1), 70);
+  drawMon('水', 224, 104 + bob(2), 70);
+  drawMon('木', 112, 86 + bob(0), 96);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(160, 186, 50, 6, 0, 0, 7); ctx.fill();
+  const items = titleItems();
+  box(70, 198, 180, 26 + items.length * 24);
+  items.forEach((s, i) => { text(s, 102, 212 + i * 24, 3, 15); if (i === titleCur) cursor(88, 216 + i * 24); });
+  if (S.started) text(`저장: ${AREAS[S.area].name} · 인장 ${S.seals.length} · 도감 ${S.caught.length}`, W / 2, 272, '#ffffff', 10, 'center');
+  if (confirmNew) {
+    box(30, 96, 260, 92);
+    text('저장된 모험이 지워져요.', W / 2, 110, 3, 14, 'center');
+    text('정말 처음부터 할까요?', W / 2, 132, 3, 14, 'center');
+    ['예', '아니오'].forEach((s, i) => { text(s, 120 + i * 70, 158, 3, 14); if (i === cur) cursor(106 + i * 70, 161); });
+  }
+}
+function drawStarter() {
+  rect(0, 0, W, H, '#e8f4ff');
+  text('함께 다닐 첫 친구를 골라 보렴', W / 2, 16, 3, 15, 'center');
+  ['木', '火', '水'].forEach((id, i) => {
+    const x = 14 + i * 100;
+    if (i === starterCur) { rect(x - 2, 46, 96, 104, C.hpR); rect(x, 48, 92, 100, '#ffffff'); }
+    drawMon(id, x + 6, 56 + (i === starterCur ? Math.round(Math.sin(frame / 8) * 2) : 0), 80);
+  });
+  const id = ['木', '火', '水'][starterCur];
+  box(8, 164, 304, 116);
+  text(`${id}  ${MON[id].h}`, 22, 178, 3, 20);
+  text(`${MON[id].t} 속성 · ${BEATS[MON[id].t]} 속성에게 강하다`, 22, 208, 2, 13);
+  text(`Lv.8에 ${MON[id].evo}, Lv.14에 ${ro(MON[MON[id].evo].evo)} 진화`, 22, 230, 2, 13);
+  text('◀ ▶ 고르기   A 결정', 22, 254, 3, 12);
+}
+function screenBg(title, right) { rect(0, 0, W, H, '#eef4fb'); rect(0, 0, W, 22, C.bar); text(title, 10, 4, '#ffffff', 13); if (right) text(right, W - 10, 4, C.plaque, 12, 'right'); }
+function drawPartyList(title) {
+  screenBg(title);
+  S.party.forEach((m, i) => {
+    const y = 28 + i * 42;
+    if (i === cur) rect(4, y - 2, W - 8, 40, '#cfe2ff');
+    drawMon(m.id, 8, y - 4, 40);
+    text(`${m.id} ${MON[m.id].h}`, 54, y + 2, 3, 14);
+    text(`Lv.${m.lv} · ${MON[m.id].t}`, 54, y + 20, 2, 11);
+    text(i === 0 ? '선두' : '', W - 14, y + 2, C.hpR, 11, 'right');
+    hpBar(170, y + 22, 100, m.hp, maxhp(m.lv));
+    text(`${m.hp}/${maxhp(m.lv)}`, W - 14, y + 19, 3, 11, 'right');
+  });
+  text(useItem ? `${eulS(useItem.name)} 누구에게 쓸까? · B 취소` : 'A 선두로 내보내기 · B 돌아가기', W / 2, H - 18, 2, 11, 'center');
+}
+function drawItemRows(rows, curIdx, y0) {
+  rows.forEach((r, i) => {
+    const y = y0 + i * 24;
+    if (i === curIdx) rect(4, y - 3, W - 8, 24, '#cfe2ff');
+    drawItemIcon(r.item, 14, y + 1);
+    text(r.left, 34, y, r.dim ? 1 : 3, 14);
+    text(r.right, W - 14, y + 1, r.dim ? 1 : 3, 13, 'right');
+  });
+}
+function drawItemIcon(it, x, y) {
+  if (it.ball) {
+    const top = it.k === 'ball' ? C.hpR : it.k === 'super' ? '#3a7ae8' : it.k === 'hyper' ? '#f0c030' : '#9050d0';
+    circle(x + 6, y + 7, 6, '#ffffff', C.ink); ctx.fillStyle = top; ctx.beginPath(); ctx.arc(x + 6, y + 7, 6, Math.PI, 0); ctx.fill();
+    rect(x, y + 6, 12, 1, C.ink); circle(x + 6, y + 7, 2, '#ffffff', C.ink);
+  } else {
+    const c = ['#7fd47f', '#5fb0ff', '#c07fff', '#ffcf40'][['pot1', 'pot2', 'pot3', 'pot4'].indexOf(it.k)];
+    rect(x + 3, y, 6, 3, C.ink); rect(x + 1, y + 3, 10, 10, C.ink); rect(x + 2, y + 4, 8, 8, c); rect(x + 3, y + 5, 2, 3, '#ffffff');
+  }
+}
+function bagList(filter) { return ITEMS.filter(i => has(i.k) && (!filter || filter(i))); }
+function drawBag(title) {
+  const list = bagList();
+  screenBg(title, `${S.money}냥`);
+  if (!list.length) text('가방이 비어 있다.', W / 2, 120, 2, 14, 'center');
+  drawItemRows(list.map(it => ({ item: it, left: it.name, right: `× ${S.bag[it.k]}`, dim: B && B.trainer && it.ball })), bagCur, 32);
+  const it = list[bagCur];
+  box(4, 232, 312, 52);
+  text(it ? it.desc : '상점에서 물건을 살 수 있다.', 18, 246, 2, 12);
+  text('A 쓰기 · B 돌아가기', 18, 264, 2, 10);
+}
+function drawShop() {
+  screenBg('글자 상점', `${S.money}냥`);
+  drawItemRows(SHOP.map(it => ({ item: it, left: it.name, right: `${it.price}냥 (${S.bag[it.k] || 0})`, dim: S.money < it.price })), shopCur, 32);
+  const it = SHOP[shopCur];
+  box(4, 232, 312, 52);
+  text(it.desc, 18, 246, 2, 12);
+  text('A 1개 사기 · → 10개 사기 · B 나가기', 18, 264, 2, 10);
+}
+function drawDex() {
+  screenBg(`도감  잡은 수 ${S.caught.length} / ${IDS.length}`, `본 것 ${S.seen.length}`);
+  const rows = Math.ceil(IDS.length / 8), top = clamp(Math.floor(dexCur / 8) - 2, 0, Math.max(0, rows - 5));
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
+    const i = (top + r) * 8 + c; if (i >= IDS.length) break;
+    const id = IDS[i], x = 4 + c * 39, y = 26 + r * 34;
+    const got = S.caught.includes(id), seen = S.seen.includes(id);
+    rect(x, y, 37, 32, i === dexCur ? C.hpR : '#d4dde8'); rect(x + 2, y + 2, 33, 28, got ? monColor(id).belly : '#ffffff');
+    text(got || seen ? id : '?', x + 19, y + 5, got ? C.ink : 1, 20, 'center', 900);
+  }
+  rect(W - 4, 26, 2, 168, '#d4dde8'); rect(W - 4, 26 + Math.round(168 * top / rows), 2, Math.max(8, Math.round(168 * 5 / rows)), C.ink);
+  const id = IDS[dexCur];
+  box(4, 200, 312, 84);
+  const got = S.caught.includes(id), seen = S.seen.includes(id);
+  if (got) {
+    text(`${id}  ${MON[id].h}  · ${MON[id].t} 속성`, 18, 214, 3, 15);
+    const line = MON[id].why || (MON[id].evo ? `더 강해지면 ${ro(MON[id].evo)} 진화한다.` : '진화하지 않는 글자 몬스터.');
+    wrap(line, 280, 12).slice(0, 2).forEach((l, k) => text(l, 18, 240 + k * 18, 2, 12));
+  } else if (seen) {
+    text(`${id}  ???`, 18, 214, 3, 15);
+    text('만난 적 있다. 잡아서 이름을 알아내자!', 18, 242, 2, 12);
+  } else {
+    text(`No.${dexCur + 1}  ???`, 18, 214, 3, 15);
+    const hab = HABITAT[id];
+    text(MON[id].st ? '어떤 몬스터가 진화하면 나타난다.' : `아직 만나지 못했다. ${KIND_WORD[hab] || ''}에 산다고 한다.`, 18, 242, 2, 12);
+  }
+}
+// 지도: 20곳을 뱀 모양 길로 연결
+function mapPos(i) { const r = Math.floor(i / 5), c = r % 2 ? 4 - (i % 5) : i % 5; return { x: 36 + c * 62, y: 44 + r * 40 }; }
+const KIND_COLOR = { village: '#ee9a3a', forest: '#2f9a48', field: '#86d46a', mountain: '#a59a8f', sea: '#3d8ee8', cave: '#5a4f70', final: '#2a1e3a' };
+function drawMap() {
+  screenBg('글자 지도', `인장 ${S.seals.length}/${SEALS_NEEDED}`);
+  for (let i = 0; i < AREAS.length - 1; i++) {
+    const a = mapPos(i), b = mapPos(i + 1);
+    ctx.strokeStyle = S.visited.includes(i + 1) ? C.road2 : '#c8d0da'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  AREAS.forEach((a, i) => {
+    const p = mapPos(i), seen = S.visited.includes(i), kc = seen ? KIND_COLOR[a.kind] : '#c8d0da';
+    if (a.kind === 'village' || a.kind === 'final') {
+      const done = a.kind === 'final' ? S.cleared : S.seals.includes(i);
+      rect(p.x - 10, p.y - 10, 20, 20, C.ink); rect(p.x - 9, p.y - 9, 18, 18, kc);
+      text(a.gym.el, p.x, p.y - 8, '#ffffff', 12, 'center', 900);
+      if (done) circle(p.x + 9, p.y - 9, 4, C.hpR, C.ink);
+      rect(p.x - 3, p.y + 12, 6, 2, a.hasCenter ? C.rCenter : a.hasShop ? C.rShop : C.ink);
+    } else circle(p.x, p.y, 7, kc, C.ink);
+    if (i === S.area && Math.floor(frame / 15) % 2 === 0) drawPlayer(p.x - 8, p.y - 28, 'down', 0);
+    if (i === mapCur) { ctx.strokeStyle = C.hpR; ctx.lineWidth = 2; ctx.strokeRect(p.x - 14, p.y - 14, 28, 28); }
+  });
+  const a = AREAS[mapCur], seen = S.visited.includes(mapCur);
+  box(4, 204, 312, 80);
+  text(`${seen ? a.name : '???'}  · ${KIND_WORD[a.kind]}`, 18, 218, 3, 15);
+  let info;
+  if (a.kind === 'village') info = `${a.gym.el} 서당 · ${S.seals.includes(mapCur) ? '인장 받음' : '도전 전'} · ${a.hasCenter ? '센터 있음' : '상점 있음'}${a.vn === 1 ? ' · 우리 집 · 연구소' : ''}`;
+  else if (a.kind === 'final') info = S.cleared ? '망각왕을 물리쳤다!' : `망각왕이 기다린다 · 인장 ${SEALS_NEEDED}개 필요`;
+  else info = `글자 몬스터 Lv.${a.lo}~${a.hi} · ${a.table.length}종`;
+  text(info, 18, 244, 2, 12);
+  text('◀ ▶ 둘러보기 · B 닫기', 18, 264, 2, 10);
+}
+const WMENU = ['동료', '가방', '도감', '지도', '화면 색', '저장하고 닫기'];
+function drawWMenu() {
+  box(176, 24, 136, 24 + WMENU.length * 24);
+  WMENU.forEach((s, i) => { text(s, 200, 38 + i * 24, s === '지도' && !S.gotMap ? 1 : 3, 14); if (i === wmenuCur) cursor(186, 41 + i * 24); });
+}
+
+const BATTLE_BG = { village: ['#bfe6ff', '#9ed07a'], forest: ['#a8e0b0', '#5fae46'], field: ['#c8ecff', '#a8dc78'], mountain: ['#d8e4f0', '#b8a888'], sea: ['#8fd0ff', '#f3e2a6'], cave: ['#4a3f60', '#6a5a84'], final: ['#2a1e3a', '#4a3a5e'] };
+function drawBattle() {
+  if (anim && anim.kind === 'evo') return drawEvo();
+  const bg = BATTLE_BG[AREA.kind];
+  rect(0, 0, W, 120, bg[0]); rect(0, 120, W, 68, bg[1]);
+  const shakeX = anim && anim.kind === 'hitMe' && anim.t < 16 ? (anim.t % 4 < 2 ? -3 : 3) : 0;
+  ctx.save(); ctx.translate(shakeX, 0);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(246, 104, 62, 12, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(76, 176, 66, 12, 0, 0, 7); ctx.fill();
+  const w = B.wild, T = B.trainer;
+  let showWild = !(anim && anim.kind === 'hitWild' && anim.t % 8 < 4);
+  if (anim && anim.kind === 'catch' && anim.t >= 20) showWild = false;
+  if (B.caught || B.gone) showWild = false;
+  if (T && B.showTeacher) { if (T.g.final) drawMon('忘', 206, 18, 84); else if (T.g.rival) { ctx.save(); ctx.translate(212, 18); ctx.scale(5, 5); drawRival(0, 0); ctx.restore(); } else drawTeacher(208, 16); }
+  else if (showWild) drawMon(w.id, 206, 22, 80);
+  const me = lead();
+  if (!(anim && anim.kind === 'hitMe' && anim.t % 8 < 4)) drawMon(me.id, 36, 94, 84);
+  if (anim && (anim.kind === 'catch' || anim.kind === 'bounce')) drawBallAnim();
+  else if (B.caught) drawBall(240, 92, 0, B.ball);
+  box(6, 10, 150, 48);
+  if (T && B.showTeacher) { text(T.g.boss, 18, 18, 3, 14); text(T.g.rival ? '라이벌' : T.g.final ? '최종 보스' : `${T.g.el} 서당`, 18, 38, 2, 11); }
+  else {
+    text(`${w.id}`, 18, 17, monColor(w.id).dark, 18, 'left', 900);
+    text(`Lv.${w.lv}`, 146, 20, 3, 12, 'right');
+    if (T) T.team.forEach((_, k) => circle(54 + k * 11, 28, 4, k < T.idx ? 1 : C.hpR, C.ink));
+    else if (S.caught.includes(w.id)) text('잡음', 50, 22, C.hpR, 10);
+    hpBar(18, 44, 128, w.hp, maxhp(w.lv));
+  }
+  box(162, 116, 152, 60);
+  text(`${me.id} ${MON[me.id].h}`, 174, 124, 3, 13);
+  text(`Lv.${me.lv}`, 304, 125, 3, 11, 'right');
+  hpBar(174, 146, 128, me.hp, maxhp(me.lv));
+  text(`${me.hp}/${maxhp(me.lv)}`, 304, 154, 3, 11, 'right');
+  rect(174, 168, 128, 2, 1); rect(174, 168, Math.round(128 * me.xp / (me.lv * 10)), 2, C.xp);
+  ctx.restore();
+  box(0, 188, W, 100);
+  if (msgs.length || anim) return;
+  if (B.phase === 'menu') {
+    text('어떻게 할까?', 16, 206, 3, 14);
+    text(T ? T.g.boss : `상대 ${w.id}`, 16, 230, 2, 12);
+    text(`볼 ${['ball', 'super', 'hyper', 'master'].reduce((s, k) => s + (S.bag[k] || 0), 0)}개 · 약 ${['pot1', 'pot2', 'pot3', 'pot4'].reduce((s, k) => s + (S.bag[k] || 0), 0)}개`, 16, 250, 2, 12);
+    const items = ['싸우기', '가방', '동료', '도망'];
+    items.forEach((s, i) => { const x = 180 + (i % 2) * 70, y = 210 + Math.floor(i / 2) * 32; text(s, x, y, T && i === 3 ? 1 : 3, 14); if (i === B.cur) cursor(x - 12, y + 3); });
+  }
+  if (B.phase === 'quiz') {
+    const q = B.quiz;
+    text(q.prompt, 16, 200, 3, 13);
+    if (q.glyph) {
+      q.opts.forEach((o, i) => { const x = 60 + i * 90; text(o, x, 226, 3, 36, 'center', 900); text(String(i + 1), x - 26, 230, 2, 10); if (i === B.cur) rect(x - 22, 268, 44, 3, C.hpR); });
+    } else {
+      q.opts.forEach((o, i) => { text(`${i + 1}. ${o}`, 34, 222 + i * 20, 3, 14); if (i === B.cur) cursor(18, 225 + i * 20); });
+    }
+  }
+}
+function drawBall(x, y, wob, k = 'ball') {
+  const top = k === 'super' ? '#3a7ae8' : k === 'hyper' ? '#f0c030' : k === 'master' ? '#9050d0' : C.hpR;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(wob);
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = top; ctx.beginPath(); ctx.arc(0, 0, 9, Math.PI, 0); ctx.fill(); ctx.stroke();
+  rect(-9, -1, 18, 2, C.ink);
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.font = `900 9px ${FONT}`; ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('字', 0, 1);
+  ctx.restore();
+}
+function drawBallAnim() {
+  const t = anim.t, sx = 70, sy = 170, ex = 246, ey = 92, k = B.ball;
+  if (t < 20) { const p = t / 20; drawBall(sx + (ex - sx) * p, sy + (ey - sy) * p - Math.sin(p * Math.PI) * 60, p * 6, k); return; }
+  if (anim.kind === 'bounce') { const p = Math.min(1, (t - 20) / 16); drawBall(ex + p * 40, ey + p * 70 - Math.sin(p * Math.PI) * 30, p * 4, k); return; }
+  const s = t - 20, n = Math.floor(s / 30), ph = s % 30;
+  const wob = n < anim.shakes && ph < 12 ? Math.sin(ph / 12 * Math.PI * 2) * .5 : 0;
+  drawBall(ex, ey, wob, k);
+  if (anim.success && n >= anim.shakes) for (let i = 0; i < 3; i++) rect(ex - 18 + i * 16, ey - 22 - (ph % 6), 3, 3, C.plaque);
+}
+function drawEvo() {
+  const a = anim, t = a.t;
+  rect(0, 0, W, H, '#1c1c3a');
+  for (let i = 0; i < 12; i++) { const r = (t * 2 + i * 30) % 200; ctx.strokeStyle = `hsl(${(i * 30 + t * 3) % 360},80%,70%)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(160, 110, r, 0, 7); ctx.stroke(); }
+  const period = Math.max(3, 24 - Math.floor(t / 8));
+  const showNew = t > a.dur - 30 || Math.floor(t / period) % 2 === 1;
+  drawMon(showNew ? a.to : a.from, 108, 50, 104);
+  box(0, 188, W, 100);
+  text(t > a.dur - 30 ? '!!!' : `어라…? ${iga(a.from)} 빛나기 시작했다!`, 16, 206, 3, 14);
+}
+function drawEnding() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffb86a'); g.addColorStop(1, '#ff6a8a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  S.caught.slice(0, 12).forEach((id, i) => drawMon(id, 10 + (i % 6) * 50, 20 + Math.floor(i / 6) * 56 + Math.round(Math.sin((frame + i * 9) / 10) * 2), 48));
+  text('망각왕을 물리쳤다!', W / 2, 140, '#ffffff', 22, 'center', 900);
+  text(`도감 ${S.caught.length} / ${IDS.length}`, W / 2, 174, '#ffffff', 14, 'center');
+  text('글자를 기억하는 한, 잊히는 글자는 없다.', W / 2, 200, '#ffffff', 13, 'center');
+  if (Math.floor(frame / 30) % 2 === 0) text('A 버튼: 모험 계속하기', W / 2, 244, '#ffffff', 14, 'center');
+}
+
+// 긴 대사는 3줄씩 끊어 여러 장으로 나눈다 (잘리지 않게)
+function splitMsg() {
+  const m = msgs[0];
+  if (!m || m.lines) return;
+  const ls = wrap(msgText(m), 290, 14), pages = [];
+  for (let i = 0; i < ls.length; i += 3) pages.push({ text: ls.slice(i, i + 3).join(' '), lines: ls.slice(i, i + 3) });
+  if (!pages.length) pages.push({ text: '', lines: [''] });
+  if (typeof m === 'object' && m.sfx) pages[0].sfx = m.sfx;
+  msgs.splice(0, 1, ...pages);
+}
+function drawMsg() {
+  if (!msgs.length) return;
+  splitMsg();
+  const y = mode === 'battle' ? 188 : 196, h = mode === 'battle' ? 100 : 92;
+  box(0, y, W, h);
+  msgs[0].lines.forEach((l, i) => text(l, 16, y + 16 + i * 22, 3, 14));
+  if (Math.floor(frame / 20) % 2 === 0) { ctx.fillStyle = C.hpR; ctx.beginPath(); ctx.moveTo(296, y + h - 18); ctx.lineTo(306, y + h - 18); ctx.lineTo(301, y + h - 12); ctx.fill(); }
+}
+
+// ===== 퀴즈 =====
+function makeQuiz(id, kind, hard) {
+  if (hard && PARTS[id] && Math.random() < .5) {
+    const others = shuffle(Object.keys(PARTS).filter(k => k !== id)).slice(0, 2);
+    const ids = shuffle([id, ...others]);
+    return { kind, id, glyph: true, compose: true, ans: ids.indexOf(id), opts: ids, prompt: `합체 문제! ${PARTS[id].join(' + ')} = ?  맞히면 공격!` };
+  }
+  const glyph = Math.random() < .35;
+  // 보기 하나는 같은 속성에서 골라 조금 더 헷갈리게
+  const same = shuffle(BASES.filter(k => k !== id && MON[k].t === MON[id].t && MON[k].h !== MON[id].h));
+  const any = shuffle(BASES.filter(k => k !== id && MON[k].h !== MON[id].h));
+  const others = [same[0] || any[0]]; for (const k of any) if (others.length < 2 && !others.includes(k) && MON[k].h !== MON[others[0]].h) others.push(k);
+  const ids = shuffle([id, ...others]);
+  return {
+    kind, id, glyph, ans: ids.indexOf(id),
+    opts: ids.map(k => glyph ? k : MON[k].h),
+    prompt: kind === 'catch'
+      ? (glyph ? `이름을 불러라! '${MON[id].h}'에 맞는 글자는?` : `이름을 불러라! ${id}의 뜻과 음은?`)
+      : (glyph ? `'${MON[id].h}'에 맞는 글자를 찾아 공격!` : `${id}의 뜻과 음을 맞혀 공격!`)
+  };
+}
+
+// ===== 전투 =====
+function pickWild() {
+  const table = AREA.table;
+  const total = table.reduce((s, r) => s + r[1], 0);
+  let r = Math.random() * total, id = table[0][0];
+  for (const [k, w] of table) { r -= w; if (r <= 0) { id = k; break; } }
+  return { id, lv: ri(AREA.lo, AREA.hi) };
+}
+function frontAlive() { const i = S.party.findIndex(m => m.hp > 0); if (i > 0) S.party.unshift(S.party.splice(i, 1)[0]); }
+function startBattle() {
+  const w = pickWild();
+  w.hp = maxhp(w.lv);
+  addSeen(w.id);
+  B = { wild: w, phase: 'menu', cur: 0, quiz: null, caught: false, ball: 'ball' };
+  mode = 'battle'; frontAlive(); sfx('encounter');
+  const where = AREA.kind === 'sea' ? '물가' : AREA.kind === 'mountain' || AREA.kind === 'cave' ? '자갈밭' : '풀숲';
+  say([`${where}에서 ${iga(w.id)} 튀어나왔다!`, `가자, ${lead().id}!`]);
+}
+function startTrainer(g) {
+  const T = { g, team: g.teamLv ? g.teamLv.map(([id, lv]) => ({ id, lv })) : g.team.map((id, k) => ({ id, lv: g.base + k * 2 })), idx: 0 };
+  const first = T.team[0];
+  B = { wild: { id: first.id, lv: first.lv, hp: maxhp(first.lv) }, phase: 'menu', cur: 0, trainer: T, showTeacher: true, ball: 'ball' };
+  addSeen(first.id);
+  mode = 'battle'; frontAlive(); sfx('encounter');
+  const lines = g.rival ? ['라이벌 마루가 승부를 걸어왔다!', '마루: 라이벌 대결엔 글자볼도 도망도 없어. 정정당당하게!']
+    : g.final ? ['서고 안은 먹물처럼 캄캄하다…', `${g.boss}: ${g.hi}`]
+    : [`${g.el} 서당에 들어섰다.`, `${g.boss}: ${g.hi}`, `${g.boss}: 서당 대결에서는 글자볼도, 도망도 안 된다. 상처약은 괜찮다. 합체 문제도 나오니 조심하거라!`];
+  say(lines, () => { B.showTeacher = false; say([`${g.boss}: 나와라, ${first.id}!`, `가자, ${lead().id}!`]); });
+}
+function endBattle() {
+  const T = B && B.trainer;
+  B = null; mode = 'world';
+  if (T && T.won && T.g.final) mode = 'ending';
+  save();
+}
+function useHeal(it, m, then) {
+  const max = maxhp(m.lv);
+  if (m.hp <= 0) { say(`${eunn(m.id)} 쓰러져 있어서 약이 듣지 않는다. 센터나 집에서 쉬자.`); return false; }
+  if (m.hp >= max) { say(`${m.id}의 기운은 이미 가득하다.`); return false; }
+  const n = Math.min(max - m.hp, it.heal);
+  m.hp += n; S.bag[it.k]--;
+  say([{ text: `${eulS(it.name)} 썼다! ${m.id}의 기운이 ${n} 회복되었다.`, sfx: 'heal' }], then);
+  return true;
+}
+function battleInput() {
+  const T = B.trainer;
+  if (B.phase === 'menu') {
+    if (pressed.left || pressed.right) { B.cur ^= 1; sfx('move'); }
+    if (pressed.up || pressed.down) { B.cur ^= 2; sfx('move'); }
+    if (pressed.a) {
+      sfx('ok');
+      if (B.cur === 0) { B.quiz = makeQuiz(B.wild.id, 'fight', !!T); B.phase = 'quiz'; B.qcur = 0; B.cur = 0; }
+      else if (B.cur === 1) { if (!bagList().length) say('가방이 비어 있다!'); else { B.phase = 'bag'; bagCur = 0; } }
+      else if (B.cur === 2) { B.phase = 'party'; cur = 0; }
+      else if (T) say(`${T.g.boss}: 등을 보이는 건 안 된다! 끝까지 겨루자.`);
+      else say('무사히 도망쳤다!', endBattle);
+    }
+  } else if (B.phase === 'bag') {
+    const list = bagList();
+    if (!list.length || pressed.b) { B.phase = 'menu'; B.cur = 1; return; }
+    bagCur = listNav(list.length, bagCur);
+    if (pressed.a) {
+      const it = list[bagCur]; if (!it) return;
+      sfx('ok');
+      if (it.ball) {
+        if (T) return say(`${T.g.boss}: 남의 글자 몬스터는 잡을 수 없단다!`);
+        B.ball = it.k; B.quiz = makeQuiz(B.wild.id, 'catch'); B.phase = 'quiz'; B.qcur = 1; B.cur = 0;
+      } else {
+        B.phase = 'menu'; B.cur = 1;
+        if (!useHeal(it, lead(), wildAttack)) B.phase = 'bag';
+      }
+    }
+  } else if (B.phase === 'quiz') {
+    const q = B.quiz;
+    if (q.glyph) { if (pressed.left) { B.cur = (B.cur + 2) % 3; sfx('move'); } if (pressed.right) { B.cur = (B.cur + 1) % 3; sfx('move'); } }
+    else { if (pressed.up) { B.cur = (B.cur + 2) % 3; sfx('move'); } if (pressed.down) { B.cur = (B.cur + 1) % 3; sfx('move'); } }
+    let choice = -1;
+    if (pressed.a) choice = B.cur;
+    for (let i = 0; i < 3; i++) if (pressed['n' + i]) choice = i;
+    if (pressed.b) { B.phase = 'menu'; B.cur = B.qcur || 0; return; }
+    if (choice >= 0) resolveQuiz(choice);
+  } else if (B.phase === 'party') {
+    if (pressed.up) { cur = (cur + S.party.length - 1) % S.party.length; sfx('move'); }
+    if (pressed.down) { cur = (cur + 1) % S.party.length; sfx('move'); }
+    if (pressed.b) { B.phase = 'menu'; B.cur = 2; }
+    if (pressed.a) {
+      const m = S.party[cur];
+      if (cur === 0) say(`${eunn(m.id)} 이미 싸우고 있다!`);
+      else if (m.hp <= 0) say(`${eunn(m.id)} 기운이 없어서 싸울 수 없다.`);
+      else {
+        const old = lead().id;
+        S.party.unshift(S.party.splice(cur, 1)[0]);
+        B.phase = 'menu'; B.cur = 0;
+        say([`돌아와, ${old}! 가자, ${m.id}!`], wildAttack);
+      }
+    }
+  }
+}
+function resolveQuiz(i) {
+  const q = B.quiz, ok = i === q.ans, w = B.wild, me = lead();
+  const right = q.compose ? `${PARTS[q.id].join(' + ')} = ${q.id} (${MON[q.id].h})` : `${q.id} = ${MON[q.id].h}`;
+  B.phase = 'menu'; B.cur = q.kind === 'fight' ? 0 : 1;
+  if (q.kind === 'fight') {
+    if (!ok) { sfx('wrong'); return say([`땡! 정답은 ${right}.`, `${eunn(me.id)} 머뭇거렸다…`], wildAttack); }
+    sfx('right');
+    const mu = mult(me.id, w.id);
+    const dmg = Math.max(1, Math.round(atk(me.lv) * rand(.85, 1.05) * mu * (q.compose ? 1.3 : 1)));
+    anim = { kind: 'hitWild', t: 0, dur: 24, at: { 6: 'hit' }, done: () => {
+      w.hp = Math.max(0, w.hp - dmg);
+      const lines = [`정답! ${right}`, `${me.id}의 ${q.compose ? '합체 공격' : '공격'}! ${dmg} 피해!` + (mu > 1 ? ' 상극이다, 큰 피해!' : mu < 1 ? ' 별로 안 통한다…' : '')];
+      say(lines, () => { if (w.hp <= 0) winBattle(); });
+    } };
+  } else {
+    const it = ITEM[B.ball];
+    sfx('throw');
+    if (!ok) {
+      if (it.k !== 'master') S.bag[it.k]--;
+      anim = { kind: 'bounce', t: 0, dur: 40, at: { 20: 'bump' }, done: () => { sfx('wrong'); say([`이름이 틀렸다! ${it.name}이 튕겨 나왔다.` + (it.k === 'master' ? ' (마스터글자볼은 다시 주웠다)' : ''), `정답은 ${right}.`], wildAttack); } };
+      return;
+    }
+    S.bag[it.k]--;
+    const chance = it.k === 'master' ? 1 : clamp((1 - (w.hp / maxhp(w.lv)) * .75 - (MON[w.id].rare ? .15 : 0)) * it.ball, .1, .97);
+    const success = Math.random() < chance;
+    const shakes = success ? 3 : ri(1, 2);
+    const at = { 20: 'shake' }; for (let n = 1; n < shakes; n++) at[20 + n * 30] = 'shake';
+    if (success) at[20 + shakes * 30] = 'catch';
+    anim = { kind: 'catch', t: 0, dur: 20 + shakes * 30 + (success ? 30 : 10), shakes, success, at, done: () => {
+      if (success) {
+        B.caught = true;
+        const first = !S.caught.includes(w.id);
+        addCaught(w.id);
+        const mon = { id: w.id, lv: w.lv, xp: 0, hp: w.hp };
+        let where;
+        if (S.party.length < 6) { S.party.push(mon); where = `${iga(w.id)} 동료가 되었다!`; }
+        else { S.box.push(mon); where = `동료가 가득 차서 ${iga(w.id)} 보관함으로 갔다.`; }
+        say([`정답! ${right}`, `잡았다! ${w.id}, ${MON[w.id].h}!`, first ? `도감에 ${iga(w.id)} 새로 기록되었다. (${S.caught.length}/${IDS.length})` : '이미 도감에 있는 글자 몬스터다.', where], endBattle);
+      } else { sfx('bump'); say([`정답! ${right}`, `아깝다! ${iga(w.id)} 볼에서 튀어나왔다!`], wildAttack); }
+    } };
+  }
+}
+function wildAttack() {
+  const w = B.wild, me = lead(), T = B.trainer;
+  const mu = mult(w.id, me.id);
+  const dmg = Math.max(1, Math.round(atk(w.lv) * rand(.6, .9) * mu));
+  anim = { kind: 'hitMe', t: 0, dur: 24, at: { 2: 'hurt' }, done: () => {
+    me.hp = Math.max(0, me.hp - dmg);
+    const lines = [`${w.id}의 공격! ${eunn(me.id)} ${dmg} 피해를 입었다.` + (mu > 1 ? ' 상극이라 아프다!' : '')];
+    if (me.hp > 0) return say(lines);
+    lines.push(`${iga(me.id)} 쓰러졌다!`);
+    const next = S.party.findIndex(m => m.hp > 0);
+    if (next > 0) {
+      S.party.unshift(S.party.splice(next, 1)[0]);
+      lines.push(`가자, ${lead().id}!`);
+      say(lines);
+    } else {
+      if (T) lines.push(T.g.rival ? `마루: ${T.g.lose}` : `${T.g.boss}: 오늘은 여기까지! 동료를 더 키워서 다시 오너라.`);
+      lines.push('모두 기운이 다 빠졌다…', '허둥지둥 마지막으로 쉰 곳으로 돌아가 푹 쉬었다.');
+      say(lines, () => { if (T && T.g.rival) S.rivalDone[T.g.evIdx] = 1; healAll(); const r = S.respawn || START; enterArea(r.area, r.x, r.y, true); PL.dir = 'down'; endBattle(); });
+    }
+  } };
+}
+function winBattle() {
+  const w = B.wild, me = lead(), T = B.trainer;
+  const xp = Math.round(w.lv * 6 * (T ? 1.5 : 1));
+  const coin = T ? 0 : w.lv * 12;
+  me.xp += xp; S.money += coin;
+  sfx('win');
+  const lines = [`${iga(w.id)} 쓰러졌다!`, `${eunn(me.id)} 경험치 ${xp}를 얻었다.`];
+  if (coin) lines.push({ text: `${coin}냥을 주웠다!`, sfx: 'coin' });
+  while (me.xp >= me.lv * 10) {
+    me.xp -= me.lv * 10; me.lv++;
+    me.hp = Math.min(maxhp(me.lv), me.hp + 6);
+    lines.push({ text: `레벨 업! ${eunn(me.id)} Lv.${me.lv}이 되었다!`, sfx: 'levelup' });
+  }
+  B.gone = true;
+  say(lines, () => {
+    const to = MON[me.id].evo;
+    if (to && me.lv >= evoLv(me.id)) {
+      const from = me.id;
+      sfx('evo');
+      anim = { kind: 'evo', t: 0, dur: 170, from, to, at: { 140: 'catch' }, done: () => {
+        me.id = to; addCaught(to);
+        say([`축하해! ${iga(from)} ${ro(to)} 진화했다!`, `${to}, ${MON[to].h}. ${MON[to].why}`], afterKO);
+      } };
+    } else afterKO();
+  });
+}
+function afterKO() {
+  const T = B.trainer;
+  if (!T) return endBattle();
+  T.idx++;
+  if (T.idx < T.team.length) {
+    const n = T.team[T.idx];
+    B.wild = { id: n.id, lv: n.lv, hp: maxhp(n.lv) }; addSeen(n.id);
+    B.gone = false; B.phase = 'menu'; B.cur = 0;
+    const last = T.idx === T.team.length - 1;
+    return say([`${T.g.boss}: ${last ? '제법이구나! 마지막 몬스터다.' : '아직이다!'} 나와라, ${n.id}!`]);
+  }
+  T.won = true;
+  const g = T.g, prize = g.rival ? g.prize : g.base * 80, lines = [`${g.boss}: ${g.bye}`];
+  S.money += prize;
+  if (g.rival) {
+    S.rivalDone[g.evIdx] = 1;
+    lines.push({ text: `마루를 이겼다! 상금 ${prize}냥을 받았다.`, sfx: 'coin' }, '마루는 손을 흔들며 먼저 달려갔다.');
+  } else if (g.final) {
+    S.cleared = true; S.bag.master = (S.bag.master || 0) + 5;
+    lines.push({ text: '망각왕의 먹빛 몸이 풀리며 수많은 글자가 하늘로 흩어졌다.', sfx: 'seal' }, '글자들이 세상 곳곳에 내려앉는다…',
+      { text: `상으로 ${prize}냥과 마스터글자볼 5개를 받았다! 이름만 맞히면 어떤 몬스터든 반드시 잡힌다.`, sfx: 'item' });
+  } else if (!S.seals.includes(AREA.i)) {
+    S.seals.push(AREA.i);
+    lines.push({ text: `${g.el} 인장을 받았다! (인장 ${S.seals.length}/${SEALS_NEEDED})`, sfx: 'seal' }, { text: `상금 ${prize}냥을 받았다. 이제 동쪽 길로 나갈 수 있다!`, sfx: 'coin' });
+    if (S.seals.length >= SEALS_NEEDED) lines.push('멀리 망각의 서고에서 쿵… 하고 문 열리는 소리가 들렸다.');
+  } else lines.push(`${g.boss}: 다시 겨뤄 줘서 고맙구나. 좋은 수련이 되었지?`, { text: `상금 ${prize}냥을 받았다.`, sfx: 'coin' });
+  say(lines, endBattle);
+}
+
+// ===== 필드 =====
+function buildingAt(tx, ty) { return AREA.buildings.find(b => tx >= b.x && tx < b.x + 4 && ty >= b.y && ty < b.y + 3); }
+function worldInput() {
+  if (pressed.menu || pressed.b) { mode = 'wmenu'; wmenuCur = 0; sfx('ok'); return; }
+  if (PL.moving) return;
+  const dirs = [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]];
+  if (pressed.a) {
+    const d = dirs.find(d => d[0] === PL.dir);
+    const tx = PL.x + d[1], ty = PL.y + d[2];
+    const sign = AREA.signs[tx + ',' + ty];
+    if (sign) { sfx('blip'); return say(sign); }
+    if (gateTile(tx, ty) || (AREA.kind === 'village' && !gateLocked() && tx === MW - 2 && ty === MID - 1)) {
+      sfx('blip');
+      return say(gateLocked() ? `문지기: 멈춰요! 이 마을 ${AREA.gym.el} 서당의 인장이 있어야 지나갈 수 있어요. 서당은 맨 오른쪽 건물이에요!` : '문지기: 인장 확인했습니다! 조심해서 다녀오세요.');
+    }
+    const b = MAP[ty] && MAP[ty][tx] === 'B' && buildingAt(tx, ty);
+    if (b) {
+      sfx('blip');
+      if (b.type === 'house') return say(TALK[(AREA.i * 3 + b.slot) % TALK.length]);
+      if (b.type === 'home') return say('우리 집. 굴뚝에서 밥 짓는 냄새가 난다.');
+      if (b.type === 'center') return say('글자몬 센터. 동료들의 기운을 공짜로 회복해 준다.');
+      if (b.type === 'shop') return say('글자 상점. 글자볼과 상처약을 판다.');
+      if (b.type === 'lab') return say('자박사의 글자 몬스터 연구소. 들어가면 자박사가 특급 비법을 알려 준다.');
+      return say(AREA.gym.final ? '망각의 서고. 차가운 바람이 새어 나온다.' : `${AREA.gym.el} 서당. ${AREA.gym.boss}께서 기다리고 계신다.`);
+    }
+  }
+  for (const [name, dx, dy] of dirs) if (held[name]) {
+    PL.dir = name;
+    const nx = PL.x + dx, ny = PL.y + dy;
+    if (nx >= MW) {
+      if (AREA.kind === 'village' && !S.seals.includes(AREA.i)) { sfx('wrong'); say(`길지기: 이 마을 ${AREA.gym.el} 서당의 인장이 있어야 지나갈 수 있어요!`); break; }
+      enterArea(AREA.i + 1, 0, PL.y); break;
+    }
+    if (nx < 0) { enterArea(AREA.i - 1, MW - 1, PL.y); break; }
+    if (gateTile(nx, ny) && gateLocked()) { sfx('wrong'); say(`문지기: 멈춰요! 이 마을 ${AREA.gym.el} 서당의 인장이 있어야 지나갈 수 있어요. 서당은 맨 오른쪽 건물이에요!`); break; }
+    if (MAP[ny] && WALKABLE(MAP[ny][nx])) { PL.fx = PL.x; PL.fy = PL.y; PL.x = nx; PL.y = ny; PL.t = 0; PL.moving = true; }
+    else if (frame - bumpT > 18) { bumpT = frame; sfx('bump'); }
+    break;
+  }
+}
+function stepWorld() {
+  if (!PL.moving) return;
+  PL.t += 1 / 9;
+  if (PL.t < 1) return;
+  PL.t = 1; PL.moving = false; PL.fx = PL.x; PL.fy = PL.y;
+  const ch = MAP[PL.y][PL.x];
+  const stepOut = () => { PL.y = PL.fy = PL.y + 1; PL.dir = 'down'; save(); };
+  if (ch === 'D' || ch === 'k') {
+    sfx('door');
+    healAll(); S.respawn = { area: AREA.i, x: PL.x, y: PL.y + 1 }; save();
+    const lines = ch === 'k'
+      ? ['우리 집에 들어왔다.', '엄마: 어서 오렴! 따뜻한 밥 먹고 푹 쉬었다 가.', { text: '동료들의 기운이 모두 회복되었다.', sfx: 'heal' }]
+      : ['글자몬 센터: 어서 오세요! 동료들을 맡아 드릴게요.', { text: '동료들의 기운이 모두 회복되었다.', sfx: 'heal' }, '글자몬 센터: 글자볼과 상처약은 짝수 번째 마을 상점에서 살 수 있어요. 또 오세요!'];
+    say(lines, stepOut);
+    return;
+  }
+  if (ch === 'L') { sfx('door'); inLab = true; say(labTips(), () => { inLab = false; stepOut(); }); return; }
+  if (ch === 'p') { sfx('door'); stepOut(); say('상점 주인: 어서 오세요! 글자 상점입니다.', () => { mode = 'shop'; shopCur = 0; }); return; }
+  if (ch === 'g') {
+    const g = AREA.gym;
+    sfx('door'); stepOut();
+    if (g.final && S.seals.length < SEALS_NEEDED) return say(`문이 굳게 닫혀 있다. 문에 인장 ${SEALS_NEEDED}개 자리가 있다. (${S.seals.length}/${SEALS_NEEDED})`);
+    if (!S.party.some(m => m.hp > 0)) return say('동료들이 지쳐 있다. 먼저 쉬거나 상처약을 쓰자.');
+    return startTrainer(g);
+  }
+  if (GRASS.has(ch) && AREA.table && AREA.table.length && Math.random() < .13) startBattle();
+  if (frame % 6 === 0) save();
+}
+
+// ===== 메인 루프 =====
+function startNewGame() {
+  const pal = S ? S.pal : '컬러';
+  S = newSave(); S.pal = pal;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  AREA = AREAS[0]; MAP = getMap(0); PL.x = PL.fx = START.x; PL.y = PL.fy = START.y;
+  say(['자박사: 어서 오게! 나는 글자 몬스터를 연구하는 자박사라네.',
+    '자박사: 이 세상 풀숲과 바다, 산과 동굴에는 한자의 힘을 가진 글자 몬스터들이 살고 있지.',
+    '자박사: 몬스터의 이름, 그러니까 뜻과 음을 맞히면 공격도 하고 글자볼로 잡을 수도 있다네.',
+    `자박사: 마을마다 서당이 있는데, 훈장님을 이기면 인장을 주시지. 인장 ${SEALS_NEEDED}개를 모아 망각왕을 물리쳐 주게!`,
+    '자박사: 자, 내 연구소의 글자 몬스터 중에서 함께 다닐 첫 친구를 골라 보게.'], () => { mode = 'starter'; });
+}
+function listNav(n, curVal) {
+  if (!n) return 0;
+  if (pressed.up) { sfx('move'); return (curVal + n - 1) % n; }
+  if (pressed.down) { sfx('move'); return (curVal + 1) % n; }
+  return Math.min(curVal, n - 1);
+}
+function update() {
+  frame++;
+  if (banner && --banner.t <= 0) banner = null;
+  if (anim) {
+    anim.t++;
+    if (anim.at && anim.at[anim.t]) sfx(anim.at[anim.t]);
+    if (anim.t >= anim.dur) { const a = anim; anim = null; a.done && a.done(); }
+    return;
+  }
+  if (msgs.length) {
+    splitMsg();
+    if (msgs[0] !== lastMsg) { lastMsg = msgs[0]; if (typeof lastMsg === 'object' && lastMsg.sfx) sfx(lastMsg.sfx); }
+    if (pressed.a || pressed.b) { sfx('blip'); msgs.shift(); if (!msgs.length && after) { const f = after; after = null; f(); } }
+    return;
+  }
+  lastMsg = null;
+  if (mode === 'title') {
+    const items = titleItems();
+    if (confirmNew) {
+      if (pressed.left || pressed.right) { cur ^= 1; sfx('move'); }
+      if (pressed.b) { confirmNew = false; sfx('ok'); }
+      if (pressed.a) { sfx('ok'); confirmNew = false; if (cur === 0) startNewGame(); }
+      return;
+    }
+    titleCur = listNav(items.length, titleCur);
+    if (pressed.a) {
+      sfx('ok');
+      if (items[titleCur] === '불러오기') { mode = 'world'; enterArea(S.area, S.x, S.y); }
+      else if (S.started) { confirmNew = true; cur = 1; }
+      else startNewGame();
+    }
+  } else if (mode === 'starter') {
+    if (pressed.left) { starterCur = (starterCur + 2) % 3; sfx('move'); }
+    if (pressed.right) { starterCur = (starterCur + 1) % 3; sfx('move'); }
+    if (pressed.a) {
+      const id = ['木', '火', '水'][starterCur];
+      sfx('catch');
+      S.party = [{ id, lv: 5, xp: 0, hp: maxhp(5) }]; addCaught(id); S.started = true;
+      S.rival = STARTERS[(STARTERS.indexOf(id) + 1) % 3];
+      mode = 'world'; enterArea(0, START.x, START.y);
+      say([`${id}, ${MON[id].h}! ${iga(id)} 너를 마음에 들어 한다.`,
+        '여기는 우리 집 앞이다. 집에 들어가면 언제든 쉴 수 있다.',
+        '엄마가 준 글자볼 5개, 상처약 3개, 500냥이 가방에 있다. B 버튼 메뉴의 「가방」에서 볼 수 있다.',
+        '마을 남쪽 풀숲에서 동료를 잡아 보자. 기운을 깎은 뒤 가방에서 글자볼을 던지면 된다!',
+        '준비가 되면 오른쪽 木 서당에 도전하자. 인장이 있어야 동쪽 길이 열린다.'], () => rivalEvent(0));
+    }
+  } else if (mode === 'world') worldInput();
+  else if (mode === 'wmenu') {
+    wmenuCur = listNav(WMENU.length, wmenuCur);
+    if (pressed.b || pressed.menu) mode = 'world';
+    if (pressed.a) {
+      sfx('ok');
+      const it = WMENU[wmenuCur];
+      if (it === '동료') { mode = 'party'; cur = 0; useItem = null; }
+      else if (it === '가방') { mode = 'bag'; bagCur = 0; }
+      else if (it === '도감') { mode = 'dex'; dexCur = 0; }
+      else if (it === '지도') { if (S.gotMap) { mode = 'map'; mapCur = S.area; } else say('아직 지도가 없다. 누군가 줄지도…?'); }
+      else if (it === '화면 색') { cyclePal(); say(`화면 색: ${S.pal}`); }
+      else { save(); mode = 'world'; say('저장했다!'); }
+    }
+  } else if (mode === 'party') {
+    cur = listNav(S.party.length, cur);
+    if (pressed.b || pressed.menu) { mode = useItem ? 'bag' : 'world'; useItem = null; }
+    if (pressed.a) {
+      if (useItem) { const it = useItem; if (useHeal(it, S.party[cur], () => { save(); })) { if (!has(it.k)) { useItem = null; mode = 'bag'; } } }
+      else if (cur > 0) { const m = S.party.splice(cur, 1)[0]; S.party.unshift(m); cur = 0; save(); sfx('ok'); say(`${iga(m.id)} 앞장선다!`); }
+    }
+  } else if (mode === 'bag') {
+    const list = bagList();
+    bagCur = listNav(list.length, bagCur);
+    if (pressed.b || pressed.menu) mode = 'world';
+    if (pressed.a && list[bagCur]) {
+      const it = list[bagCur]; sfx('ok');
+      if (it.ball) say(`${it.name}은 풀숲에서 몬스터를 만났을 때 던질 수 있다.`);
+      else { useItem = it; mode = 'party'; cur = 0; }
+    }
+  } else if (mode === 'shop') {
+    shopCur = listNav(SHOP.length, shopCur);
+    if (pressed.b || pressed.menu) { mode = 'world'; say('상점 주인: 또 오세요!'); return; }
+    const n = pressed.a ? 1 : pressed.right ? 10 : 0;
+    if (n) {
+      const it = SHOP[shopCur], cost = it.price * n;
+      if (S.money < cost) { sfx('wrong'); say(`상점 주인: 돈이 모자라요! ${it.name} ${n}개는 ${cost}냥이에요.`); }
+      else { S.money -= cost; S.bag[it.k] = (S.bag[it.k] || 0) + n; sfx('coin'); save(); say(`${it.name} ${n}개를 샀다! (남은 돈 ${S.money}냥)`); }
+    }
+  } else if (mode === 'dex') {
+    const n = IDS.length;
+    if (pressed.left) { dexCur = (dexCur + n - 1) % n; sfx('move'); }
+    if (pressed.right) { dexCur = (dexCur + 1) % n; sfx('move'); }
+    if (pressed.up) { dexCur = Math.max(0, dexCur - 8); sfx('move'); }
+    if (pressed.down) { dexCur = Math.min(n - 1, dexCur + 8); sfx('move'); }
+    if (pressed.b || pressed.menu) mode = 'world';
+  } else if (mode === 'map') {
+    const n = AREAS.length;
+    if (pressed.left || pressed.up) { mapCur = (mapCur + n - 1) % n; sfx('move'); }
+    if (pressed.right || pressed.down) { mapCur = (mapCur + 1) % n; sfx('move'); }
+    if (pressed.b || pressed.menu || pressed.a) mode = 'world';
+  } else if (mode === 'battle') battleInput();
+  else if (mode === 'ending') { if (pressed.a) mode = 'world'; }
+}
+function draw() {
+  if (mode === 'title') drawTitle();
+  else if (mode === 'starter') drawStarter();
+  else if (mode === 'world' || mode === 'wmenu') { drawWorld(); if (mode === 'wmenu') drawWMenu(); }
+  else if (mode === 'party') drawPartyList(useItem ? '약 쓰기' : '동료  (A 선두로 · B 닫기)');
+  else if (mode === 'bag') drawBag('가방');
+  else if (mode === 'shop') drawShop();
+  else if (mode === 'dex') drawDex();
+  else if (mode === 'map') drawMap();
+  else if (mode === 'ending') drawEnding();
+  else if (mode === 'battle') {
+    if (B.phase === 'party' && !msgs.length && !anim) drawPartyList('누구를 내보낼까?');
+    else if (B.phase === 'bag' && !msgs.length && !anim) drawBag('가방 · 무엇을 쓸까?');
+    else drawBattle();
+  }
+  if ((mode === 'title' && msgs.length) || (inLab && msgs.length)) drawLab();
+  drawMsg();
+  quantize();
+}
+// 옛날 화면 모드: 밝기에 따라 팔레트 4색으로 바꿔 칠한다 (컬러 모드에서는 그대로)
+function quantize() {
+  const p = PALS[S.pal];
+  if (!p) return;
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+    const c = v > 200 ? p[0] : v > 135 ? p[1] : v > 70 ? p[2] : p[3];
+    d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+let last = 0, acc = 0, lastNoGrid = null;
+const screenEl = document.querySelector('.screen');
+function loop(now) {
+  acc += Math.min(100, now - (last || now)); last = now;
+  while (acc >= 1000 / 60) {
+    if (mode === 'world' && !anim && !msgs.length) stepWorld();
+    update();
+    for (const k in pressed) pressed[k] = false;
+    acc -= 1000 / 60;
+  }
+  musicTick();
+  draw();
+  const noGrid = mode === 'title';   // 타이틀 화면에는 격자를 씌우지 않는다
+  if (noGrid !== lastNoGrid) { lastNoGrid = noGrid; screenEl.classList.toggle('nogrid', noGrid); }
+  requestAnimationFrame(loop);
+}
+
+function start(data) {
+  // 열려 있던 화면에서 넘어온 진행은 같은 저장 칸일 때만 이어받는다
+  S = (data && data.v === SAVE_KEY && data.S) || loadSave() || newSave();
+  if (!(data && data.v === SAVE_KEY)) mode = 'title';
+  if (!S.started) { try { const p = localStorage.getItem(SAVE_KEY + '-pal'); if (p) { S.pal = p; S.colorV = 1; } } catch (e) {} }
+  if (!(S.pal in PALS) || !S.colorV) { S.pal = '컬러'; S.colorV = 1; }  // 컬러 화면이 생긴 뒤 처음 열면 컬러로
+  // 이전 저장 형식 보정
+  S.seals = S.seals || []; S.respawn = S.respawn || { ...START }; S.visited = S.visited || [S.area || 0];
+  S.rivalDone = S.rivalDone || {};
+  if (S.started && !S.rival) { const st = STARTERS.find(k => S.caught.includes(k)) || '木'; S.rival = STARTERS[(STARTERS.indexOf(st) + 1) % 3]; S.rivalDone[0] = 1; }
+  if (!S.bag) S.bag = { ball: S.balls || 5, pot1: 3 };
+  if (typeof S.money !== 'number') S.money = 500;
+  if (S.gotMap === undefined) S.gotMap = S.seals.length > 0;
+  if (!(S.area >= 0 && S.area < AREAS.length)) S.area = 0;
+  AREA = AREAS[S.area]; MAP = getMap(S.area);
+  if (!WALKABLE(MAP[S.y] && MAP[S.y][S.x])) { S.x = START.x; S.y = START.y; S.area = 0; AREA = AREAS[0]; MAP = getMap(0); }
+  if (S.respawn && !WALKABLE(getMap(S.respawn.area)[S.respawn.y] && getMap(S.respawn.area)[S.respawn.y][S.respawn.x])) S.respawn = { ...START };
+  PL.x = PL.fx = S.x; PL.y = PL.fy = S.y;
+  titleCur = 0;
+  setMuted(muted);
+  if (data && data.v === SAVE_KEY && data.mode === 'world' && S.started) mode = 'world';
+  const glyphs = Object.keys(MON).join('') + Object.values(PARTS).flat().join('') + '字한자글자몬스터서당서고센터상점우리집불러오기처음부터시작냥';
+  const ready = document.fonts && document.fonts.load
+    ? Promise.all([document.fonts.load(`700 14px "Noto Sans KR"`, glyphs), document.fonts.load(`900 14px "Noto Sans KR"`, glyphs)]).catch(() => {})
+    : Promise.resolve();
+  Promise.race([ready, new Promise(r => setTimeout(r, 2500))]).then(() => requestAnimationFrame(loop));
+  draw();
+}
+window.claude?.hot?.snapshot?.(() => { save(); return { v: SAVE_KEY, S, mode: mode === 'world' ? 'world' : 'title' }; });
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+<script>
+// 앱 설치와 오프라인 실행
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</html>
