@@ -675,8 +675,8 @@ function musicTick() {
 }
 
 // ===== 상태 =====
-// 게임 버전: 바꿀 때마다 1씩 올린다. 핸드폰 앱의 sw.js 캐시 이름(hanja-monster-v10)과 같은 숫자
-const GAME_VERSION = 'v10';
+// 게임 버전: 바꿀 때마다 1씩 올린다. 핸드폰 앱의 sw.js 캐시 이름(hanja-monster-v12)과 같은 숫자
+const GAME_VERSION = 'v12';
 const SAVE_KEY = 'hanja-monster-v3';
 const GRADE_KEY = 'hanja-monster-grade';
 let S = null;          // 저장되는 진행 상태
@@ -897,9 +897,11 @@ function wrap(s, maxW, size = 14) {
   return out;
 }
 function hpBar(x, y, w, hp, max) {
-  rect(x, y, w, 6, 3); rect(x + 1, y + 1, w - 2, 4, 1);
   const r = clamp(hp / max, 0, 1);
-  rect(x + 1, y + 1, Math.round((w - 2) * r), 4, r < .25 ? C.hpR : r < .5 ? C.hpY : C.hpG);
+  // 한 가지 색 화면(풀빛·먹빛·분홍…)에서는 초록·노랑·빨강이 같은 색이 되므로, 빈칸은 아주 연하게·남은 기운은 진하게
+  const mono = !!PALS[S.pal];
+  rect(x, y, w, 6, 3); rect(x + 1, y + 1, w - 2, 4, mono ? '#ffffff' : 1);
+  rect(x + 1, y + 1, Math.round((w - 2) * r), 4, mono ? (r < .25 && frame % 30 < 15 ? '#8a8a8a' : '#3a3a3a') : r < .25 ? C.hpR : r < .5 ? C.hpY : C.hpG);
 }
 function cursor(x, y) { ctx.fillStyle = C.hpR; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 7, y + 5); ctx.lineTo(x, y + 10); ctx.fill(); }
 
@@ -947,9 +949,13 @@ function drawTeacher(x, y, w2) {
 function drawProf(x, y) {
   rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
   rect(x + 5, y + 12, 2, 3, '#6a4a2a'); rect(x + 9, y + 12, 2, 3, '#6a4a2a');
-  rect(x + 3, y + 7, 10, 6, C.ink); rect(x + 4, y + 7, 8, 6, '#ffffff'); rect(x + 7, y + 7, 2, 4, '#c84848');
-  rect(x + 2, y + 8, 2, 4, '#ffffff'); rect(x + 12, y + 8, 2, 4, '#ffffff');
+  // 흰 연구복과 팔에도 진한 테두리
+  rect(x + 1, y + 7, 14, 6, C.ink); rect(x + 3, y + 13, 10, 1, C.ink);
+  rect(x + 4, y + 7, 8, 6, '#ffffff'); rect(x + 7, y + 7, 2, 4, '#c84848');
+  rect(x + 2, y + 8, 1, 4, '#ffffff'); rect(x + 13, y + 8, 1, 4, '#ffffff');
   rect(x + 4, y + 1, 8, 7, C.ink); rect(x + 5, y + 2, 6, 5, C.skin);
+  // 회색 머리에 진한 테두리: 한 가지 색 화면에서도 머리 모양이 보이게
+  rect(x + 3, y - 1, 10, 1, C.ink); rect(x + 2, y + 0, 2, 5, C.ink); rect(x + 12, y + 0, 2, 5, C.ink);
   rect(x + 4, y + 0, 8, 2, C.gHair); rect(x + 3, y + 1, 2, 3, C.gHair); rect(x + 11, y + 1, 2, 3, C.gHair);
   rect(x + 5, y + 3, 2, 2, '#8fd0ff'); rect(x + 9, y + 3, 2, 2, '#8fd0ff'); rect(x + 7, y + 3, 2, 1, C.ink);
   rect(x + 7, y + 6, 2, 1, '#b06048');
@@ -1293,9 +1299,12 @@ function drawMap() {
 }
 const WMENU = ['동료', '가방', '도감', '지도', '급수 모드', '화면 색', '저장하고 닫기'];
 function drawWMenu() {
-  box(176, 22, 136, 22 + WMENU.length * 23);
+  // 버전은 메뉴 맨 아래 따로 한 줄 (메뉴 글자와 겹치지 않게)
+  const bh = 22 + WMENU.length * 23 + 14;
+  box(176, 22, 136, bh);
   WMENU.forEach((s, i) => { text(s === '급수 모드' ? `급수 ${gradeName(S.grade)}` : s, 198, 34 + i * 23, s === '지도' && !S.gotMap ? 1 : 3, 13); if (i === wmenuCur) cursor(186, 37 + i * 23); });
-  text(`버전 ${GAME_VERSION}`, 300, 22 + WMENU.length * 23 - 2, 2, 9, 'right');
+  rect(186, 22 + bh - 22, 116, 1, 1);
+  text(`버전 ${GAME_VERSION}`, 300, 22 + bh - 18, 2, 9, 'right');
 }
 
 // 문제 상자: 전투와 오늘의 한자에서 함께 쓴다
