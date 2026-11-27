@@ -107,7 +107,7 @@ button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
     <div class="ab"><button data-btn="b" aria-label="B 버튼">B</button><button data-btn="a" aria-label="A 버튼">A</button></div>
   </div>
   <div class="sys"><button data-btn="menu">메뉴</button><button id="palbtn">화면 색 바꾸기</button><button id="sndbtn">소리 끄기</button></div>
-  <p class="help">이동 <kbd>← ↑ → ↓</kbd> · 확인 <kbd>Z</kbd> <kbd>Enter</kbd> · 취소·메뉴 <kbd>X</kbd> <kbd>Esc</kbd> · 메뉴 <kbd>M</kbd> · 퀴즈 답 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></p>
+  <p class="help">이동 <kbd>← ↑ → ↓</kbd> · 확인 <kbd>Z</kbd> <kbd>Enter</kbd> · 취소·메뉴 <kbd>X</kbd> <kbd>Esc</kbd> · 메뉴 <kbd>M</kbd> · 퀴즈 답 <kbd>1</kbd>~<kbd>4</kbd></p>
 </div>
 
 <script>
@@ -139,16 +139,17 @@ const MON = {
   '人': { h: '사람 인', t: '人' }, '力': { h: '힘 력', t: '人' }, '足': { h: '발 족', t: '人' },
   '手': { h: '손 수', t: '人' }, '心': { h: '마음 심', t: '人' }, '大': { h: '큰 대', t: '人' },
   '王': { h: '임금 왕', t: '人', rare: 1 }, '天': { h: '하늘 천', t: '人', rare: 1 },
-  '忘': { h: '잊을 망', t: '人', st: 2, rare: 1, boss: 1 }
+  '忘': { h: '잊을 망', t: '人', st: 2, rare: 1, boss: 1 },
+  '虛': { h: '빌 허', t: '金', st: 2, rare: 1, boss: 1 }
 };
 // 더 많은 글자 몬스터: 속성별 '글자:훈음' 목록
 const EXTRA = {
-  '木': '東:동녘 동,春:봄 춘,靑:푸를 청,草:풀 초,葉:잎 엽,根:뿌리 근,松:소나무 송,果:실과 과,米:쌀 미,麥:보리 맥,禾:벼 화,風:바람 풍,生:날 생,本:근본 본,末:끝 말,村:마을 촌,校:학교 교,植:심을 식,樹:나무 수,菜:나물 채,茶:차 다,藥:약 약,英:꽃부리 영,羽:깃 우,角:뿔 각,鹿:사슴 록',
-  '火': '南:남녘 남,夏:여름 하,赤:붉을 적,光:빛 광,明:밝을 명,熱:더울 열,炭:숯 탄,燈:등 등,午:낮 오,晝:낮 주,時:때 시,朝:아침 조,早:이를 조,星:별 성,血:피 혈,羊:양 양,美:아름다울 미,煙:연기 연,灰:재 회,晴:갤 청,暖:따뜻할 난,昨:어제 작,虎:범 호',
-  '土': '中:가운데 중,黃:누를 황,地:땅 지,野:들 야,里:마을 리,場:마당 장,城:재 성,堂:집 당,基:터 기,岩:바위 암,島:섬 도,谷:골 곡,原:언덕 원,平:평평할 평,坐:앉을 좌,在:있을 재,豆:콩 두,瓜:오이 과,穴:구멍 혈,犬:개 견,丘:언덕 구,農:농사 농,園:동산 원,陸:뭍 륙',
-  '金': '西:서녘 서,秋:가을 추,白:흰 백,銀:은 은,鐵:쇠 철,錢:돈 전,弓:활 궁,矢:화살 시,戈:창 과,兵:병사 병,軍:군사 군,戰:싸움 전,勝:이길 승,鐘:쇠북 종,針:바늘 침,工:장인 공,玉:구슬 옥,寶:보배 보,劍:칼 검,鏡:거울 경,銅:구리 동,盾:방패 순',
-  '水': '北:북녘 북,冬:겨울 동,黑:검을 흑,海:바다 해,江:강 강,川:내 천,河:물 하,洋:큰바다 양,湖:호수 호,泉:샘 천,雪:눈 설,雲:구름 운,電:번개 전,油:기름 유,波:물결 파,洗:씻을 세,泳:헤엄칠 영,漁:고기잡을 어,龍:용 룡,貝:조개 패,夜:밤 야,夕:저녁 석,池:못 지,港:항구 항,船:배 선,冷:찰 랭',
-  '人': '父:아비 부,母:어미 모,兄:형 형,弟:아우 제,子:아들 자,女:계집 녀,男:사내 남,老:늙을 로,少:적을 소,友:벗 우,民:백성 민,目:눈 목,耳:귀 이,鼻:코 비,面:낯 면,首:머리 수,頭:머리 두,身:몸 신,毛:털 모,見:볼 견,言:말씀 언,話:말씀 화,食:먹을 식,休:쉴 휴,立:설 립,走:달릴 주,行:다닐 행,來:올 래,入:들 입,出:날 출,學:배울 학,文:글월 문,字:글자 자,名:이름 명,先:먼저 선,正:바를 정,方:모 방,自:스스로 자,家:집 가,門:문 문,室:집 실,國:나라 국,韓:한국 한,姓:성 성,命:목숨 명,愛:사랑 애,樂:즐길 락,笑:웃음 소,夢:꿈 몽,歌:노래 가,音:소리 음,書:글 서,道:길 도,世:인간 세,一:한 일,二:두 이,三:석 삼,四:넉 사,五:다섯 오,六:여섯 륙,七:일곱 칠,八:여덟 팔,九:아홉 구,十:열 십,百:일백 백,千:일천 천,萬:일만 만,小:작을 소,上:윗 상,下:아래 하,左:왼 좌,右:오른 우,前:앞 전,後:뒤 후'
+  '木': '東:동녘 동,春:봄 춘,靑:푸를 청,草:풀 초,葉:잎 엽,根:뿌리 근,松:소나무 송,果:실과 과,米:쌀 미,麥:보리 맥,禾:벼 화,風:바람 풍,生:날 생,本:근본 본,末:끝 말,村:마을 촌,校:학교 교,植:심을 식,樹:나무 수,菜:나물 채,茶:차 다,藥:약 약,英:꽃부리 영,羽:깃 우,角:뿔 각,鹿:사슴 록,苦:쓸 고,科:과목 과,等:무리 등,綠:푸를 록,李:오얏 리,朴:성 박,席:자리 석,習:익힐 습,新:새 신,業:업 업,才:재주 재,第:차례 제,集:모을 집,和:화할 화,畫:그림 화,結:맺을 결,曲:굽을 곡,橋:다리 교,給:줄 급,落:떨어질 락,練:익힐 련,料:헤아릴 료,類:무리 류,査:조사할 사,相:서로 상,束:묶을 속,實:열매 실,案:책상 안,約:맺을 약,雄:수컷 웅,節:마디 절,終:마칠 종,種:씨 종,卓:높을 탁,板:널 판,筆:붓 필',
+  '火': '南:남녘 남,夏:여름 하,赤:붉을 적,光:빛 광,明:밝을 명,熱:더울 열,炭:숯 탄,燈:등 등,午:낮 오,晝:낮 주,時:때 시,朝:아침 조,早:이를 조,星:별 성,血:피 혈,羊:양 양,美:아름다울 미,煙:연기 연,灰:재 회,晴:갤 청,暖:따뜻할 난,昨:어제 작,虎:범 호,今:이제 금,急:급할 급,多:많을 다,發:필 발,速:빠를 속,始:비로소 시,神:귀신 신,陽:볕 양,勇:날랠 용,太:클 태,幸:다행 행,號:이름 호,景:볕 경,無:없을 무,變:변할 변,歲:해 세,示:보일 시,曜:빛날 요,災:재앙 재,最:가장 최,祝:빌 축,化:될 화,凶:흉할 흉',
+  '土': '中:가운데 중,黃:누를 황,地:땅 지,野:들 야,里:마을 리,場:마당 장,城:재 성,堂:집 당,基:터 기,岩:바위 암,島:섬 도,谷:골 곡,原:언덕 원,平:평평할 평,坐:앉을 좌,在:있을 재,豆:콩 두,瓜:오이 과,穴:구멍 혈,犬:개 견,丘:언덕 구,農:농사 농,園:동산 원,陸:뭍 륙,京:서울 경,界:지경 계,高:높을 고,古:예 고,區:구분할 구,郡:고을 군,近:가까울 근,度:법도 도,圖:그림 도,路:길 로,半:반 반,番:차례 번,部:떼 부,社:모일 사,成:이룰 성,運:옮길 운,遠:멀 원,由:말미암을 유,庭:뜰 정,定:정할 정,窓:창 창,通:통할 통,特:특별할 특,向:향할 향,去:갈 거,建:세울 건,固:굳을 고,過:지날 과,廣:넓을 광,舊:예 구,局:판 국,能:능할 능,團:둥글 단,當:마땅 당,都:도읍 도,量:헤아릴 량,歷:지날 력,福:복 복,産:낳을 산,序:차례 서,屋:집 옥,完:완전할 완,院:집 원,因:인할 인,展:펼 전,店:가게 점,週:주일 주,止:그칠 지,致:이를 치,宅:집 택',
+  '金': '西:서녘 서,秋:가을 추,白:흰 백,銀:은 은,鐵:쇠 철,錢:돈 전,弓:활 궁,矢:화살 시,戈:창 과,兵:병사 병,軍:군사 군,戰:싸움 전,勝:이길 승,鐘:쇠북 종,針:바늘 침,工:장인 공,玉:구슬 옥,寶:보배 보,劍:칼 검,鏡:거울 경,銅:구리 동,盾:방패 순,強:강할 강,計:셀 계,功:공 공,球:공 구,級:등급 급,短:짧을 단,理:다스릴 리,利:이할 리,班:나눌 반,別:다를 별,分:나눌 분,線:줄 선,術:재주 술,式:법 식,用:쓸 용,章:글 장,現:나타날 현,形:모양 형,輕:가벼울 경,關:관계할 관,具:갖출 구,貴:귀할 귀,到:이를 도,買:살 매,賣:팔 매,費:쓸 비,商:장사 상,賞:상줄 상,爭:다툴 쟁,貯:쌓을 저,的:과녁 적,典:법 전,切:끊을 절,質:바탕 질,責:꾸짖을 책,初:처음 초,則:법칙 칙,敗:패할 패',
+  '水': '北:북녘 북,冬:겨울 동,黑:검을 흑,海:바다 해,江:강 강,川:내 천,河:물 하,洋:큰바다 양,湖:호수 호,泉:샘 천,雪:눈 설,雲:구름 운,電:번개 전,油:기름 유,波:물결 파,洗:씻을 세,泳:헤엄칠 영,漁:고기잡을 어,龍:용 룡,貝:조개 패,夜:밤 야,夕:저녁 석,池:못 지,港:항구 항,船:배 선,冷:찰 랭,反:돌이킬 반,病:병 병,消:사라질 소,失:잃을 실,弱:약할 약,永:길 영,溫:따뜻할 온,飮:마실 음,注:부을 주,淸:맑을 청,決:결단할 결,期:기약할 기,汽:물 끓는 김 기,朗:밝을 랑,流:흐를 류,亡:망할 망,望:바랄 망,法:법 법,鮮:고울 선,順:순할 순,惡:악할 악,浴:목욕할 욕,州:고을 주,寒:찰 한,害:해할 해',
+  '人': '父:아비 부,母:어미 모,兄:형 형,弟:아우 제,子:아들 자,女:계집 녀,男:사내 남,老:늙을 로,少:적을 소,友:벗 우,民:백성 민,目:눈 목,耳:귀 이,鼻:코 비,面:낯 면,首:머리 수,頭:머리 두,身:몸 신,毛:털 모,見:볼 견,言:말씀 언,話:말씀 화,食:먹을 식,休:쉴 휴,立:설 립,走:달릴 주,行:다닐 행,來:올 래,入:들 입,出:날 출,學:배울 학,文:글월 문,字:글자 자,名:이름 명,先:먼저 선,正:바를 정,方:모 방,自:스스로 자,家:집 가,門:문 문,室:집 실,國:나라 국,韓:한국 한,姓:성 성,命:목숨 명,愛:사랑 애,樂:즐길 락,笑:웃음 소,夢:꿈 몽,歌:노래 가,音:소리 음,書:글 서,道:길 도,世:인간 세,一:한 일,二:두 이,三:석 삼,四:넉 사,五:다섯 오,六:여섯 륙,七:일곱 칠,八:여덟 팔,九:아홉 구,十:열 십,百:일백 백,千:일천 천,萬:일만 만,小:작을 소,上:윗 상,下:아래 하,左:왼 좌,右:오른 우,前:앞 전,後:뒤 후,各:각각 각,感:느낄 감,開:열 개,公:공평할 공,共:한가지 공,交:사귈 교,代:대신할 대,對:대할 대,待:기다릴 대,讀:읽을 독,童:아이 동,例:법식 례,禮:예도 례,聞:들을 문,放:놓을 방,服:옷 복,使:하여금 사,省:살필 성,孫:손자 손,信:믿을 신,意:뜻 의,醫:의원 의,衣:옷 의,作:지을 작,題:제목 제,族:겨레 족,體:몸 체,親:친할 친,表:겉 표,合:합할 합,會:모일 회,訓:가르칠 훈,加:더할 가,可:옳을 가,客:손 객,擧:들 거,敬:공경 경,競:다툴 경,考:생각할 고,告:고할 고,觀:볼 관,救:구원할 구,技:재주 기,吉:길할 길,念:생각 념,談:말씀 담,德:큰 덕,獨:홀로 독,良:어질 량,旅:나그네 려,領:거느릴 령,令:하여금 령,倍:곱 배,奉:받들 봉,比:견줄 비,士:선비 사,史:사기 사,思:생각 사,寫:베낄 사,仙:신선 선,善:착할 선,選:가릴 선,說:말씀 설,性:성품 성,宿:잘 숙,識:알 식,臣:신하 신,兒:아이 아,養:기를 양,億:억 억,要:요긴할 요,元:으뜸 원,願:원할 원,位:자리 위,偉:클 위,以:써 이,任:맡길 임,再:두 재,傳:전할 전,情:뜻 정,停:머무를 정,操:잡을 조,調:고를 조,卒:마칠 졸,罪:허물 죄,知:알 지,着:붙을 착,參:참여할 참,唱:부를 창,充:채울 충,打:칠 타,他:다를 타,必:반드시 필,許:허락할 허,患:근심 환,效:본받을 효'
 };
 for (const t in EXTRA) for (const s of EXTRA[t].split(',')) { const [g, h] = s.split(':'); if (!MON[g]) MON[g] = { h, t }; }
 ['龍', '虎', '寶'].forEach(g => MON[g].rare = 1);
@@ -158,7 +159,7 @@ const PARTS = {
   '氷': ['水', '丶'], '淼': ['水', '水', '水'], '昌': ['日', '日'], '晶': ['日', '日', '日'],
   '磊': ['石', '石', '石'], '轟': ['車', '車', '車'], '品': ['口', '口', '口'], '忘': ['亡', '心']
 };
-// 같은 글자를 겹쳐 진화하는 새 몬스터들
+// 같은 글자를 겹쳐 진화하는 몬스터들
 [['月', '朋', '벗 붕', 2, '달(月)이 둘 나란히! 함께 다니는 벗(朋)!'], ['金', '鑫', '기쁠 흠', 3, '쇠(金)가 셋! 보물이 넘쳐 기쁠 흠(鑫)!'],
  ['牛', '犇', '달아날 분', 3, '소(牛)가 셋! 우르르 달아날 분(犇)!'], ['鹿', '麤', '거칠 추', 3, '사슴(鹿)이 셋! 우당탕 거칠 추(麤)!'],
  ['魚', '鱻', '생선 선', 3, '물고기(魚)가 셋! 싱싱한 생선 선(鱻)!'], ['毛', '毳', '솜털 취', 3, '털(毛)이 셋! 보송보송 솜털 취(毳)!'],
@@ -169,6 +170,34 @@ const PARTS = {
 const IDS = Object.keys(MON).filter(k => !MON[k].boss);
 const BASES = IDS.filter(k => !MON[k].st);
 const BEATS = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
+
+// ===== 급수 =====
+// 8·7·6·5급은 한자능력검정 배정 한자 기준, 9급은 그중 가장 쉬운 그림 글자. 그보다 어려운 글자는 4급~1급으로 나눈다
+const GRADE_SETS = {
+  9: '一二三四五六七八九十人口日月山水火木金土大小中上下',
+  8: '校敎九國軍金南女年大東六萬母木門民白父北四山三生西先小水室十五王外月二人一日長弟中靑寸七土八學韓兄火',
+  7: '家歌間江車空工記氣旗男內農答道冬洞動同登來力老里林立每面名命文問物方百夫不事算上色夕姓世少所手數時市食植心安語然午右有育邑入子字自場全前電正祖足左主住重地紙直川千天草村秋春出便平下夏漢海花話活孝後休口',
+  6: '各角感強開京計界高苦古功公共科果光交球區郡根近今急級多短堂代對待度圖讀童頭等樂例禮路綠理李利明目聞米美朴班反半發放番別病服本部分使社死書石席線雪成省消速孫樹術習勝始式信神身新失愛夜野弱藥洋陽言業英永溫用勇運園遠油由銀音飮意醫衣者昨作章在才戰庭定題第朝族注晝集窓淸體親太通特表風合行幸向現形號和畫黃會訓',
+  5: '價加可改客去擧件健建格見決結敬景輕競固考曲告課過觀關廣橋救舊具局貴規給基期技汽吉念能團壇談當德到島都獨落朗冷良量旅歷練領令料類流陸馬末亡望買賣無倍法變兵福奉比費鼻氷士仕史思寫査産商相賞序仙善船選鮮說性洗歲束首宿順示識臣實兒惡案約養魚漁億熱葉屋完要曜浴友牛雨雲雄元原願院位偉以耳因任再災爭貯赤的典傳展切節店情停操調卒終種罪州週止知質着參唱責鐵初最祝充致則打他卓炭宅板敗品必筆河寒害許湖化患效凶黑'
+};
+const GRADE_OF = {};
+for (const g of [5, 6, 7, 8, 9]) for (const ch of GRADE_SETS[g]) GRADE_OF[ch] = g;
+// 배정 목록에 없는 글자: 4급(중학) · 3급(고급) · 2급(고수) · 1급(진화 글자)
+const GRADE_FINE = {
+  4: '竹鳥毛星血早暖煙灰燈豆犬城鏡銅鐘針玉寶錢港泉波龍田羊走笑松',
+  3: '鹿晴穴丘岩谷坐弓矢劍泳池貝虎刀茶菜夢羽瓜麥禾',
+  2: '戈盾朋圭昌',
+  1: '森炎焱淼晶磊轟鑫犇麤鱻毳聶猋'
+};
+for (const g of [4, 3, 2, 1]) for (const ch of GRADE_FINE[g]) if (!GRADE_OF[ch]) GRADE_OF[ch] = g;
+const gradeOf = id => GRADE_OF[id] || 4;
+const GRADES = [0, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+const gradeName = g => g ? `${g}급` : '전체';
+const GRADE_DESC = { 0: '모든 글자 · 보기 3개', 9: '숫자 · 해와 달 · 기초', 8: '초등 입문 (8급 배정 한자)', 7: '초등 기본 (7급까지)', 6: '초등 고학년 (6급까지)', 5: '중학 기초 (5급까지)', 4: '중학 · 보기 4개', 3: '고급 · 보기 4개', 2: '고수 · 보기 4개', 1: '전체 (진화 글자까지) · 보기 4개' };
+// 지금 급수에서 나오는 한자인지 (예: 8급 모드 = 9급과 8급 한자)
+const allowed = id => !S || !S.grade || gradeOf(id) >= S.grade;
+const POOL_CACHE = {};
+function gradePool(g) { return POOL_CACHE[g] || (POOL_CACHE[g] = BASES.filter(id => !g || gradeOf(id) >= g)); }
 
 // ===== 물건 =====
 const ITEMS = [
@@ -184,17 +213,24 @@ const ITEMS = [
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.k, i]));
 const SHOP = ITEMS.filter(i => !i.noShop);
 
-// ===== 20개 지역 =====
+// ===== 40개 지역 (1부 20곳 + 2부 먹구름 섬 20곳) =====
 const SEQ = ['village', 'forest', 'field', 'village', 'mountain', 'sea', 'village', 'forest', 'sea', 'village',
-  'mountain', 'cave', 'village', 'field', 'sea', 'village', 'forest', 'mountain', 'village', 'final'];
-const NAMES = {
+  'mountain', 'cave', 'village', 'field', 'sea', 'village', 'forest', 'mountain', 'village', 'final',
+  'village', 'forest', 'sea', 'village', 'mountain', 'cave', 'village', 'field', 'sea', 'village',
+  'forest', 'mountain', 'village', 'cave', 'sea', 'village', 'field', 'mountain', 'village', 'final'];
+const NAMES = [{
   village: ['첫글자 마을', '돌담 마을', '물결 마을', '쇠북 마을', '화로 마을', '한마음 마을', '구름 마을'],
   forest: ['솔숲', '깊은 숲', '안개 숲'], field: ['꽃들판', '바람 들판'],
   mountain: ['바위산', '우뚝산', '구름산'], sea: ['파도 바다', '등대 바다', '산호 바다'], cave: ['어둠 동굴'], final: ['망각의 서고']
-};
-const KIND_WORD = { village: '마을', forest: '숲', field: '들판', mountain: '산', sea: '바다', cave: '동굴', final: '서고' };
+}, {
+  village: ['먹구름 포구', '붓끝 마을', '벼루 마을', '한지 마을', '먹물 마을', '획 마을', '백지 마을'],
+  forest: ['대나무 숲', '그늘 숲'], field: ['갈대 들판', '은빛 들판'],
+  mountain: ['붓봉우리', '벼랑산', '구름봉우리'], sea: ['안개 바다', '소용돌이 바다', '먹빛 바다'], cave: ['획 동굴', '깊은 먹 동굴'], final: ['백지의 궁전']
+}];
+const WORLD_SIZE = 20;
+const KIND_WORD = { village: '마을', forest: '숲', field: '들판', mountain: '산', sea: '바다', cave: '동굴', final: '보스' };
 const GRASS_OF = { village: '"', forest: '"', field: '"', mountain: '^', sea: ':', cave: '^', final: '^' };
-// 마을마다 서당 하나. 마지막은 망각의 서고
+// 1부 서당, 2부 서원. 마을마다 하나씩, 한 번만 겨룬다
 const GYMS = [
   { el: '木', boss: '솔바람 훈장', team: ['竹', '林'], hi: '나무는 뿌리부터 단단해야 하는 법! 木의 서당에 잘 왔다.', bye: '허허, 뿌리가 튼튼하구나. 木 인장을 주마!' },
   { el: '土', boss: '바위샘 훈장', team: ['石', '牛', '磊'], hi: '흙과 돌은 쉽게 무너지지 않는다! 덤벼 보거라.', bye: '단단한 마음이로구나. 土 인장을 받아라!' },
@@ -204,10 +240,25 @@ const GYMS = [
   { el: '人', boss: '한마음 훈장', team: ['足', '手', '品', '王'], hi: '사람 人, 둘이 기대야 서는 글자지. 너와 동료의 마음을 보자!', bye: '마음이 잘 맞는구나. 人 인장이다!' },
   { el: '天', boss: '구름결 훈장', team: ['天', '森', '淼', '焱'], hi: '하늘 아래 마지막 서당이다. 모든 글자를 걸고 겨루자!', bye: '하늘이 놀랄 실력이구나! 天 인장을 받아라. 이제 망각의 서고로 가거라.' }
 ];
-const FINAL = { el: '忘', boss: '망각왕', final: true, team: ['晶', '轟', '磊', '忘'],
+const GYMS2 = [
+  { el: '日', boss: '해돋이 원장', team: ['陽', '景', '晶'], hi: '먹구름 섬에 온 걸 환영하네. 해가 뜨듯 첫 서원부터 밝혀 보게!', bye: '눈부신 실력이군. 日 인장일세!' },
+  { el: '月', boss: '달그림자 원장', team: ['夜', '夕', '朋'], hi: '밤에도 글자는 빛나는 법. 달빛 아래 겨뤄 보세.', bye: '달처럼 차오르는구나. 月 인장을 주지.' },
+  { el: '星', boss: '별빛 원장', team: ['星', '曜', '鑫', '光'], hi: '별은 수없이 많지. 자네가 아는 글자도 그만큼인가?', bye: '반짝이는 머리로구나! 星 인장이다.' },
+  { el: '風', boss: '회오리 원장', team: ['風', '鳥', '羽', '猋'], hi: '바람처럼 빠르게 답해 보게! 머뭇거리면 날아가 버린다네.', bye: '바람도 너를 못 따라가겠구나. 風 인장!' },
+  { el: '雲', boss: '구름바다 원장', team: ['雲', '雨', '雪', '淼'], hi: '구름은 모양을 바꾸지. 글자도 모양을 잘 보아야 하네.', bye: '구름 위를 걷는 실력이군. 雲 인장을 받게.' },
+  { el: '電', boss: '번개 원장', team: ['電', '鐵', '劍', '轟'], hi: '번쩍! 번개보다 빠른 답을 보여 주게!', bye: '찌릿찌릿하구먼! 電 인장일세.' },
+  { el: '光', boss: '빛무리 원장', team: ['光', '明', '晶', '龍'], hi: '마지막 서원이다. 백지대왕에게 가려면 나를 넘어야 하지!', bye: '그 빛이라면 백지도 다시 채울 수 있겠지. 光 인장이다! 백지의 궁전으로 가게.' }
+];
+// 최종 보스: 한 마리와만 싸우고, 문제를 need개 맞히면 봉인된다
+const FINAL = { el: '忘', boss: '망각왕', final: true, need: 25, team: ['忘'],
   hi: '크크크… 나는 망각왕 忘. 아이들이 배운 글자를 모조리 잊게 만들 테다!',
+  rule: '망각왕: 내 몸은 잊힌 글자 25개로 이루어져 있다. 문제를 25개 맞혀 나를 봉인해 보거라!',
   bye: '으윽… 이렇게 많은 글자를 기억하다니… 잊히지 않는 글자도 있구나…' };
-const SEALS_NEEDED = GYMS.length;
+const FINAL2 = { el: '虛', boss: '백지대왕', final: true, need: 50, team: ['虛'],
+  hi: '훗, 망각왕을 이겼다고? 나는 백지대왕 虛. 세상의 모든 글자를 하얗게 지워 버리겠다!',
+  rule: '백지대왕: 내 백지를 다시 채우려면 문제를 50개 맞혀야 한다. 할 수 있겠나?',
+  bye: '말도 안 돼… 백지가… 글자로 가득 차 버렸어…' };
+const SEALS_NEEDED = 7;
 // 라이벌 마루: 주인공이 고르지 않은 첫 몬스터로 시작해 점점 강해진다. 'R'은 마루의 첫 몬스터(레벨에 따라 진화형)
 const RIVAL_EVENTS = [
   { area: 0, team: [['R', 5]], hi: ['???: 잠깐! 너도 자박사님한테 몬스터 받았지?', '마루: 나는 마루! 옆집 사는 네 라이벌이지. 나도 방금 첫 몬스터를 받았거든.', '마루: 누가 글자를 더 잘 아는지, 지금 바로 한 판 붙자!'],
@@ -219,8 +270,73 @@ const RIVAL_EVENTS = [
   { area: 13, team: [['羽', 20], ['虎', 22], ['電', 21], ['R', 24]], hi: ['마루: 너 도감 몇 마리 채웠어? 나는 벌써 백 마리 넘게 봤다고!', '마루: 오늘은 진짜 진지하게 간다!'],
     win: '…강해졌구나. 인정할게. 하지만 다음이 마지막 승부다!', lose: '도감만 채운다고 강해지는 건 아니라고!' },
   { area: 17, team: [['龍', 28], ['寶', 27], ['鑫', 28], ['犇', 27], ['R', 31]], hi: ['마루: 드디어 왔구나. 망각왕한테 가기 전에 나부터 넘어야지!', '마루: 지금까지 모은 최강 팀이다. 덤벼!'],
-    win: '…졌다. 네가 더 강해. 망각왕, 꼭 이겨! 응원할게.', lose: '이 정도로는 망각왕 못 이겨! 더 강해져서 와!' }
+    win: '…졌다. 네가 더 강해. 망각왕, 꼭 이겨! 응원할게.', lose: '이 정도로는 망각왕 못 이겨! 더 강해져서 와!' },
+  { area: 22, team: [['波', 37], ['船', 38], ['龍', 39], ['R', 41]], hi: ['마루: 헉헉, 나도 배 타고 쫓아왔지! 먹구름 섬은 나도 처음이야.', '마루: 망각왕은 네가 이겼지만, 이번 섬은 내가 먼저 정복한다!'],
+    win: '쳇! 2부에서도 네가 한 발 앞서는구나.', lose: '봤지? 2부의 주인공은 나라고!' },
+  { area: 28, team: [['雲', 44], ['電', 45], ['雪', 44], ['虎', 46], ['R', 48]], hi: ['마루: 원장님들 진짜 세더라… 그래서 나도 엄청 수련했어!', '마루: 수련 결과를 보여 주지!'],
+    win: '으아, 그래도 졌어! 넌 대체 몇 글자를 아는 거야?', lose: '수련의 힘이다! 다음엔 더 열심히 해 봐!' },
+  { area: 33, team: [['劍', 50], ['鏡', 50], ['寶', 51], ['麤', 52], ['R', 54]], hi: ['마루: 동굴 속에서 반짝이는 보물 몬스터들을 잡았지.', '마루: 보물 팀의 맛을 보여 줄게!'],
+    win: '…보물보다 네 실력이 더 반짝이네.', lose: '반짝반짝! 보물 팀 최고!' },
+  { area: 37, team: [['龍', 56], ['虎', 56], ['王', 57], ['天', 57], ['鑫', 56], ['R', 60]], hi: ['마루: 이게 진짜 마지막이야. 백지대왕한테 가기 전에, 친구로서 마지막 승부!', '마루: 내 전부를 걸게. 덤벼!'],
+    win: '…졌다. 고마워, 덕분에 나도 많이 컸어. 백지대왕, 꼭 이겨!', lose: '이 정도로는 백지대왕 못 이겨! 더 강해져서 와!' }
 ];
+// ===== 이야기 =====
+// 지우개단(1부)·백지단(2부): 길 한가운데 서 있다가 다가가면 승부를 건다. x는 서 있는 칸
+const GRUNTS = [
+  { area: 2, x: 15, name: '지우개단 쓱싹', team: [['花', 5], ['牛', 6]], hi: ['지우개단 쓱싹: 거기 꼬마! 이 들판 팻말 글자는 우리 지우개단이 다 지울 거다!', '쓱싹: 망각왕님을 위하여! 덤벼라!'], bye: '으악, 지우개가 다 닳았다… 두고 보자!' },
+  { area: 5, x: 15, name: '지우개단 박박', team: [['水', 8], ['魚', 9]], hi: ['지우개단 박박: 바닷가 모래에 쓴 글자는 파도보다 내가 먼저 지운다!', '박박: 박박박박! 지워 주마!'], bye: '내 지우개가 젖어서 안 지워져… 엉엉.' },
+  { area: 7, x: 15, name: '지우개단 문질', team: [['竹', 10], ['鳥', 11], ['花', 11]], hi: ['지우개단 문질: 숲속 나무에 새긴 이름표를 몽땅 문질러 버렸지! 이제 아무도 나무 이름을 몰라!', '문질: 막으려면 나를 이겨 봐!'], bye: '나무 이름이… 다시 보이잖아?!' },
+  { area: 10, x: 15, name: '지우개단 간부 고무', boss: 1, team: [['石', 14], ['山', 15], ['磊', 16]], hi: ['지우개단 간부 고무: 흐흐, 쇠북 마을 종에 새긴 글자를 지운 건 바로 나다!', '고무: 나는 말랑말랑해서 어떤 공격도 튕겨 내지. 덤벼 봐라!'], bye: '내가… 지다니! 망각왕님께 보고해야 해!', after: ['고무가 떨어뜨린 쪽지가 있다. 「망각왕님의 서고는 구름 마을 너머」라고 적혀 있다.'] },
+  { area: 11, x: 15, name: '지우개단 쓱싹', team: [['金', 16], ['刀', 17], ['車', 17]], hi: ['지우개단 쓱싹: 또 너냐! 이번엔 동굴 속 글자로 키운 몬스터다!', '쓱싹: 어둠 속에서는 글자가 안 보이지? 흐흐!'], bye: '동굴에서도 지다니… 지우개단 그만둘까…' },
+  { area: 14, x: 15, name: '지우개단 박박', team: [['雨', 20], ['魚', 20], ['氷', 21]], hi: ['지우개단 박박: 산호 바다에서 다시 만났군! 이번엔 꽁꽁 얼려 주마!'], bye: '박박… 이제 지우개 대신 연필을 써 볼까 봐.' },
+  { area: 16, x: 15, name: '지우개단 간부 수정', boss: 1, team: [['林', 23], ['花', 24], ['森', 25]], hi: ['지우개단 간부 수정: 나는 하얀 수정액! 틀린 글자도 맞는 글자도 하얗게 덮어 버리지.', '수정: 망각왕님께 가는 길은 내가 막는다!'], bye: '하얗게… 덮이지 않아…? 넌 대체 뭐야!', after: ['수정: …사실 망각왕님은 슬퍼 보였어. 누군가 그분 이름을 불러 주면 좋을 텐데.'] },
+  { area: 21, x: 15, name: '백지단 하양', team: [['竹', 31], ['風', 32]], hi: ['백지단 하양: 먹구름 섬에 온 걸 환영한다. 여긴 곧 새하얀 백지가 될 거야!', '하양: 백지대왕님 만세!'], bye: '하양… 하얗게 질렸다…' },
+  { area: 24, x: 15, name: '백지단 새하양', team: [['鐵', 34], ['山', 34], ['銀', 35]], hi: ['백지단 새하양: 붓봉우리 꼭대기에 쓴 글자도 내가 다 지웠다!', '새하양: 너도 하얗게 만들어 주마!'], bye: '내가 더 하얘졌어… 졌다는 뜻이지…' },
+  { area: 25, x: 15, name: '지우개 삼총사 고무', boss: 1, team: [['磊', 36], ['鐵', 37], ['劍', 38]], hi: ['지우개 삼총사 고무: 또 만났군! 1부의 나와는 다르다. 백지대왕님께 힘을 받았지!', '고무: 말랑말랑 튕겨 내기, 2단계다!'], bye: '…졌다. 그런데 이상하게 마음이 가볍군.', after: ['고무: 사실 우리 셋은 원래 문방구 친구였어. 백지대왕에게 홀려 버린 거야.'] },
+  { area: 27, x: 15, name: '백지단 멀건이', team: [['禾', 39], ['米', 40], ['麥', 41]], hi: ['백지단 멀건이: 갈대 들판의 이름표는 다 내 거다! 멀~건 들판으로 만들 거야!'], bye: '멀건… 아니, 멍~해졌다…' },
+  { area: 30, x: 15, name: '백지단 하양', team: [['松', 43], ['葉', 44], ['根', 44]], hi: ['백지단 하양: 그늘 숲에서는 내가 안 진다! 그늘이라 글자가 안 보이거든!'], bye: '그늘에서도 졌다… 하양…' },
+  { area: 31, x: 15, name: '지우개 삼총사 수정', boss: 1, team: [['雪', 45], ['氷', 46], ['淼', 47]], hi: ['지우개 삼총사 수정: 벼랑산은 하얀 눈으로 뒤덮였지. 이건 내 작품이야!', '수정: 하얗게, 더 하얗게!'], bye: '눈이 녹고… 글자가 드러나네. 예쁘다…', after: ['수정: 화이트를 만나면 전해 줘. 우리, 다시 글씨 쓰는 친구로 돌아가자고.'] },
+  { area: 34, x: 15, name: '지우개 삼총사 화이트', boss: 1, team: [['白', 51], ['光', 52], ['晶', 53]], hi: ['지우개 삼총사 화이트: 고무도 수정도 졌다고? 하지만 나는 다르다. 나는 테이프식 화이트!', '화이트: 쭈욱~ 한 번에 지워 주마!'], bye: '…고무랑 수정이 그랬다고? 다시 친구로 돌아가자고…?', after: ['화이트: 고마워. 백지대왕님은… 사실 외로운 빈 종이야. 아무도 거기에 글을 써 주지 않았대.'] },
+  { area: 36, x: 15, name: '백지단 멀건이', team: [['銀', 54], ['玉', 55], ['寶', 56]], hi: ['백지단 멀건이: 은빛 들판의 보물은 모두 하얗게 칠해 주지!'], bye: '보물보다 네 글자 실력이 더 반짝이네…' }
+];
+// 마을마다 벌어진 일: 처음 들어갈 때(intro)와 서당·서원을 이긴 뒤(after)
+const VSTORY = [{
+  1: { after: ['솔바람 훈장: 요즘 「지우개단」이라는 녀석들이 팻말 글자를 지우고 다닌다더구나. 길에서 만나면 혼쭐을 내 주거라!'] },
+  2: { intro: ['마을 사람: 큰일이에요! 지우개단이 돌담에 새긴 글자를 박박 지워서 담이 와르르 무너졌어요!', '마을 사람: 바위샘 훈장님이 서당을 지키고 계세요. 훈장님께 힘을 보태 주세요!'],
+       after: ['바위샘 훈장: 네 덕에 돌담에 「土」와 「石」을 다시 새겼다. 담이 튼튼해졌구나!'] },
+  3: { intro: ['물결 마을이 이상하게 조용하다. 강물이 뚝 멈춰 있다!', '아이: 지우개단이 「水」 글자를 지워 가서 물이 안 흘러요…'],
+       after: [{ text: '물안개 훈장: 네가 글자를 되찾은 덕에 강물이 다시 흐르는구나!', sfx: 'heal' }, '졸졸졸… 마을에 물소리가 돌아왔다.'] },
+  4: { intro: ['쇠북 마을의 큰 종이 울리지 않는다.', '대장장이: 지우개단 간부 「고무」가 종에 새긴 글자를 지우고 동쪽 우뚝산으로 도망쳤대!'],
+       after: ['쇠북 훈장: 데에엥~! 종소리가 다시 울리는구나. 고무 녀석은 우뚝산에 숨어 있을 게다.'] },
+  5: { intro: ['화로 마을의 불이 모두 꺼져 있다. 너무 춥다…', '할머니: 망각왕이 「火」를 잊게 만들었대. 다들 불 피우는 법을 잊어버렸어.'],
+       after: [{ text: '활활! 마을 곳곳에 다시 불이 켜졌다.', sfx: 'heal' }, '할머니: 따뜻하구나. 고맙다, 얘야.'] },
+  6: { intro: ['한마음 마을 사람들이 서로를 못 알아본다!', '아이: 아빠가 내 이름을 잊어버렸어요… 엉엉.', '자박사(무전): 망각왕의 힘이 점점 세지고 있네. 서두르게!'],
+       after: ['한마음 훈장: 사람 人은 둘이 서로 기댄 모양이지. 네가 마을 사람들을 다시 이어 주었구나.', '아이: 아빠가 내 이름을 다시 불러 줬어요!'] },
+  7: { intro: ['구름 마을. 하늘에 먹구름이 소용돌이치고 있다.', '구름결 훈장의 제자: 망각의 서고는 바로 저 너머예요. 훈장님을 넘어야 갈 수 있어요.'],
+       after: ['자박사(무전): …이제 말할 때가 된 것 같군.', '자박사(무전): 망각왕은 원래 내 제자였네. 이름은 「망이」. 누구보다 글자를 사랑하던 아이였지.', '자박사(무전): 그런데 아무도 자기 이름을 기억해 주지 않는다며 슬퍼하다가… 모든 걸 잊게 만드는 망각왕이 되어 버렸다네.', '자박사(무전): 부탁하네. 망이를 막아 주게. 그리고… 그 아이의 이름을 불러 주게.'] }
+}, {
+  1: { after: ['해돋이 원장: 백지대왕의 부하 「지우개 삼총사」가 섬 곳곳에 숨어 있다네. 조심하게.'] },
+  2: { intro: ['붓끝 마을의 붓들이 모두 털이 빠져 있다!', '서예가: 백지단이 붓털을 몽땅 뽑아 가서 아무것도 쓸 수가 없어요…'],
+       after: ['달그림자 원장: 붓끝에 다시 먹이 묻었구나. 고맙네.'] },
+  3: { intro: ['벼루 마을의 벼루가 모두 바싹 말라 있다.', '마을 사람: 먹을 갈 물이 사라졌어요. 소용돌이 바다 쪽에서 하얀 안개가 밀려와요…'],
+       after: ['별빛 원장: 벼루에 먹물이 찰랑찰랑! 이제 다시 글을 쓸 수 있겠군.'] },
+  4: { intro: ['한지 마을의 종이가 모두 새하얗게 바래 있다.', '망이(무전): 들려? 나 망이야! 백지대왕은 종이 마을부터 노린대. 조심해!'],
+       after: ['회오리 원장: 바람이 종이를 날려 보내기 전에 네가 막았구나!'] },
+  5: { intro: ['먹물 마을의 먹물이 하얗게 변해 버렸다!', '마루: 헉헉, 나도 왔어! 같이 백지대왕을 막자. …근데 원장님은 네가 이겨. 난 아까 졌거든.'],
+       after: ['구름바다 원장: 먹물이 다시 까매졌네. 잘했어!', '마루: 역시 너야! 나는 섬 동쪽을 살펴보러 갈게.'] },
+  6: { intro: ['획 마을 사람들의 글씨에서 획이 하나씩 사라지고 있다. 木이 十으로, 日이 口로!', '아이: 내 이름 글자가 이상해졌어요!'],
+       after: [{ text: '번개 원장: 번쩍! 사라진 획들이 제자리로 돌아왔다!', sfx: 'heal' }] },
+  7: { intro: ['마을 전체가 하얀 종이처럼 텅 비어 있다…', '망이(무전): 백지대왕은… 사실 아무도 글을 써 주지 않은 외로운 빈 종이였대.', '자박사(무전): 그렇다면 방법은 하나. 그 백지를 글자로 가득 채워 주는 거라네!'],
+       after: ['빛무리 원장: 이제 백지의 궁전으로 가게. 50개의 글자로 그 백지를 가득 채워 주게!'] }
+}];
+// 인장을 몇 개 모았을 때 들려오는 소식
+const SEAL_NEWS = [{
+  3: ['자박사(무전): 알아냈네! 지우개단은 망각왕의 부하들이야. 그들이 지운 글자를 자네가 하나씩 되살리고 있는 거라네.'],
+  5: ['마루(무전): 야! 나 방금 지우개단 간부를 혼자 이겼어! …사실 반만 이겼지만.', '마루(무전): 망각의 서고는 구름 마을 너머래. 먼저 가 있을게!']
+}, {
+  3: ['망이(무전): 지우개 삼총사는 원래 평범한 문방구 친구들이었대. 백지대왕에게 홀린 거야. 이기면 정신을 차릴 거야!'],
+  5: ['자박사(무전): 섬의 먹구름이 절반 넘게 걷혔네! 조금만 더 힘내게!']
+}];
 const STARTERS = ['木', '火', '水'];
 function rivalMon(lv) { let id = S.rival; if (lv >= 8 && MON[id].evo) id = MON[id].evo; if (lv >= 14 && MON[id].evo) id = MON[id].evo; return id; }
 const TALK = [
@@ -230,8 +346,11 @@ const TALK = [
   '아저씨: 몬스터 기운이 적을 때 볼을 던지면 잘 잡혀.',
   '누나: 합체 문제는 조각을 잘 보면 풀려. 木이 셋이면 森이지!',
   '할머니: 상처약은 가방에서 꺼내 쓰면 된단다. 상점이 있는 마을에서 넉넉히 사 두렴.',
-  '형: 망각왕을 이기면 마스터글자볼을 준다는 소문이 있어!',
-  `꼬마: 도감 다 채운 사람 있을까? 글자 몬스터가 ${IDS.length}종이나 된대!`
+  '형: 망각왕은 문제를 25개나 맞혀야 이긴대! 상처약을 꼭 챙겨.',
+  '아이: 메뉴의 「급수 모드」에서 내 급수를 고르면 그 급수 한자로 문제가 나온대!',
+  '아저씨: 자박사 연구소에서는 하루에 한 번 「오늘의 한자」에 도전할 수 있다더군.',
+  '꼬마: 도감에서 A를 누르면 잡은 몬스터를 동료로 데려올 수 있어!',
+  `소녀: 도감 다 채운 사람 있을까? 글자 몬스터가 ${IDS.length}종이나 된대!`
 ];
 
 // 서식지: 木→숲, 水→바다, 人→마을, 火·土·金은 두 곳에 나눠 산다
@@ -242,29 +361,32 @@ const HABITAT = {};
 const MW = 30, MH = 22, MID = 10;
 const SLOTS = [2, 7, 12, 17, 22];
 const AREAS = (() => {
-  const count = {}; let v = 0;
+  const count = [{}, {}], vcount = [0, 0];
   const list = SEQ.map((kind, i) => {
-    count[kind] = (count[kind] || 0);
-    const k = count[kind]++;
+    const w = i < WORLD_SIZE ? 0 : 1;
+    count[w][kind] = (count[w][kind] || 0) + 1;
+    const name = NAMES[w][kind][count[w][kind] - 1];
     const lo = 2 + Math.floor(i * 1.4);
-    const a = { i, kind, k, name: NAMES[kind][k], lo, hi: lo + 3, buildings: [] };
+    const a = { i, world: w, kind, name, lo, hi: lo + 3, buildings: [] };
     if (kind === 'village') {
-      const vn = v + 1;
-      // 센터는 홀수 번째 마을, 상점은 짝수 번째 마을
-      a.vn = vn; a.hasCenter = vn % 2 === 1; a.hasShop = vn % 2 === 0;
-      const types = vn === 1 ? ['home', 'center', 'lab', 'house', 'gym'] : a.hasCenter ? ['house', 'center', 'house', 'house', 'gym'] : ['house', 'house', 'shop', 'house', 'gym'];
+      const vn = ++vcount[w];
+      // 센터는 홀수 번째 마을, 상점은 짝수 번째 마을. 각 부의 첫 마을에는 연구소
+      a.vn = vn; a.hasCenter = vn % 2 === 1; a.hasShop = !a.hasCenter;
+      const types = vn === 1 ? [w ? 'house' : 'home', 'center', 'lab', 'house', 'gym'] : a.hasCenter ? ['house', 'center', 'house', 'house', 'gym'] : ['house', 'house', 'shop', 'house', 'gym'];
       types.forEach((type, s) => a.buildings.push({ type, x: SLOTS[s], y: 4, slot: s }));
-      a.gym = Object.assign({ x: SLOTS[4], y: 4 }, GYMS[v]); a.gymIndex = v++;
+      a.gym = Object.assign({ x: SLOTS[4], y: 4, world: w }, (w ? GYMS2 : GYMS)[vn - 1]);
     }
-    if (kind === 'final') { a.gym = Object.assign({ x: SLOTS[2], y: 4 }, FINAL); a.buildings.push({ type: 'gym', x: SLOTS[2], y: 4, slot: 2 }); }
+    if (kind === 'final') { a.gym = Object.assign({ x: SLOTS[2], y: 4, world: w }, w ? FINAL2 : FINAL); a.buildings.push({ type: 'gym', x: SLOTS[2], y: 4, slot: 2 }); }
     if (a.gym) a.gym.base = 5 + Math.round(i * 1.5);
     return a;
   });
-  // 서식지 몬스터를 같은 종류의 지역들에 골고루 나눠 담기
+  // 서식지 몬스터를 쉬운 급수부터 차례로 같은 종류 지역들에 나눠 담는다 (쉬운 글자는 1부, 어려운 글자는 2부)
   for (const kind of ['village', 'forest', 'field', 'mountain', 'sea', 'cave']) {
-    const areas = list.filter(a => a.kind === kind), mons = BASES.filter(id => HABITAT[id] === kind);
+    const areas = list.filter(a => a.kind === kind);
+    const mons = BASES.filter(id => HABITAT[id] === kind).sort((x, y) => gradeOf(y) - gradeOf(x));
+    const size = Math.ceil(mons.length / areas.length);
     areas.forEach((a, k) => {
-      a.table = mons.filter((_, j) => j % areas.length === k).map(id => [id, MON[id].rare ? 1 : 3]);
+      a.table = mons.slice(k * size, (k + 1) * size).map(id => [id, MON[id].rare ? 1 : 3]);
       if (a.i >= 10) a.table.slice().forEach(([id]) => { if (MON[id].evo) a.table.push([MON[id].evo, 1]); });
     });
   }
@@ -321,12 +443,13 @@ function genArea(a) {
   // 팻말
   a.signs = {};
   const sign = (x, yy, s) => { m[yy][x] = 'S'; a.signs[x + ',' + yy] = s; };
+  const school = a.world ? '서원' : '서당';
   if (a.kind === 'village') {
-    sign(11, 8, `${a.name}. ${a.hasCenter ? '글자몬 센터가 있다. 상점은 짝수 번째 마을에 있다. ' : '상점이 있다. 센터는 홀수 번째 마을에 있다. '}${a.gym.el} 서당의 ${a.gym.boss}께 이기면 동쪽 길이 열린다.`);
+    sign(11, 8, `${a.name}. ${a.hasCenter ? '글자몬 센터가 있다. 상점은 짝수 번째 마을에 있다. ' : '상점이 있다. 센터는 홀수 번째 마을에 있다. '}${a.gym.el} ${school}의 ${a.gym.boss}께 이기면 동쪽 길이 열린다.`);
     if (a.i === 0) sign(16, 8, '오행 상극! 木은 土를, 土는 水를, 水는 火를, 火는 金을, 金은 木을 이긴다. 이기면 피해 두 배!');
     if (a.i === 0) sign(6, 8, '팁: 몬스터의 기운(HP)이 적을수록 글자볼로 잡기 쉽다. 이름을 틀리면 볼이 튕겨 나온다!');
   } else if (a.kind === 'final') {
-    sign(11, 8, `망각의 서고. 인장 ${SEALS_NEEDED}개가 모이면 문이 열린다고 한다…`);
+    sign(11, 8, `${a.name}. ${a.world ? '서원' : '서당'} 인장 ${SEALS_NEEDED}개가 모이면 문이 열린다고 한다. 안에서는 ${a.gym.boss} 혼자 기다린다.`);
   } else {
     sign(2, pathY[2] - 1, `${a.name} · 글자 몬스터 Lv.${a.lo}~${a.hi}. ${a.kind === 'sea' ? '물가' : a.kind === 'mountain' || a.kind === 'cave' ? '자갈밭' : '풀숲'}에 몬스터가 숨어 있다.`);
   }
@@ -348,7 +471,6 @@ const W = 320, H = 288;
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d', { willReadFrequently: true });
 const G4 = ['#fbfaf4', '#b9c1cc', '#5c6474', '#1c1c26'];   // 글상자용 흰색 · 연회색 · 진회색 · 먹색
-// 컬러 팔레트
 const C = {
   grass: '#86d46a', grass2: '#6fbf57', tall: '#3f9a45', tall2: '#2c7434', road: '#e8d59e', road2: '#d2bb7c',
   sand: '#f3e2a6', sand2: '#e0c97f', shore: '#4fc2a8', shore2: '#2f9a86', water: '#3d8ee8', water2: '#9fd8ff',
@@ -356,15 +478,16 @@ const C = {
   gravel: '#d8c8a0', gravel2: '#a89470', cave: '#5a4f70', cave2: '#3f3654', caveRock: '#2c2440', caveHi: '#7a6c96',
   flowerR: '#ff6b7f', flowerY: '#ffd84a', flowerW: '#ffffff', sign: '#a8743c', sign2: '#6e4622',
   wall: '#f6eedb', wallLine: '#c9b994', door: '#8a5530', door2: '#5e3a20', glass: '#a8dcff', ink: '#1c1c26',
-  rCenter: '#e8504c', rShop: '#3f78e0', rHome: '#ee9a3a', rGym: '#3a3f55', rFinal: '#2a1e3a', plaque: '#f6d36b',
+  rCenter: '#e8504c', rShop: '#3f78e0', rHome: '#ee9a3a', rGym: '#3a3f55', rGym2: '#6a3f8a', rFinal: '#2a1e3a', plaque: '#f6d36b',
   houses: ['#8a5ac8', '#36a888', '#c8902e', '#d0607a', '#4a8ad0'],
   hat: '#e04848', shirt: '#3a6ad0', pants: '#2a2a3a', skin: '#f8d0a8', hair: '#3a2a1a',
-  gHair: '#e0e0e0', gRobe: '#9a74c4', robe: '#efe9da', gat: '#22222a', beard: '#d8d8d8',
+  gHair: '#e0e0e0', robe: '#efe9da', gat: '#22222a', beard: '#d8d8d8',
   bar: '#1c1c26', hpG: '#46c25a', hpY: '#f0c030', hpR: '#e84848', xp: '#3f8ee8'
 };
 const FONT = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
 const rand = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rand(a, b + 1));
+const rnd = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function WALKABLE(ch) { return ch === '.' || ch === ',' || ch === '"' || ch === ':' || ch === '^' || ch === 'D' || ch === 'g' || ch === 'k' || ch === 'p' || ch === 'L' || ch === 'c' || ch === '='; }
@@ -379,6 +502,9 @@ const maxhp = lv => 16 + lv * 4;
 const atk = lv => 3 + lv * 2;
 const mult = (a, d) => BEATS[MON[a].t] === MON[d].t ? 2 : BEATS[MON[d].t] === MON[a].t ? .5 : 1;
 const evoLv = id => (MON[id].st || 0) === 0 ? 8 : 14;
+const school = w => w ? '서원' : '서당';
+const sealsOf = w => S.seals.filter(i => AREAS[i] && AREAS[i].world === w).length;
+const clearedW = w => w ? !!S.cleared2 : !!S.cleared;
 // 몬스터마다 다른 색: 속성 기본 색상에 글자마다 조금씩 다른 색조
 const TYPE_HUE = { '木': 115, '火': 10, '水': 205, '土': 34, '金': 48, '人': 325 };
 const COLOR_CACHE = {};
@@ -391,6 +517,7 @@ function monColor(id) {
   const light = m.boss ? 30 : 62 + (h % 12);
   return COLOR_CACHE[id] = { body: `hsl(${hue},${sat}%,${light}%)`, dark: `hsl(${hue},${sat + 8}%,${light - 24}%)`, belly: `hsl(${hue},${Math.max(10, sat - 20)}%,${Math.min(92, light + 18)}%)` };
 }
+function todayStr(off = 0) { const d = new Date(Date.now() + off * 864e5); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 
 // ===== 소리: 칩튠 배경음 + 효과음 (Web Audio, 첫 입력 후 시작) =====
 const SND_KEY = 'hanja-monster-sound';
@@ -414,42 +541,54 @@ function setMuted(v) {
 }
 const midi = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); return ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[m[1]] + (m[2] ? 1 : 0) + (+m[3] + 1) * 12; };
 const hz = n => 440 * Math.pow(2, (midi(n) - 69) / 12);
-function tone(f, t0, dur, type = 'square', vol = .12, f2) {
+function tone(f, t0, dur, type = 'square', vol = .12, f2, dest) {
   if (!ac) return;
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t0);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
   g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
-  o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .02);
+  o.connect(g); g.connect(dest || master); o.start(t0); o.stop(t0 + dur + .02);
 }
-function noise(t0, dur, vol = .15) {
+function noise(t0, dur, vol = .15, dest) {
   if (!ac) return;
   const s = ac.createBufferSource(), g = ac.createGain();
   s.buffer = noiseBuf; g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
-  s.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur);
+  s.connect(g); g.connect(dest || master); s.start(t0); s.stop(t0 + dur);
 }
-const seq = (notes, step, type = 'square', vol = .1, at = 0) => { if (!ac) return; const t = ac.currentTime + at; notes.forEach((n, i) => n && tone(hz(n), t + i * step, step * 1.6, type, vol)); };
+// 신나는 효과음: 화음(두 음 겹치기) · 빠른 아르페지오 · 휙 소리(필터 걸린 잡음)
+const chord = (notes, t, dur, type = 'square', vol = .07) => notes.forEach(n => tone(hz(n), t, dur, type, vol));
+const arp = (notes, step, type = 'square', vol = .08, at = 0, oct = true) => { if (!ac) return; const t = ac.currentTime + at;
+  notes.forEach((n, i) => { if (!n) return; tone(hz(n), t + i * step, step * 1.8, type, vol); if (oct) tone(hz(n) * 2, t + i * step, step * 1.2, 'triangle', vol * .6); }); };
+function whoosh(t0, dur, f1, f2, vol = .18) {
+  if (!ac) return;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = 2.5;
+  f.frequency.setValueAtTime(f1, t0); f.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(.0008, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + dur * .3); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur + .02);
+}
 const SFX = {
-  blip: () => tone(1046, ac.currentTime, .04, 'square', .05),
-  move: () => tone(784, ac.currentTime, .03, 'square', .04),
-  ok: () => seq(['E5', 'B5'], .05, 'square', .07),
-  right: () => seq(['C5', 'E5', 'G5', 'C6'], .06, 'square', .09),
-  wrong: () => tone(196, ac.currentTime, .3, 'square', .1, 98),
-  hit: () => { noise(ac.currentTime, .14, .2); tone(320, ac.currentTime, .12, 'square', .08, 90); },
-  hurt: () => { noise(ac.currentTime, .2, .25); tone(160, ac.currentTime, .2, 'triangle', .2, 50); },
-  throw: () => tone(300, ac.currentTime, .3, 'triangle', .15, 1200),
-  shake: () => { tone(220, ac.currentTime, .05, 'square', .07); tone(180, ac.currentTime + .08, .05, 'square', .07); },
-  bump: () => tone(90, ac.currentTime, .06, 'square', .06),
-  catch: () => seq(['G5', 'B5', 'D6', null, 'G6'], .09, 'square', .09),
-  win: () => seq(['C5', 'E5', 'G5', 'C6', null, 'G5', 'C6'], .1, 'square', .08),
-  levelup: () => seq(['C5', 'E5', 'G5', 'C6', 'E6'], .07, 'square', .08, .1),
-  heal: () => seq(['G5', 'E5', 'G5', 'C6', null, 'C6'], .12, 'triangle', .2),
-  door: () => tone(220, ac.currentTime, .1, 'square', .06, 440),
-  encounter: () => { for (let i = 0; i < 6; i++) tone(i % 2 ? 880 : 660, ac.currentTime + i * .06, .06, 'square', .07); },
-  evo: () => { for (let i = 0; i < 12; i++) tone(300 + i * 80, ac.currentTime + i * .18, .16, 'triangle', .15); },
-  seal: () => seq(['C5', 'C5', 'C5', 'G5', null, 'E5', 'G5', 'C6', null, null, 'C6'], .1, 'square', .09),
-  item: () => seq(['A5', 'C#6', 'E6', 'A6'], .08, 'square', .08),
-  coin: () => seq(['B5', 'E6'], .06, 'square', .07)
+  blip: () => { const t = ac.currentTime; tone(1318, t, .035, 'square', .05); tone(1760, t + .035, .04, 'square', .045); },
+  move: () => tone(880, ac.currentTime, .035, 'square', .045, 1175),
+  ok: () => arp(['E5', 'G#5', 'B5', 'E6'], .035, 'square', .06),
+  right: () => { arp(['C5', 'E5', 'G5', 'C6', 'E6', 'G6'], .045, 'square', .07); const t = ac.currentTime + .28; chord(['C6', 'E6', 'G6'], t, .35, 'triangle', .07); whoosh(t, .25, 4000, 9000, .06); },
+  wrong: () => { const t = ac.currentTime; tone(330, t, .14, 'square', .09, 311); tone(262, t + .15, .32, 'square', .1, 196); tone(131, t + .15, .32, 'sawtooth', .05, 98); },
+  hit: () => { const t = ac.currentTime; noise(t, .12, .3); tone(700, t, .14, 'square', .1, 80); tone(180, t + .02, .12, 'triangle', .25, 60); whoosh(t, .12, 2500, 400, .15); },
+  hurt: () => { const t = ac.currentTime; noise(t, .25, .35); tone(220, t, .28, 'sawtooth', .12, 45); tone(110, t + .05, .25, 'triangle', .25, 40); },
+  throw: () => { const t = ac.currentTime; whoosh(t, .35, 500, 5000, .22); tone(300, t, .35, 'triangle', .14, 1400); },
+  shake: () => { const t = ac.currentTime; tone(240, t, .05, 'square', .08); tone(200, t + .07, .05, 'square', .08); tone(160, t + .14, .07, 'triangle', .12); },
+  bump: () => { const t = ac.currentTime; tone(110, t, .08, 'square', .08, 70); noise(t, .05, .08); },
+  catch: () => { arp(['G5', 'B5', 'D6', null, 'G6', 'G6'], .085, 'square', .08); const t = ac.currentTime + .5; chord(['G5', 'B5', 'D6', 'G6'], t, .55, 'triangle', .06); tone(hz('G3'), t, .55, 'triangle', .2); },
+  win: () => { arp(['G5', 'C6', 'E6', 'G6', null, 'E6', 'G6', 'C7'], .09, 'square', .07); const t = ac.currentTime + .72; chord(['C6', 'E6', 'G6'], t, .6, 'triangle', .07); tone(hz('C3'), t, .6, 'triangle', .22); },
+  levelup: () => { arp(['C5', 'E5', 'G5', 'C6', 'E6', 'G6', 'C7'], .055, 'square', .07, .15); whoosh(ac.currentTime + .5, .4, 3000, 10000, .07); },
+  heal: () => arp(['C6', 'E6', 'G6', 'C7', null, 'G6', 'C7'], .09, 'triangle', .18, 0, false),
+  door: () => { whoosh(ac.currentTime, .22, 300, 1800, .14); tone(220, ac.currentTime, .12, 'square', .05, 440); },
+  encounter: () => { const t = ac.currentTime; for (let i = 0; i < 10; i++) tone(i % 2 ? 1046 : 784, t + i * .045, .045, 'square', .07); whoosh(t, .5, 8000, 300, .2); tone(hz('C3'), t + .45, .35, 'sawtooth', .08, hz('C2')); },
+  evo: () => { const t = ac.currentTime; for (let i = 0; i < 16; i++) { tone(300 + i * 70, t + i * .14, .14, 'triangle', .16); tone(600 + i * 140, t + i * .14, .08, 'square', .03); } whoosh(t, 2.3, 300, 9000, .08); },
+  seal: () => { arp(['C5', 'C5', 'C5', 'G5', null, 'E5', 'G5', 'C6', null, null, 'C6'], .1, 'square', .08); const t = ac.currentTime + 1; chord(['C5', 'E5', 'G5', 'C6'], t, .8, 'triangle', .07); tone(hz('C3'), t, .8, 'triangle', .22); whoosh(t, .6, 2000, 10000, .07); },
+  item: () => { arp(['A5', 'C#6', 'E6', 'A6'], .07, 'square', .07); chord(['A5', 'E6', 'A6'], ac.currentTime + .3, .4, 'triangle', .06); },
+  coin: () => { const t = ac.currentTime; tone(hz('B5'), t, .07, 'square', .07); tone(hz('E6'), t + .07, .3, 'square', .07); tone(hz('E7'), t + .07, .2, 'triangle', .04); },
+  combo: () => { arp(['G5', 'C6', 'E6', 'G6', 'C7'], .04, 'square', .06, 0, false); whoosh(ac.currentTime + .15, .3, 3000, 10000, .08); }
 };
 function sfx(n) { if (ac && !muted && SFX[n]) try { SFX[n](); } catch (e) {} }
 // 배경음: 8분음표 단위, '-'는 쉼표
@@ -465,8 +604,8 @@ const TRACKS = {
 for (const k in TRACKS) { TRACKS[k].mel = TRACKS[k].mel.split(' '); TRACKS[k].bass = TRACKS[k].bass.split(' '); }
 const music = { name: null, step: 0, next: 0 };
 function wantTrack() {
-  if (mode === 'title' || mode === 'starter' || mode === 'ending') return 'title';
-  if (mode === 'shop') return 'shop';
+  if (mode === 'title' || mode === 'starter' || mode === 'ending' || mode === 'grade') return 'title';
+  if (mode === 'shop' || mode === 'daily') return 'shop';
   if (mode === 'battle') return B && B.trainer ? 'boss' : 'battle';
   if (!AREA) return 'title';
   return AREA.kind === 'village' ? 'town' : AREA.kind === 'cave' || AREA.kind === 'final' ? 'cave' : 'route';
@@ -488,16 +627,18 @@ function musicTick() {
 
 // ===== 상태 =====
 const SAVE_KEY = 'hanja-monster-v3';
+const GRADE_KEY = 'hanja-monster-grade';
 let S = null;          // 저장되는 진행 상태
 let MAP = null, AREA = null;
-let mode = 'title';    // title | starter | world | wmenu | party | bag | bagParty | shop | dex | map | battle | ending
+let mode = 'title';    // title | grade | starter | world | wmenu | party | bag | shop | dex | map | battle | daily | ending
 let msgs = [], after = null, anim = null, frame = 0, banner = null, lastMsg = null, npc = null;
 let B = null;          // 전투
-let cur = 0, starterCur = 0, dexCur = 0, wmenuCur = 0, mapCur = 0, titleCur = 0, confirmNew = false, bumpT = 0, bagCur = 0, shopCur = 0, useItem = null;
+let DQ = null;         // 오늘의 한자
+let cur = 0, starterCur = 0, dexCur = 0, wmenuCur = 0, mapCur = 0, titleCur = 0, confirmNew = false, bumpT = 0, bagCur = 0, shopCur = 0, gradeCur = 0, gradeBack = 'title', useItem = null, inLab = false;
 const START = { area: 0, x: 3, y: 7 };
 const PL = { x: START.x, y: START.y, fx: START.x, fy: START.y, t: 1, dir: 'down', moving: false };
 
-function newSave() { return { party: [], box: [], caught: [], seen: [], bag: { ball: 5, pot1: 3 }, money: 500, area: 0, x: START.x, y: START.y, pal: '컬러', colorV: 1, started: false, seals: [], cleared: false, respawn: { ...START }, visited: [0], gotMap: false, rival: null, rivalDone: {} }; }
+function newSave() { return { party: [], box: [], caught: [], seen: [], bag: { ball: 5, pot1: 3 }, money: 500, area: 0, x: START.x, y: START.y, pal: '컬러', colorV: 1, started: false, seals: [], cleared: false, cleared2: false, respawn: { ...START }, visited: [0], gotMap: false, rival: null, rivalDone: {}, gruntDone: {}, grade: 0, dexReward: 0, dailyLast: '', dailyStreak: 0 }; }
 function save() { if (!S || !S.started) return; S.x = PL.x; S.y = PL.y; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 function loadSave() { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); if (v && v.party) return v; } catch (e) {} return null; }
 function say(lines, then) { msgs = msgs.concat(Array.isArray(lines) ? lines : [lines]); after = then || null; }
@@ -507,32 +648,63 @@ function healAll() { S.party.forEach(m => m.hp = maxhp(m.lv)); }
 function addSeen(id) { if (MON[id].boss) return; if (!S.seen.includes(id)) S.seen.push(id); }
 function addCaught(id) { addSeen(id); if (!S.caught.includes(id)) S.caught.push(id); }
 const has = k => (S.bag[k] || 0) > 0;
+const give = (k, n) => { S.bag[k] = (S.bag[k] || 0) + n; };
+function setGrade(g) { S.grade = g; try { localStorage.setItem(GRADE_KEY, String(g)); } catch (e) {} save(); }
+function stepOutDoor() { PL.y = PL.fy = PL.y + 1; PL.dir = 'down'; save(); }
 function enterArea(i, x, y, quiet) {
   S.area = i; AREA = AREAS[i]; MAP = getMap(i);
   PL.x = PL.fx = x; PL.y = PL.fy = y; PL.moving = false; PL.t = 1;
-  if (!S.visited.includes(i)) S.visited.push(i);
-  if (!quiet) banner = { text: AREA.name + (AREA.kind === 'village' || AREA.kind === 'final' ? '' : `  Lv.${AREA.lo}~${AREA.hi}`), t: 110 };
+  const first = !S.visited.includes(i);
+  if (first) S.visited.push(i);
+  if (!quiet) banner = { text: (AREA.world ? '2부 · ' : '') + AREA.name + (AREA.kind === 'village' || AREA.kind === 'final' ? '' : `  Lv.${AREA.lo}~${AREA.hi}`), t: 110 };
   save();
-  if (i === 1 && !S.gotMap && !quiet) grannyEvent();
+  if (quiet) return;
+  if (i === 1 && !S.gotMap) return grannyEvent();
+  if (i === WORLD_SIZE && first) say(['먹구름 섬에 도착했다! 하늘이 잿빛 먹구름으로 덮여 있다.',
+    '자박사(무전): 들리나? 여기는 2부, 먹구름 섬이라네. 이 섬의 서원 일곱 곳을 돌아 인장을 모으게.',
+    '자박사(무전): 이 마을에 내 연구소 분소를 지어 두었지. 오늘의 한자 도전도 여기서 할 수 있다네!']);
+  const vs = AREA.kind === 'village' && VSTORY[AREA.world][AREA.vn];
+  if (first && vs && vs.intro) say(vs.intro);
   const ev = RIVAL_EVENTS.findIndex(e => e.area === i);
-  if (!quiet && i !== 0 && ev >= 0 && S.rival && !S.rivalDone[ev]) rivalEvent(ev);
+  if (i !== 0 && ev >= 0 && S.rival && !S.rivalDone[ev]) rivalEvent(ev);
+}
+// 솔숲에 처음 들어서면 자박사가 쫓아와 지도를 준다
+function grannyEvent() {
+  npc = { x: Math.min(PL.x + 2, MW - 2), y: PL.y };
+  PL.dir = 'right';
+  say(['자박사: 이보게! 잠깐만, 거기 서 보게!',
+    '자박사: 헉헉… 木 인장을 받았다면서? 대단하구먼! 그런데 연구소에서 깜빡하고 이걸 안 줬지 뭔가.',
+    { text: '자박사에게 글자 지도를 받았다!', sfx: 'item' },
+    '자박사: B 버튼 메뉴에서 「지도」를 열면 마을과 숲, 바다가 다 보인다네. 서당이 어디 있는지도 알 수 있지.',
+    '자박사: 글자몬 센터는 홀수 번째 마을에, 상점은 짝수 번째 마을에 있네. 다음 돌담 마을 상점에서 상처약을 사 두게. 도감도 꼭 채워 주게나!'],
+  () => { S.gotMap = true; npc = null; save(); });
 }
 // 연구소: 자박사가 지금 진행에 맞춘 특급 비법을 알려 준다
-let inLab = false;
+const DEX_MILESTONES = [[20, 'super', 5], [40, 'hyper', 3], [60, 'pot4', 2], [80, 'hyper', 5], [100, 'master', 1], [150, 'master', 1], [200, 'master', 2], [250, 'pot4', 5], [300, 'master', 2], [350, 'master', 3], [400, 'master', 3], [450, 'master', 5]];
 function labTips() {
   const counter = el => Object.keys(BEATS).find(k => BEATS[k] === el);
-  const eul = g => g + (jongOf(MON[g].h) ? '을' : '를');
+  const eul = g => g + (MON[g] && jongOf(MON[g].h) ? '을' : '를');
   const lines = ['자박사: 오, 왔구먼! 내 연구소에 온 걸 환영하네. 연구로 알아낸 특급 비법을 알려 주지.'];
   if (!S.labGift) {
-    S.labGift = 1; S.bag.super = (S.bag.super || 0) + 3; S.bag.pot2 = (S.bag.pot2 || 0) + 2;
+    S.labGift = 1; give('super', 3); give('pot2', 2);
     lines.push({ text: '자박사에게 슈퍼글자볼 3개와 좋은상처약 2개를 받았다!', sfx: 'item' });
   }
-  const next = AREAS.find(a => a.kind === 'village' && !S.seals.includes(a.i));
+  // 도감 보상
+  while (S.dexReward < DEX_MILESTONES.length && S.caught.length >= DEX_MILESTONES[S.dexReward][0]) {
+    const [n, k, c] = DEX_MILESTONES[S.dexReward++];
+    give(k, c);
+    lines.push({ text: `도감 ${n}종 달성 보상! ${ITEM[k].name} ${c}개를 받았다!`, sfx: 'item' });
+  }
+  const nextM = DEX_MILESTONES[S.dexReward];
+  if (nextM) lines.push(`자박사: 도감 ${nextM[0]}종을 채우면 ${ITEM[nextM[1]].name} ${nextM[2]}개를 주겠네. 지금은 ${S.caught.length}종이지.`);
+  const maxW = S.cleared ? 1 : 0;
+  const next = AREAS.find(a => a.kind === 'village' && a.world <= maxW && !S.seals.includes(a.i));
   if (next) {
-    const g = next.gym, c = counter(g.el), lvs = `훈장님 몬스터는 Lv.${g.base}~${g.base + (g.team.length - 1) * 2}이니 그보다 높게 키워 가게.`;
-    lines.push(c ? `자박사: 다음은 ${next.name}의 ${g.el} 서당이지. ${eul(g.el)} 이기는 건 ${c} 속성! ${c} 몬스터를 앞장세우면 피해가 두 배라네. ${lvs}`
-      : `자박사: 다음은 ${next.name}의 ${g.el} 서당. 상극이 없는 상대라 레벨과 합체 문제가 중요하네. ${lvs}`);
-  } else if (!S.cleared) lines.push('자박사: 인장을 모두 모았구먼! 망각왕의 마지막 몬스터 忘은 亡과 心을 합친 글자라네. 합체 문제에 대비하게!');
+    const g = next.gym, c = counter(g.el), lvs = `${g.boss} 몬스터는 Lv.${g.base}~${g.base + (g.team.length - 1) * 2}이니 그보다 높게 키워 가게.`;
+    lines.push(c ? `자박사: 다음은 ${next.name}의 ${g.el} ${school(next.world)}이지. ${eul(g.el)} 이기는 건 ${c} 속성! ${c} 몬스터를 앞장세우면 피해가 두 배라네. ${lvs}`
+      : `자박사: 다음은 ${next.name}의 ${g.el} ${school(next.world)}. 상극을 따지기 어려운 상대라 레벨과 합체 문제가 중요하네. ${lvs}`);
+  } else if (!S.cleared) lines.push('자박사: 인장을 모두 모았구먼! 망각왕은 혼자 나와서, 문제를 25개 맞히면 봉인된다네. 틀릴 때마다 공격받으니 상처약을 넉넉히!');
+  else if (!S.cleared2) lines.push('자박사: 서원 인장을 모두 모았구먼! 백지대왕은 문제를 50개나 맞혀야 하네. 풀회복약을 꼭 챙기게.');
   const nr = RIVAL_EVENTS.findIndex((e, k) => !S.rivalDone[k]);
   if (S.rival && nr >= 0) {
     const t = MON[S.rival].t, c = counter(t);
@@ -541,18 +713,18 @@ function labTips() {
   const rares = BASES.filter(id => MON[id].rare).map(id => { const a = AREAS.find(a => a.table && a.table.some(t => t[0] === id)); return a ? `${eunn(id)} ${a.name}` : null; }).filter(Boolean);
   lines.push(`자박사: 왕관 쓴 희귀 몬스터는 잘 안 나온다네. ${rares.join(', ')}에서 찾아보게.`);
   let best = null, bestN = 0;
-  AREAS.forEach(a => { if (!a.table) return; const n = a.table.filter(t => !S.seen.includes(t[0])).length; if (n > bestN) { bestN = n; best = a; } });
-  if (best) lines.push(`자박사: 도감은 ${S.caught.length}/${IDS.length}종. 아직 못 본 몬스터가 가장 많은 곳은 ${best.name}(${bestN}종)이라네.`);
+  AREAS.forEach(a => { if (!a.table || (a.world && !S.cleared)) return; const n = a.table.filter(t => !S.seen.includes(t[0])).length; if (n > bestN) { bestN = n; best = a; } });
+  if (best) lines.push(`자박사: 아직 못 본 몬스터가 가장 많은 곳은 ${best.name}(${bestN}종)이라네.`);
   const ADV = [
     '자박사: 볼 비법! 기운이 1/4 이하면 글자볼로도 잘 잡히고, 하이퍼글자볼은 거의 확실하다네. 기운이 가득할 땐 볼을 아끼게.',
     '자박사: 합체 문제를 맞히면 공격이 1.3배! 상극까지 겹치면 무려 2.6배라네.',
     '자박사: 진화는 Lv.8과 Lv.14. 같은 글자가 겹치는 몬스터(月, 金, 魚, 耳, 鹿…)도 Lv.8에 진화한다네.',
-    '자박사: 서당과 마루를 이기면 경험치가 1.5배! 이긴 서당에 다시 도전해서 수련할 수도 있지.',
-    '자박사: 센터 없는 마을로 가기 전엔 상처약을 넉넉히! 풀회복약 하나가 좋은상처약 여럿보다 나을 때가 많지.',
-    '자박사: 퀴즈 보기 하나는 꼭 같은 속성 글자라네. 헷갈리면 뜻을 천천히 떠올려 보게.'
+    '자박사: 서당과 마루를 이기면 경험치가 1.5배! 서당은 져도 다시 도전할 수 있지만, 이겨서 인장을 받으면 다시 겨룰 수 없다네.',
+    '자박사: 메뉴의 「급수 모드」로 공부하는 급수를 고르면, 전투 문제가 그 급수 한자에서 나온다네.',
+    '자박사: 도감에서 잡은 몬스터에 A를 누르면 동료로 데려올 수 있지. 동료는 6명까지라네.'
   ];
   S.labTip = ((S.labTip || 0) + 1) % ADV.length;
-  lines.push(ADV[S.labTip], '자박사: 막히면 언제든 다시 오게나!');
+  lines.push(ADV[S.labTip]);
   save();
   return lines;
 }
@@ -563,9 +735,30 @@ function drawLab() {
   rect(20, 30, 60, 80, '#9ab8d8'); rect(24, 34, 52, 72, '#cfe4f8');
   rect(240, 40, 60, 70, '#8a6a4a'); for (let i = 0; i < 3; i++) { rect(244, 46 + i * 22, 52, 3, '#5a4a3a'); for (let j = 0; j < 5; j++) rect(246 + j * 10, 34 + i * 22, 6, 12, ['#e85050', '#3f78e0', '#36a888', '#f0c030', '#8a5ac8'][(i + j) % 5]); }
   rect(30, 120, 70, 6, '#7a5a3a'); rect(36, 126, 4, 24, '#7a5a3a'); rect(90, 126, 4, 24, '#7a5a3a');
-  circle(48, 112, 6, '#5fd48a', C.ink); circle(66, 114, 5, '#ff7f9a', C.ink); circle(82, 113, 5, '#7fc8ff', C.ink);
+  circle(48, 113, 6, '#5fd48a', C.ink); circle(65, 113, 6, '#ff7f9a', C.ink); circle(82, 113, 6, '#7fc8ff', C.ink);
   ctx.save(); ctx.translate(120, 46); ctx.scale(5, 5); drawProf(0, 0); ctx.restore();
   text(inLab ? '자박사의 연구소' : '자박사', W / 2, 20, C.ink, 14, 'center', 900);
+}
+// 오늘의 한자: 하루 한 번 10문제
+function dailyReady() { return S.dailyLast !== todayStr(); }
+function startDaily() {
+  const pool = gradePool(S.grade);
+  DQ = { i: 0, right: 0, cur: 0, fb: null, qs: Array.from({ length: 10 }, () => makeQuiz(rnd(pool), 'daily')) };
+  mode = 'daily';
+}
+function finishDaily() {
+  const r = DQ.right, coins = r * 100;
+  S.dailyStreak = S.dailyLast === todayStr(-1) ? (S.dailyStreak || 0) + 1 : 1;
+  S.dailyLast = todayStr();
+  S.money += coins;
+  const lines = [`오늘의 한자 결과: 10문제 중 ${r}개 정답!`, { text: `상금 ${coins}냥을 받았다.`, sfx: 'coin' }];
+  if (r === 10) { give('hyper', 1); lines.push({ text: '만점 보너스! 하이퍼글자볼 1개!', sfx: 'item' }); }
+  lines.push(`자박사: ${S.dailyStreak}일 연속 도전 중이구먼!`);
+  if (S.dailyStreak % 7 === 0) { give('master', 1); lines.push({ text: `${S.dailyStreak}일 연속 보너스! 마스터글자볼 1개를 받았다!`, sfx: 'seal' }); }
+  if (S.dailyStreak === 30) lines.push('자박사: 30일 연속이라니! 자네는 진정한 글자 박사일세!');
+  lines.push('자박사: 내일 또 오게나!');
+  DQ = null; save();
+  say(lines, () => { inLab = false; mode = 'world'; stepOutDoor(); });
 }
 // 마루가 달려와 말을 걸고 바로 대결
 function rivalEvent(k) {
@@ -579,22 +772,11 @@ function startRival(k) {
   const teamLv = e.team.map(([id, lv]) => [id === 'R' ? rivalMon(lv) : id, lv]);
   startTrainer({ rival: true, evIdx: k, boss: '마루', el: '', teamLv, bye: e.win, lose: e.lose, prize: Math.max(...teamLv.map(t => t[1])) * 60 });
 }
-// 솔숲에 처음 들어서면 자박사가 쫓아와 지도를 준다
-function grannyEvent() {
-  npc = { x: Math.min(PL.x + 2, MW - 2), y: PL.y };
-  PL.dir = 'right';
-  say(['자박사: 이보게! 잠깐만, 거기 서 보게!',
-    '자박사: 헉헉… 木 인장을 받았다면서? 대단하구먼! 그런데 연구소에서 깜빡하고 이걸 안 줬지 뭔가.',
-    { text: '자박사에게 글자 지도를 받았다!', sfx: 'item' },
-    '자박사: B 버튼 메뉴에서 「지도」를 열면 20곳의 마을과 숲, 바다가 다 보인다네. 서당이 어디 있는지도 알 수 있지.',
-    '자박사: 글자몬 센터는 홀수 번째 마을에, 상점은 짝수 번째 마을에 있네. 다음 돌담 마을 상점에서 상처약을 사 두게. 도감도 꼭 채워 주게나!'],
-  () => { S.gotMap = true; npc = null; save(); });
-}
 
 // ===== 입력 =====
 const held = {}, pressed = {};
 const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right',
-  z: 'a', Z: 'a', Enter: 'a', ' ': 'a', x: 'b', X: 'b', Escape: 'b', Backspace: 'b', m: 'menu', M: 'menu', '1': 'n0', '2': 'n1', '3': 'n2' };
+  z: 'a', Z: 'a', Enter: 'a', ' ': 'a', x: 'b', X: 'b', Escape: 'b', Backspace: 'b', m: 'menu', M: 'menu', '1': 'n0', '2': 'n1', '3': 'n2', '4': 'n3' };
 addEventListener('keydown', e => {
   audioInit();
   const k = KEYMAP[e.key]; if (!k) return;
@@ -702,8 +884,8 @@ function drawMon(id, x, y, s) {
   ctx.restore();
 }
 // 훈장님: 갓 + 수염 + 도포
-function drawTeacher(x, y) {
-  rect(x + 14, y + 40, 44, 40, C.robe); rect(x + 14, y + 40, 44, 2, C.ink); rect(x + 34, y + 42, 4, 38, '#4a6ab0');
+function drawTeacher(x, y, w2) {
+  rect(x + 14, y + 40, 44, 40, w2 ? '#d8c8f0' : C.robe); rect(x + 14, y + 40, 44, 2, C.ink); rect(x + 34, y + 42, 4, 38, w2 ? '#8a4ac8' : '#4a6ab0');
   rect(x + 8, y + 52, 8, 22, C.robe); rect(x + 56, y + 52, 8, 22, C.robe);
   circle(x + 36, y + 30, 12, C.skin, C.ink);
   rect(x + 30, y + 27, 3, 3, C.ink); rect(x + 39, y + 27, 3, 3, C.ink);
@@ -729,6 +911,22 @@ function drawRival(x, y) {
   rect(x + 4, y + 2, 8, 6, C.ink); rect(x + 5, y + 3, 6, 4, C.skin);
   rect(x + 3, y + 1, 10, 3, '#f07a2a'); rect(x + 2, y + 0, 2, 2, '#f07a2a'); rect(x + 6, y - 1, 2, 2, '#f07a2a'); rect(x + 10, y - 1, 2, 2, '#f07a2a'); rect(x + 12, y + 0, 2, 2, '#f07a2a');
   rect(x + 6, y + 4, 1, 2, C.ink); rect(x + 9, y + 4, 1, 2, C.ink); rect(x + 7, y + 6, 3, 1, '#b04040');
+}
+// 지우개단 (16px): 회색 후드 + 분홍 지우개 모자. 간부는 보라 망토
+function drawGrunt(x, y, boss) {
+  rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
+  rect(x + 5, y + 12, 2, 3, '#2a2a3a'); rect(x + 9, y + 12, 2, 3, '#2a2a3a');
+  if (boss) { rect(x + 1, y + 7, 14, 7, C.ink); rect(x + 2, y + 8, 12, 5, '#7a3fa8'); }
+  rect(x + 3, y + 7, 10, 6, C.ink); rect(x + 4, y + 7, 8, 6, '#8a8a9a'); rect(x + 6, y + 9, 4, 2, '#ffffff'); rect(x + 7, y + 9, 2, 2, '#ff8fb0');
+  rect(x + 4, y + 2, 8, 6, C.ink); rect(x + 5, y + 4, 6, 3, C.skin);
+  rect(x + 3, y + 0, 10, 4, C.ink); rect(x + 4, y + 1, 8, 2, '#ff8fb0'); rect(x + 4, y + 3, 8, 1, '#4a8ad0');
+  rect(x + 6, y + 5, 1, 1, C.ink); rect(x + 9, y + 5, 1, 1, C.ink); rect(x + 7, y + 6, 2, 1, '#b04040');
+}
+const gruntHere = () => GRUNTS.findIndex((g, k) => g.area === AREA.i && !S.gruntDone[k]);
+const gruntPos = k => ({ x: GRUNTS[k].x, y: AREAS[GRUNTS[k].area].pathY[GRUNTS[k].x] });
+function startGrunt(k) {
+  const e = GRUNTS[k];
+  startTrainer({ grunt: true, gIdx: k, boss: e.name, el: '', teamLv: e.team, hiLines: e.hi, bye: e.bye, after: e.after, prize: Math.max(...e.team.map(t => t[1])) * (e.boss ? 90 : 50) });
 }
 // 문지기 (16px): 남색 제복 + 모자 + 창
 function drawGuard(x, y) {
@@ -759,7 +957,7 @@ function drawGate(cx, cy) {
 function tile(ch, x, y) {
   const kind = AREA ? AREA.kind : 'village';
   const dark = kind === 'cave' || kind === 'final';
-  const ground = kind === 'sea' ? C.sand : C.grass, ground2 = kind === 'sea' ? C.sand2 : C.grass2;
+  const ground = dark ? C.cave : kind === 'sea' ? C.sand : C.grass, ground2 = dark ? C.cave2 : kind === 'sea' ? C.sand2 : C.grass2;
   if (ch === '.' || ch === 'S' || ch === ',') { rect(x, y, 16, 16, ground); if ((x * 7 + y * 3) % 5 === 0) { rect(x + 5, y + 9, 1, 2, ground2); rect(x + 7, y + 8, 1, 2, ground2); } }
   if (ch === '=' || ch === 'D' || ch === 'g' || ch === 'k' || ch === 'p' || ch === 'L') { rect(x, y, 16, 16, C.road); if ((x * 5 + y * 11) % 7 === 0) rect(x + 4, y + 10, 2, 1, C.road2); if ((x * 3 + y * 7) % 5 === 0) rect(x + 11, y + 4, 1, 1, C.road2); }
   if (ch === 'c') { rect(x, y, 16, 16, C.cave); if ((x * 5 + y * 7) % 3 === 0) rect(x + 6, y + 8, 2, 1, C.cave2); }
@@ -790,7 +988,7 @@ function tile(ch, x, y) {
     rect(x + ((2 + o * 2) % 12), y + 4, 4, 1, C.water2); rect(x + ((8 + o * 2) % 12), y + 11, 4, 1, C.water2);
   }
   if (ch === 'R') {
-    rect(x, y, 16, 16, dark ? C.cave : ground);
+    rect(x, y, 16, 16, ground);
     ctx.fillStyle = dark ? C.caveRock : C.rock; ctx.beginPath(); ctx.ellipse(x + 8, y + 9, 7, 6, 0, 0, 7); ctx.fill();
     ctx.strokeStyle = dark ? '#18121f' : C.rock2; ctx.lineWidth = 1; ctx.stroke();
     rect(x + 5, y + 6, 3, 1, dark ? C.caveHi : C.rockHi);
@@ -800,35 +998,30 @@ function tile(ch, x, y) {
 // 모든 건물은 64x48(4x3칸), 지붕선과 문 높이가 같다
 function drawBuilding(b, x, y) {
   const g = b.type === 'gym' ? AREA.gym : null;
-  const roof = b.type === 'center' ? C.rCenter : b.type === 'shop' ? C.rShop : b.type === 'home' ? C.rHome : b.type === 'lab' ? '#2fa8a0' : b.type === 'gym' ? (g.final ? C.rFinal : C.rGym) : C.houses[(AREA.i + b.slot) % C.houses.length];
-  const locked = g && g.final && S.seals.length < SEALS_NEEDED;
+  const roof = b.type === 'center' ? C.rCenter : b.type === 'shop' ? C.rShop : b.type === 'home' ? C.rHome : b.type === 'lab' ? '#2fa8a0' : g ? (g.final ? C.rFinal : g.world ? C.rGym2 : C.rGym) : C.houses[(AREA.i + b.slot) % C.houses.length];
+  const locked = g && g.final && sealsOf(g.world) < SEALS_NEEDED;
   if (b.type === 'home') { rect(x + 46, y - 6, 7, 12, '#8a4a3a'); rect(x + 47, y - 5, 5, 10, '#a85a44'); circle(x + 50 + Math.sin(frame / 20) * 2, y - 10 - (frame / 6) % 6, 2, '#e8e8f0'); }
-  // 지붕
   rect(x - 3, y + 1, 70, 25, C.ink); rect(x - 2, y + 2, 68, 23, roof);
   for (let i = 0; i < 64; i += 6) rect(x + i, y + 4, 2, 20, 'rgba(0,0,0,.18)');
   rect(x - 4, y + 24, 72, 3, C.ink);
   // 현판 (줄무늬와 겹치지 않게 바탕을 깐다)
-  const label = b.type === 'center' ? '센터' : b.type === 'shop' ? '상점' : b.type === 'home' ? '우리 집' : b.type === 'lab' ? '연구소' : g ? `${g.el} ${g.final ? '서고' : '서당'}` : '';
+  const label = b.type === 'center' ? '센터' : b.type === 'shop' ? '상점' : b.type === 'home' ? '우리 집' : b.type === 'lab' ? '연구소' : g ? `${g.el} ${g.final ? (g.world ? '궁전' : '서고') : school(g.world)}` : '';
   if (label) { rect(x + 10, y + 6, 44, 16, C.ink); rect(x + 11, y + 7, 42, 14, g ? C.plaque : C.wall); text(label, x + 32, y + 8, C.ink, 11, 'center', 900); }
-  // 벽
   rect(x, y + 27, 64, 21, g && g.final ? '#5a4a6a' : C.wall); rect(x, y + 27, 64, 1, C.wallLine); rect(x, y + 47, 64, 1, C.ink);
   if (g) { rect(x + 2, y + 27, 3, 21, '#a8442e'); rect(x + 59, y + 27, 3, 21, '#a8442e'); }
-  // 문 (왼쪽에서 두 번째 칸)
   rect(x + 17, y + 31, 14, 17, C.ink); rect(x + 18, y + 32, 12, 16, locked ? C.ink : b.type === 'house' ? C.door2 : C.door);
   if (b.type !== 'house' && !locked) rect(x + 19, y + 33, 10, 6, C.glass);
   rect(x + 27, y + 40, 1, 2, C.plaque);
-  // 오른쪽 창 / 표시
   if (b.type === 'lab') {
-    // 플라스크 그림 창문 + 지붕 위 안테나
     rect(x + 50, y - 8, 2, 10, C.ink); circle(x + 51, y - 9, 2, C.hpR);
     rect(x + 38, y + 31, 18, 14, C.ink); rect(x + 39, y + 32, 16, 12, '#e8fbff');
-    rect(x + 45, y + 33, 4, 4, '#9ad'); ctx.fillStyle = '#5fd48a'; ctx.beginPath(); ctx.moveTo(x + 44, y + 37); ctx.lineTo(x + 50, y + 37); ctx.lineTo(x + 53, y + 43); ctx.lineTo(x + 41, y + 43); ctx.closePath(); ctx.fill();
+    rect(x + 45, y + 33, 4, 4, '#99aadd'); ctx.fillStyle = '#5fd48a'; ctx.beginPath(); ctx.moveTo(x + 44, y + 37); ctx.lineTo(x + 50, y + 37); ctx.lineTo(x + 53, y + 43); ctx.lineTo(x + 41, y + 43); ctx.closePath(); ctx.fill();
     rect(x + 46, y + 39, 1, 1, '#ffffff'); rect(x + 48, y + 41, 1, 1, '#ffffff');
   } else if (b.type === 'center') { rect(x + 38, y + 31, 18, 14, C.ink); rect(x + 39, y + 32, 16, 12, '#ffffff'); rect(x + 45, y + 33, 4, 10, C.rCenter); rect(x + 42, y + 36, 10, 4, C.rCenter); }
   else if (b.type === 'shop') { rect(x + 36, y + 29, 22, 4, C.rShop); for (let i = 0; i < 22; i += 4) rect(x + 36 + i, y + 29, 2, 4, '#ffffff'); rect(x + 38, y + 34, 18, 11, C.ink); rect(x + 39, y + 35, 16, 9, C.glass); circle(x + 47, y + 39, 3, C.plaque); }
   else { rect(x + 38, y + 31, 18, 12, C.ink); rect(x + 39, y + 32, 16, 10, C.glass); rect(x + 46, y + 32, 1, 10, C.ink); rect(x + 39, y + 36, 16, 1, C.ink); }
   if (b.type === 'home') { rect(x + 4, y + 40, 8, 6, '#a85a44'); circle(x + 6, y + 38, 2, C.flowerR); circle(x + 10, y + 38, 2, C.flowerY); }
-  if (g && (g.final ? S.cleared : S.seals.includes(AREA.i))) circle(x + 10, y + 36, 3, C.hpR, C.ink);
+  if (g && (g.final ? clearedW(g.world) : S.seals.includes(AREA.i))) circle(x + 10, y + 36, 3, C.hpR, C.ink);
 }
 function drawPlayer(x, y, dir, step) {
   rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
@@ -854,23 +1047,25 @@ function drawWorld() {
   }
   for (const b of AREA.buildings) drawBuilding(b, b.x * 16 - cx, b.y * 16 - cy);
   drawGate(cx, cy);
+  const gk = gruntHere();
+  if (gk >= 0) { const gp = gruntPos(gk); drawGrunt(gp.x * 16 - cx, gp.y * 16 - cy, GRUNTS[gk].boss); }
   if (npc) (npc.who === 'rival' ? drawRival : drawProf)(npc.x * 16 - cx, npc.y * 16 - cy);
   drawPlayer(Math.round(px - cx), Math.round(py - cy), PL.dir, PL.moving && t < .5 ? 1 : 0);
   const under = MAP[PL.y][PL.x];
-  if (GRASS.has(under) && !PL.moving) rect(Math.round(px - cx) + 2, Math.round(py - cy) + 12, 12, 4, under === '"' ? C.tall : under === ':' ? C.shore : C.gravel);
+  if (GRASS.has(under) && !PL.moving) rect(Math.round(px - cx) + 2, Math.round(py - cy) + 12, 12, 4, under === '"' ? C.tall : under === ':' ? C.shore : AREA.kind === 'cave' ? C.cave2 : C.gravel);
   for (const [ex, dirc] of [[0, '◀'], [MW - 1, '▶']]) {
     const sx = ex * 16 - cx + (ex ? 2 : 4), sy = MID * 16 - cy + 10;
     if (WALKABLE(MAP[MID][ex]) && sx > -16 && sx < W) text(dirc, sx, sy, C.ink, 10);
   }
   rect(0, 0, W, 18, C.bar);
   text(`${S.money}냥`, 6, 2, C.plaque, 12);
-  text(`도감 ${S.caught.length}/${IDS.length} · 인장 ${S.seals.length}/${SEALS_NEEDED}`, 150, 2, '#ffffff', 12, 'center');
-  text(AREA.name, W - 6, 2, '#ffffff', 12, 'right');
+  text(`도감 ${S.caught.length}/${IDS.length} · 인장 ${sealsOf(AREA.world)}/${SEALS_NEEDED}${S.grade ? ' · ' + gradeName(S.grade) : ''}`, 158, 2, '#ffffff', 11, 'center');
+  text(AREA.name, W - 6, 2, '#ffffff', 11, 'right');
   if (banner) { box(60, 26, 200, 34); text(banner.text, W / 2, 34, 3, 14, 'center'); }
 }
 
 // ===== 화면별 그리기 =====
-function titleItems() { return S.started ? ['불러오기', '처음부터 시작'] : ['처음부터 시작']; }
+function titleItems() { const g = `급수 모드: ◀ ${gradeName(S.grade)} ▶`; return S.started ? ['불러오기', '처음부터 시작', g] : ['처음부터 시작', g]; }
 function drawTitle() {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7fc8ff'); g.addColorStop(.62, '#d8f0ff'); g.addColorStop(.63, '#86d46a'); g.addColorStop(1, '#5fae46');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -881,16 +1076,16 @@ function drawTitle() {
   ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#1c3c8c'; ctx.strokeText('글자 몬스터', W / 2, 16);
   ctx.fillStyle = '#ffd84a'; ctx.fillText('글자 몬스터', W / 2, 16);
   ctx.lineJoin = 'miter';
-  text('뜻과 음을 불러 잡는 한자 모험', W / 2, 68, '#1c3c8c', 12, 'center');
+  text('뜻과 음을 불러 잡는 한자 모험', W / 2, 66, '#1c3c8c', 12, 'center');
+  if (S.started) text(`저장: ${AREAS[S.area].name} · 인장 ${S.seals.length} · 도감 ${S.caught.length}`, W / 2, 82, '#1c3c8c', 10, 'center');
   const bob = i => Math.round(Math.sin((frame + i * 20) / 16) * 3);
-  drawMon('火', 26, 104 + bob(1), 70);
-  drawMon('水', 224, 104 + bob(2), 70);
-  drawMon('木', 112, 86 + bob(0), 96);
-  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(160, 186, 50, 6, 0, 0, 7); ctx.fill();
+  drawMon('火', 26, 96 + bob(1), 66);
+  drawMon('水', 228, 96 + bob(2), 66);
+  drawMon('木', 116, 80 + bob(0), 88);
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(160, 172, 46, 6, 0, 0, 7); ctx.fill();
   const items = titleItems();
-  box(70, 198, 180, 26 + items.length * 24);
-  items.forEach((s, i) => { text(s, 102, 212 + i * 24, 3, 15); if (i === titleCur) cursor(88, 216 + i * 24); });
-  if (S.started) text(`저장: ${AREAS[S.area].name} · 인장 ${S.seals.length} · 도감 ${S.caught.length}`, W / 2, 272, '#ffffff', 10, 'center');
+  box(54, 184, 212, 22 + items.length * 24);
+  items.forEach((s, i) => { text(s, 84, 196 + i * 24, i === items.length - 1 ? '#3f6fb8' : 3, 14); if (i === titleCur) cursor(70, 199 + i * 24); });
   if (confirmNew) {
     box(30, 96, 260, 92);
     text('저장된 모험이 지워져요.', W / 2, 110, 3, 14, 'center');
@@ -898,24 +1093,39 @@ function drawTitle() {
     ['예', '아니오'].forEach((s, i) => { text(s, 120 + i * 70, 158, 3, 14); if (i === cur) cursor(106 + i * 70, 161); });
   }
 }
+function drawGrade() {
+  screenBg('급수 모드', '공부하는 급수를 골라요');
+  GRADES.forEach((g, i) => {
+    const y = 28 + i * 20;
+    if (i === gradeCur) rect(4, y - 2, W - 8, 19, '#cfe2ff');
+    text(gradeName(g), 18, y, g === S.grade ? C.hpR : 3, 13);
+    text(`${GRADE_DESC[g]}`, 74, y + 1, 2, 11);
+    text(`${gradePool(g).length}자`, W - 14, y + 1, 2, 11, 'right');
+  });
+  const g = GRADES[gradeCur];
+  const sample = (g ? IDS.filter(id => gradeOf(id) === g) : IDS).slice(0, 12).join(' ');
+  box(4, 232, 312, 52);
+  text(g ? `${g}급 모드: ${g}급까지의 한자 몬스터와 문제가 나온다 · A 고르기` : '전체: 모든 한자 몬스터와 문제가 나온다 · A 고르기', 18, 243, 2, 10);
+  text(sample, 18, 260, monColor(IDS.find(id => !g || gradeOf(id) === g) || '木').dark, 13, 'left', 900);
+}
 function drawStarter() {
   rect(0, 0, W, H, '#e8f4ff');
   text('함께 다닐 첫 친구를 골라 보렴', W / 2, 16, 3, 15, 'center');
-  ['木', '火', '水'].forEach((id, i) => {
+  STARTERS.forEach((id, i) => {
     const x = 14 + i * 100;
     if (i === starterCur) { rect(x - 2, 46, 96, 104, C.hpR); rect(x, 48, 92, 100, '#ffffff'); }
     drawMon(id, x + 6, 56 + (i === starterCur ? Math.round(Math.sin(frame / 8) * 2) : 0), 80);
   });
-  const id = ['木', '火', '水'][starterCur];
+  const id = STARTERS[starterCur];
   box(8, 164, 304, 116);
   text(`${id}  ${MON[id].h}`, 22, 178, 3, 20);
   text(`${MON[id].t} 속성 · ${BEATS[MON[id].t]} 속성에게 강하다`, 22, 208, 2, 13);
   text(`Lv.8에 ${MON[id].evo}, Lv.14에 ${ro(MON[MON[id].evo].evo)} 진화`, 22, 230, 2, 13);
   text('◀ ▶ 고르기   A 결정', 22, 254, 3, 12);
 }
-function screenBg(title, right) { rect(0, 0, W, H, '#eef4fb'); rect(0, 0, W, 22, C.bar); text(title, 10, 4, '#ffffff', 13); if (right) text(right, W - 10, 4, C.plaque, 12, 'right'); }
+function screenBg(title, right) { rect(0, 0, W, H, '#eef4fb'); rect(0, 0, W, 22, C.bar); text(title, 10, 4, '#ffffff', 13); if (right) text(right, W - 10, 5, C.plaque, 11, 'right'); }
 function drawPartyList(title) {
-  screenBg(title);
+  screenBg(title, `${S.party.length}/6`);
   S.party.forEach((m, i) => {
     const y = 28 + i * 42;
     if (i === cur) rect(4, y - 2, W - 8, 40, '#cfe2ff');
@@ -931,7 +1141,7 @@ function drawPartyList(title) {
 function drawItemRows(rows, curIdx, y0) {
   rows.forEach((r, i) => {
     const y = y0 + i * 24;
-    if (i === curIdx) rect(4, y - 3, W - 8, 24, '#cfe2ff');
+    if (i === curIdx) rect(4, y - 3, W - 8, 22, '#cfe2ff');
     drawItemIcon(r.item, 14, y + 1);
     text(r.left, 34, y, r.dim ? 1 : 3, 14);
     text(r.right, W - 14, y + 1, r.dim ? 1 : 3, 13, 'right');
@@ -975,15 +1185,18 @@ function drawDex() {
     const got = S.caught.includes(id), seen = S.seen.includes(id);
     rect(x, y, 37, 32, i === dexCur ? C.hpR : '#d4dde8'); rect(x + 2, y + 2, 33, 28, got ? monColor(id).belly : '#ffffff');
     text(got || seen ? id : '?', x + 19, y + 5, got ? C.ink : 1, 20, 'center', 900);
+    if (S.party.some(m => m.id === id)) circle(x + 31, y + 7, 3, C.hpR, C.ink);
   }
   rect(W - 4, 26, 2, 168, '#d4dde8'); rect(W - 4, 26 + Math.round(168 * top / rows), 2, Math.max(8, Math.round(168 * 5 / rows)), C.ink);
   const id = IDS[dexCur];
   box(4, 200, 312, 84);
   const got = S.caught.includes(id), seen = S.seen.includes(id);
   if (got) {
-    text(`${id}  ${MON[id].h}  · ${MON[id].t} 속성`, 18, 214, 3, 15);
+    const inParty = S.party.some(m => m.id === id);
+    text(`${id}  ${MON[id].h}  · ${MON[id].t} · ${gradeOf(id)}급`, 18, 212, 3, 14);
     const line = MON[id].why || (MON[id].evo ? `더 강해지면 ${ro(MON[id].evo)} 진화한다.` : '진화하지 않는 글자 몬스터.');
-    wrap(line, 280, 12).slice(0, 2).forEach((l, k) => text(l, 18, 240 + k * 18, 2, 12));
+    wrap(line, 280, 12).slice(0, 1).forEach(l => text(l, 18, 236, 2, 12));
+    text(inParty ? 'A 동료에서 빼기 (빨간 점 = 동료)' : `A 동료로 데려오기 (동료 ${S.party.length}/6)`, 18, 258, '#3f6fb8', 11);
   } else if (seen) {
     text(`${id}  ???`, 18, 214, 3, 15);
     text('만난 적 있다. 잡아서 이름을 알아내자!', 18, 242, 2, 12);
@@ -993,41 +1206,57 @@ function drawDex() {
     text(MON[id].st ? '어떤 몬스터가 진화하면 나타난다.' : `아직 만나지 못했다. ${KIND_WORD[hab] || ''}에 산다고 한다.`, 18, 242, 2, 12);
   }
 }
-// 지도: 20곳을 뱀 모양 길로 연결
-function mapPos(i) { const r = Math.floor(i / 5), c = r % 2 ? 4 - (i % 5) : i % 5; return { x: 36 + c * 62, y: 44 + r * 40 }; }
+// 지도: 부마다 20곳을 뱀 모양 길로 연결
+function mapPos(i) { const j = i % WORLD_SIZE, r = Math.floor(j / 5), c = r % 2 ? 4 - (j % 5) : j % 5; return { x: 36 + c * 62, y: 44 + r * 40 }; }
 const KIND_COLOR = { village: '#ee9a3a', forest: '#2f9a48', field: '#86d46a', mountain: '#a59a8f', sea: '#3d8ee8', cave: '#5a4f70', final: '#2a1e3a' };
 function drawMap() {
-  screenBg('글자 지도', `인장 ${S.seals.length}/${SEALS_NEEDED}`);
-  for (let i = 0; i < AREAS.length - 1; i++) {
+  const w = AREAS[mapCur].world;
+  screenBg(`글자 지도 · ${w ? '2부 먹구름 섬' : '1부'}`, `인장 ${sealsOf(w)}/${SEALS_NEEDED}`);
+  const base = w * WORLD_SIZE;
+  for (let i = base; i < base + WORLD_SIZE - 1; i++) {
     const a = mapPos(i), b = mapPos(i + 1);
     ctx.strokeStyle = S.visited.includes(i + 1) ? C.road2 : '#c8d0da'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
-  AREAS.forEach((a, i) => {
-    const p = mapPos(i), seen = S.visited.includes(i), kc = seen ? KIND_COLOR[a.kind] : '#c8d0da';
+  for (let i = base; i < base + WORLD_SIZE; i++) {
+    const a = AREAS[i], p = mapPos(i), seen = S.visited.includes(i), kc = seen ? KIND_COLOR[a.kind] : '#c8d0da';
     if (a.kind === 'village' || a.kind === 'final') {
-      const done = a.kind === 'final' ? S.cleared : S.seals.includes(i);
+      const done = a.kind === 'final' ? clearedW(a.world) : S.seals.includes(i);
       rect(p.x - 10, p.y - 10, 20, 20, C.ink); rect(p.x - 9, p.y - 9, 18, 18, kc);
       text(a.gym.el, p.x, p.y - 8, '#ffffff', 12, 'center', 900);
       if (done) circle(p.x + 9, p.y - 9, 4, C.hpR, C.ink);
-      rect(p.x - 3, p.y + 12, 6, 2, a.hasCenter ? C.rCenter : a.hasShop ? C.rShop : C.ink);
+      if (a.kind === 'village') rect(p.x - 3, p.y + 12, 6, 2, a.hasCenter ? C.rCenter : C.rShop);
     } else circle(p.x, p.y, 7, kc, C.ink);
     if (i === S.area && Math.floor(frame / 15) % 2 === 0) drawPlayer(p.x - 8, p.y - 28, 'down', 0);
     if (i === mapCur) { ctx.strokeStyle = C.hpR; ctx.lineWidth = 2; ctx.strokeRect(p.x - 14, p.y - 14, 28, 28); }
-  });
+  }
   const a = AREAS[mapCur], seen = S.visited.includes(mapCur);
   box(4, 204, 312, 80);
   text(`${seen ? a.name : '???'}  · ${KIND_WORD[a.kind]}`, 18, 218, 3, 15);
   let info;
-  if (a.kind === 'village') info = `${a.gym.el} 서당 · ${S.seals.includes(mapCur) ? '인장 받음' : '도전 전'} · ${a.hasCenter ? '센터 있음' : '상점 있음'}${a.vn === 1 ? ' · 우리 집 · 연구소' : ''}`;
-  else if (a.kind === 'final') info = S.cleared ? '망각왕을 물리쳤다!' : `망각왕이 기다린다 · 인장 ${SEALS_NEEDED}개 필요`;
+  if (a.kind === 'village') info = `${a.gym.el} ${school(a.world)} · ${S.seals.includes(mapCur) ? '인장 받음' : '도전 전'} · ${a.hasCenter ? '센터 있음' : '상점 있음'}${a.vn === 1 ? ' · 연구소' : ''}`;
+  else if (a.kind === 'final') info = clearedW(a.world) ? `${a.gym.boss}을 물리쳤다!` : `${a.gym.boss} · 문제 ${a.gym.need}개 · 인장 ${SEALS_NEEDED}개 필요`;
   else info = `글자 몬스터 Lv.${a.lo}~${a.hi} · ${a.table.length}종`;
-  text(info, 18, 244, 2, 12);
-  text('◀ ▶ 둘러보기 · B 닫기', 18, 264, 2, 10);
+  text(info, 18, 244, 2, 11);
+  text(S.cleared ? '◀ ▶ 둘러보기 (2부까지) · B 닫기' : '◀ ▶ 둘러보기 · B 닫기', 18, 264, 2, 10);
 }
-const WMENU = ['동료', '가방', '도감', '지도', '화면 색', '저장하고 닫기'];
+const WMENU = ['동료', '가방', '도감', '지도', '급수 모드', '화면 색', '저장하고 닫기'];
 function drawWMenu() {
-  box(176, 24, 136, 24 + WMENU.length * 24);
-  WMENU.forEach((s, i) => { text(s, 200, 38 + i * 24, s === '지도' && !S.gotMap ? 1 : 3, 14); if (i === wmenuCur) cursor(186, 41 + i * 24); });
+  box(176, 22, 136, 22 + WMENU.length * 23);
+  WMENU.forEach((s, i) => { text(s === '급수 모드' ? `급수 ${gradeName(S.grade)}` : s, 198, 34 + i * 23, s === '지도' && !S.gotMap ? 1 : 3, 13); if (i === wmenuCur) cursor(186, 37 + i * 23); });
+}
+
+// 문제 상자: 전투와 오늘의 한자에서 함께 쓴다
+function drawQuizBox(q, curIdx, y0) {
+  text(q.prompt, 16, y0 + 12, 3, 13);
+  if (S.grade) text(gradeName(S.grade), W - 14, y0 + 8, C.hpR, 10, 'right');
+  const n = q.opts.length;
+  if (q.glyph) {
+    const step = n === 4 ? 72 : 90, x0 = n === 4 ? 52 : 70;
+    q.opts.forEach((o, i) => { const x = x0 + i * step; text(o, x, y0 + 36, 3, 34, 'center', 900); text(String(i + 1), x - 26, y0 + 40, 2, 10); if (i === curIdx) rect(x - 20, y0 + 78, 40, 3, C.hpR); });
+  } else {
+    const gap = n === 4 ? 16 : 20, fs = n === 4 ? 13 : 14;
+    q.opts.forEach((o, i) => { text(`${i + 1}. ${o}`, 34, y0 + 32 + i * gap, 3, fs); if (i === curIdx) cursor(18, y0 + 34 + i * gap); });
+  }
 }
 
 const BATTLE_BG = { village: ['#bfe6ff', '#9ed07a'], forest: ['#a8e0b0', '#5fae46'], field: ['#c8ecff', '#a8dc78'], mountain: ['#d8e4f0', '#b8a888'], sea: ['#8fd0ff', '#f3e2a6'], cave: ['#4a3f60', '#6a5a84'], final: ['#2a1e3a', '#4a3a5e'] };
@@ -1043,15 +1272,23 @@ function drawBattle() {
   let showWild = !(anim && anim.kind === 'hitWild' && anim.t % 8 < 4);
   if (anim && anim.kind === 'catch' && anim.t >= 20) showWild = false;
   if (B.caught || B.gone) showWild = false;
-  if (T && B.showTeacher) { if (T.g.final) drawMon('忘', 206, 18, 84); else if (T.g.rival) { ctx.save(); ctx.translate(212, 18); ctx.scale(5, 5); drawRival(0, 0); ctx.restore(); } else drawTeacher(208, 16); }
-  else if (showWild) drawMon(w.id, 206, 22, 80);
+  if (T && B.showTeacher) {
+    if (T.g.final) drawMon(T.g.team[0], 206, 18, 84);
+    else if (T.g.rival) { ctx.save(); ctx.translate(212, 18); ctx.scale(5, 5); drawRival(0, 0); ctx.restore(); }
+    else if (T.g.grunt) { ctx.save(); ctx.translate(212, 18); ctx.scale(5, 5); drawGrunt(0, 0, GRUNTS[T.g.gIdx].boss); ctx.restore(); }
+    else drawTeacher(208, 16, T.g.world);
+  } else if (showWild) drawMon(w.id, 206, 22, 80);
   const me = lead();
   if (!(anim && anim.kind === 'hitMe' && anim.t % 8 < 4)) drawMon(me.id, 36, 94, 84);
   if (anim && (anim.kind === 'catch' || anim.kind === 'bounce')) drawBallAnim();
   else if (B.caught) drawBall(240, 92, 0, B.ball);
   box(6, 10, 150, 48);
-  if (T && B.showTeacher) { text(T.g.boss, 18, 18, 3, 14); text(T.g.rival ? '라이벌' : T.g.final ? '최종 보스' : `${T.g.el} 서당`, 18, 38, 2, 11); }
-  else {
+  if (T && B.showTeacher) { text(T.g.boss, 18, 18, 3, 14); text(T.g.rival ? '라이벌' : T.g.grunt ? (AREAS[GRUNTS[T.g.gIdx].area].world ? '백지대왕의 부하' : '망각왕의 부하') : T.g.final ? '최종 보스' : `${T.g.el} ${school(T.g.world)}`, 18, 38, 2, 11); }
+  else if (B.sealMode) {
+    text(`${w.id} ${T.g.boss}`, 18, 17, '#8a4ac8', 14, 'left', 900);
+    text(`봉인 ${w.max - w.hp}/${w.max}`, 146, 19, C.hpR, 11, 'right');
+    hpBar(18, 44, 128, w.hp, w.max);
+  } else {
     text(`${w.id}`, 18, 17, monColor(w.id).dark, 18, 'left', 900);
     text(`Lv.${w.lv}`, 146, 20, 3, 12, 'right');
     if (T) T.team.forEach((_, k) => circle(54 + k * 11, 28, 4, k < T.idx ? 1 : C.hpR, C.ink));
@@ -1074,15 +1311,7 @@ function drawBattle() {
     const items = ['싸우기', '가방', '동료', '도망'];
     items.forEach((s, i) => { const x = 180 + (i % 2) * 70, y = 210 + Math.floor(i / 2) * 32; text(s, x, y, T && i === 3 ? 1 : 3, 14); if (i === B.cur) cursor(x - 12, y + 3); });
   }
-  if (B.phase === 'quiz') {
-    const q = B.quiz;
-    text(q.prompt, 16, 200, 3, 13);
-    if (q.glyph) {
-      q.opts.forEach((o, i) => { const x = 60 + i * 90; text(o, x, 226, 3, 36, 'center', 900); text(String(i + 1), x - 26, 230, 2, 10); if (i === B.cur) rect(x - 22, 268, 44, 3, C.hpR); });
-    } else {
-      q.opts.forEach((o, i) => { text(`${i + 1}. ${o}`, 34, 222 + i * 20, 3, 14); if (i === B.cur) cursor(18, 225 + i * 20); });
-    }
-  }
+  if (B.phase === 'quiz') drawQuizBox(B.quiz, B.cur, 188);
 }
 function drawBall(x, y, wob, k = 'ball') {
   const top = k === 'super' ? '#3a7ae8' : k === 'hyper' ? '#f0c030' : k === 'master' ? '#9050d0' : C.hpR;
@@ -1116,13 +1345,25 @@ function drawEvo() {
   text(t > a.dur - 30 ? '!!!' : `어라…? ${iga(a.from)} 빛나기 시작했다!`, 16, 206, 3, 14);
 }
 function drawEnding() {
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffb86a'); g.addColorStop(1, '#ff6a8a');
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, S.cleared2 ? '#8fd0ff' : '#ffb86a'); g.addColorStop(1, S.cleared2 ? '#c07fff' : '#ff6a8a');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  S.caught.slice(0, 12).forEach((id, i) => drawMon(id, 10 + (i % 6) * 50, 20 + Math.floor(i / 6) * 56 + Math.round(Math.sin((frame + i * 9) / 10) * 2), 48));
-  text('망각왕을 물리쳤다!', W / 2, 140, '#ffffff', 22, 'center', 900);
+  S.caught.slice(-12).forEach((id, i) => drawMon(id, 10 + (i % 6) * 50, 20 + Math.floor(i / 6) * 56 + Math.round(Math.sin((frame + i * 9) / 10) * 2), 48));
+  text(S.cleared2 ? '백지대왕을 물리쳤다!' : '망각왕을 물리쳤다!', W / 2, 140, '#ffffff', 22, 'center', 900);
   text(`도감 ${S.caught.length} / ${IDS.length}`, W / 2, 174, '#ffffff', 14, 'center');
-  text('글자를 기억하는 한, 잊히는 글자는 없다.', W / 2, 200, '#ffffff', 13, 'center');
+  text(S.cleared2 ? '모든 글자가 제자리로 돌아왔다. 도감 완성에 도전!' : '하지만 동쪽 바다 너머에 먹구름 섬이…', W / 2, 200, '#ffffff', 12, 'center');
   if (Math.floor(frame / 30) % 2 === 0) text('A 버튼: 모험 계속하기', W / 2, 244, '#ffffff', 14, 'center');
+}
+function drawDaily() {
+  drawLab();
+  rect(0, 0, W, 22, C.bar); text(`오늘의 한자 ${Math.min(DQ.i + 1, 10)}/10`, 10, 4, '#ffffff', 13); text(`정답 ${DQ.right}`, W - 10, 5, C.plaque, 11, 'right');
+  box(0, 188, W, 100);
+  if (msgs.length) return;
+  const q = DQ.qs[DQ.i];
+  if (DQ.fb) {
+    text(DQ.fb.ok ? '정답!' : '땡!', 16, 202, DQ.fb.ok ? C.hpG : C.hpR, 18, 'left', 900);
+    text(DQ.fb.text, 16, 232, 3, 14);
+    text('A 다음 문제', W - 16, 264, 2, 11, 'right');
+  } else drawQuizBox(q, DQ.cur, 188);
 }
 
 // 긴 대사는 3줄씩 끊어 여러 장으로 나눈다 (잘리지 않게)
@@ -1138,37 +1379,64 @@ function splitMsg() {
 function drawMsg() {
   if (!msgs.length) return;
   splitMsg();
-  const y = mode === 'battle' ? 188 : 196, h = mode === 'battle' ? 100 : 92;
+  const y = mode === 'battle' || mode === 'daily' ? 188 : 196, h = mode === 'battle' || mode === 'daily' ? 100 : 92;
   box(0, y, W, h);
   msgs[0].lines.forEach((l, i) => text(l, 16, y + 16 + i * 22, 3, 14));
   if (Math.floor(frame / 20) % 2 === 0) { ctx.fillStyle = C.hpR; ctx.beginPath(); ctx.moveTo(296, y + h - 18); ctx.lineTo(306, y + h - 18); ctx.lineTo(301, y + h - 12); ctx.fill(); }
 }
 
 // ===== 퀴즈 =====
+// 급수 모드: 몬스터 글자가 고른 급수보다 어려우면 그 급수의 다른 글자로 문제를 낸다
+function quizChar(id) {
+  const g = S.grade;
+  if (!g || gradeOf(id) >= g) return id;
+  const exact = gradePool(g).filter(k => gradeOf(k) === g);
+  return Math.random() < .6 && exact.length ? rnd(exact) : rnd(gradePool(g));
+}
 function makeQuiz(id, kind, hard) {
+  const g = S.grade, n = g && g <= 4 ? 4 : 3;
   if (hard && PARTS[id] && Math.random() < .5) {
-    const others = shuffle(Object.keys(PARTS).filter(k => k !== id)).slice(0, 2);
+    const others = shuffle(Object.keys(PARTS).filter(k => k !== id)).slice(0, n - 1);
     const ids = shuffle([id, ...others]);
-    return { kind, id, glyph: true, compose: true, ans: ids.indexOf(id), opts: ids, prompt: `합체 문제! ${PARTS[id].join(' + ')} = ?  맞히면 공격!` };
+    return { kind, id, glyph: true, compose: true, ans: ids.indexOf(id), opts: ids, prompt: `합체 문제! ${PARTS[id].join(' + ')} = ?` };
   }
-  const glyph = Math.random() < .35;
+  const glyph = Math.random() < (g ? .25 + (9 - Math.min(g, 9)) * .05 : .35);
+  const pool = g ? gradePool(g) : BASES;
   // 보기 하나는 같은 속성에서 골라 조금 더 헷갈리게
-  const same = shuffle(BASES.filter(k => k !== id && MON[k].t === MON[id].t && MON[k].h !== MON[id].h));
-  const any = shuffle(BASES.filter(k => k !== id && MON[k].h !== MON[id].h));
-  const others = [same[0] || any[0]]; for (const k of any) if (others.length < 2 && !others.includes(k) && MON[k].h !== MON[others[0]].h) others.push(k);
+  const same = shuffle(pool.filter(k => k !== id && MON[k].t === MON[id].t && MON[k].h !== MON[id].h));
+  const any = shuffle(pool.filter(k => k !== id && MON[k].h !== MON[id].h));
+  const others = [same[0] || any[0]];
+  for (const k of any) if (others.length < n - 1 && !others.includes(k) && others.every(o => MON[o].h !== MON[k].h)) others.push(k);
   const ids = shuffle([id, ...others]);
+  const ask = glyph ? `'${MON[id].h}'에 맞는 글자는?` : `${id}의 뜻과 음은?`;
   return {
     kind, id, glyph, ans: ids.indexOf(id),
     opts: ids.map(k => glyph ? k : MON[k].h),
-    prompt: kind === 'catch'
-      ? (glyph ? `이름을 불러라! '${MON[id].h}'에 맞는 글자는?` : `이름을 불러라! ${id}의 뜻과 음은?`)
-      : (glyph ? `'${MON[id].h}'에 맞는 글자를 찾아 공격!` : `${id}의 뜻과 음을 맞혀 공격!`)
+    prompt: kind === 'catch' ? `이름을 불러라! ${ask}` : kind === 'daily' ? ask : `${ask} 맞히면 공격!`
   };
+}
+function quizNav(q, curVal) {
+  const n = q.opts.length;
+  if (q.glyph) { if (pressed.left) { sfx('move'); return (curVal + n - 1) % n; } if (pressed.right) { sfx('move'); return (curVal + 1) % n; } }
+  else { if (pressed.up) { sfx('move'); return (curVal + n - 1) % n; } if (pressed.down) { sfx('move'); return (curVal + 1) % n; } }
+  return curVal;
+}
+function quizChoice(q, curVal) {
+  if (pressed.a) return curVal;
+  for (let i = 0; i < q.opts.length; i++) if (pressed['n' + i]) return i;
+  return -1;
 }
 
 // ===== 전투 =====
 function pickWild() {
-  const table = AREA.table;
+  // 급수에 맞는 몬스터만. 이 지역에 맞는 게 없으면 같은 서식지 → 아무 곳의 맞는 몬스터
+  let table = AREA.table.filter(([id]) => allowed(id));
+  if (table.length < 5) {
+    const have = new Set(table.map(t => t[0]));
+    const add = ids => { for (const id of ids) if (table.length < 8 && !have.has(id)) { have.add(id); table.push([id, 2]); } };
+    add(BASES.filter(id => allowed(id) && HABITAT[id] === AREA.kind));
+    add(shuffle(BASES.filter(allowed)));
+  }
   const total = table.reduce((s, r) => s + r[1], 0);
   let r = Math.random() * total, id = table[0][0];
   for (const [k, w] of table) { r -= w; if (r <= 0) { id = k; break; } }
@@ -1179,21 +1447,24 @@ function startBattle() {
   const w = pickWild();
   w.hp = maxhp(w.lv);
   addSeen(w.id);
-  B = { wild: w, phase: 'menu', cur: 0, quiz: null, caught: false, ball: 'ball' };
+  B = { wild: w, phase: 'menu', cur: 0, quiz: null, caught: false, ball: 'ball', combo: 0 };
   mode = 'battle'; frontAlive(); sfx('encounter');
   const where = AREA.kind === 'sea' ? '물가' : AREA.kind === 'mountain' || AREA.kind === 'cave' ? '자갈밭' : '풀숲';
   say([`${where}에서 ${iga(w.id)} 튀어나왔다!`, `가자, ${lead().id}!`]);
 }
 function startTrainer(g) {
-  const T = { g, team: g.teamLv ? g.teamLv.map(([id, lv]) => ({ id, lv })) : g.team.map((id, k) => ({ id, lv: g.base + k * 2 })), idx: 0 };
+  const team = g.teamLv ? g.teamLv.map(([id, lv]) => ({ id, lv })) : g.final ? [{ id: g.team[0], lv: g.base + 10 }] : g.team.map((id, k) => ({ id, lv: g.base + k * 2 }));
+  const T = { g, team, idx: 0 };
   const first = T.team[0];
-  B = { wild: { id: first.id, lv: first.lv, hp: maxhp(first.lv) }, phase: 'menu', cur: 0, trainer: T, showTeacher: true, ball: 'ball' };
+  B = { wild: { id: first.id, lv: first.lv, hp: maxhp(first.lv) }, phase: 'menu', cur: 0, trainer: T, showTeacher: true, ball: 'ball', combo: 0 };
+  if (g.final) { B.sealMode = true; B.wild.hp = B.wild.max = g.need; }
   addSeen(first.id);
   mode = 'battle'; frontAlive(); sfx('encounter');
   const lines = g.rival ? ['라이벌 마루가 승부를 걸어왔다!', '마루: 라이벌 대결엔 글자볼도 도망도 없어. 정정당당하게!']
-    : g.final ? ['서고 안은 먹물처럼 캄캄하다…', `${g.boss}: ${g.hi}`]
-    : [`${g.el} 서당에 들어섰다.`, `${g.boss}: ${g.hi}`, `${g.boss}: 서당 대결에서는 글자볼도, 도망도 안 된다. 상처약은 괜찮다. 합체 문제도 나오니 조심하거라!`];
-  say(lines, () => { B.showTeacher = false; say([`${g.boss}: 나와라, ${first.id}!`, `가자, ${lead().id}!`]); });
+    : g.grunt ? g.hiLines.concat([`${g.boss}${jongOf(g.boss) ? '이' : '가'} 승부를 걸어왔다!`])
+    : g.final ? [g.world ? '궁전 안은 눈이 부시도록 새하얗다…' : '서고 안은 먹물처럼 캄캄하다…', `${g.boss}: ${g.hi}`, g.rule]
+    : [`${g.el} ${school(g.world)}에 들어섰다.`, `${g.boss}: ${g.hi}`, `${g.boss}: 져도 몇 번이든 다시 도전할 수 있지만, 이겨서 인장을 받으면 다시 겨룰 수 없다. 글자볼도, 도망도 안 된다. 상처약은 괜찮다. 합체 문제도 나오니 조심하거라!`];
+  say(lines, () => { B.showTeacher = false; say(g.final ? [`${g.boss}이 덤벼든다! 문제를 맞혀 한 획씩 봉인하자!`] : [`${g.boss}: 나와라, ${first.id}!`, `가자, ${lead().id}!`]); });
 }
 function endBattle() {
   const T = B && B.trainer;
@@ -1210,6 +1481,15 @@ function useHeal(it, m, then) {
   say([{ text: `${eulS(it.name)} 썼다! ${m.id}의 기운이 ${n} 회복되었다.`, sfx: 'heal' }], then);
   return true;
 }
+function battleQuiz() {
+  const T = B.trainer, w = B.wild;
+  if (B.sealMode) {
+    const pool = gradePool(S.grade);
+    const comp = Object.keys(PARTS).filter(k => MON[k] && (!S.grade || gradeOf(k) >= S.grade || S.grade <= 4));
+    return Math.random() < .25 && comp.length ? makeQuiz(rnd(comp), 'fight', true) : makeQuiz(rnd(pool), 'fight');
+  }
+  return makeQuiz(quizChar(w.id), 'fight', !!T);
+}
 function battleInput() {
   const T = B.trainer;
   if (B.phase === 'menu') {
@@ -1217,7 +1497,7 @@ function battleInput() {
     if (pressed.up || pressed.down) { B.cur ^= 2; sfx('move'); }
     if (pressed.a) {
       sfx('ok');
-      if (B.cur === 0) { B.quiz = makeQuiz(B.wild.id, 'fight', !!T); B.phase = 'quiz'; B.qcur = 0; B.cur = 0; }
+      if (B.cur === 0) { B.quiz = battleQuiz(); B.phase = 'quiz'; B.qcur = 0; B.cur = 0; }
       else if (B.cur === 1) { if (!bagList().length) say('가방이 비어 있다!'); else { B.phase = 'bag'; bagCur = 0; } }
       else if (B.cur === 2) { B.phase = 'party'; cur = 0; }
       else if (T) say(`${T.g.boss}: 등을 보이는 건 안 된다! 끝까지 겨루자.`);
@@ -1240,12 +1520,9 @@ function battleInput() {
     }
   } else if (B.phase === 'quiz') {
     const q = B.quiz;
-    if (q.glyph) { if (pressed.left) { B.cur = (B.cur + 2) % 3; sfx('move'); } if (pressed.right) { B.cur = (B.cur + 1) % 3; sfx('move'); } }
-    else { if (pressed.up) { B.cur = (B.cur + 2) % 3; sfx('move'); } if (pressed.down) { B.cur = (B.cur + 1) % 3; sfx('move'); } }
-    let choice = -1;
-    if (pressed.a) choice = B.cur;
-    for (let i = 0; i < 3; i++) if (pressed['n' + i]) choice = i;
+    B.cur = quizNav(q, B.cur);
     if (pressed.b) { B.phase = 'menu'; B.cur = B.qcur || 0; return; }
+    const choice = quizChoice(q, B.cur);
     if (choice >= 0) resolveQuiz(choice);
   } else if (B.phase === 'party') {
     if (pressed.up) { cur = (cur + S.party.length - 1) % S.party.length; sfx('move'); }
@@ -1269,13 +1546,22 @@ function resolveQuiz(i) {
   const right = q.compose ? `${PARTS[q.id].join(' + ')} = ${q.id} (${MON[q.id].h})` : `${q.id} = ${MON[q.id].h}`;
   B.phase = 'menu'; B.cur = q.kind === 'fight' ? 0 : 1;
   if (q.kind === 'fight') {
-    if (!ok) { sfx('wrong'); return say([`땡! 정답은 ${right}.`, `${eunn(me.id)} 머뭇거렸다…`], wildAttack); }
-    sfx('right');
+    if (!ok) { B.combo = 0; sfx('wrong'); return say([`땡! 정답은 ${right}.`, `${eunn(me.id)} 머뭇거렸다…`], wildAttack); }
+    B.combo = (B.combo || 0) + 1;
+    sfx(B.combo >= 3 ? 'combo' : 'right');
+    if (B.sealMode) {
+      anim = { kind: 'hitWild', t: 0, dur: 20, at: { 4: 'hit' }, done: () => {
+        w.hp = Math.max(0, w.hp - 1);
+        const got = w.max - w.hp;
+        say([`정답! ${right}`, `${me.id}의 공격! 봉인 한 획! (${got}/${w.max})` + (B.combo >= 3 ? ` ${B.combo}연속 정답!` : '')], () => { if (w.hp <= 0) winBattle(); });
+      } };
+      return;
+    }
     const mu = mult(me.id, w.id);
-    const dmg = Math.max(1, Math.round(atk(me.lv) * rand(.85, 1.05) * mu * (q.compose ? 1.3 : 1)));
+    const dmg = Math.max(1, Math.round(atk(me.lv) * rand(.85, 1.05) * mu * (q.compose ? 1.3 : 1) * (B.combo >= 3 ? 1.2 : 1)));
     anim = { kind: 'hitWild', t: 0, dur: 24, at: { 6: 'hit' }, done: () => {
       w.hp = Math.max(0, w.hp - dmg);
-      const lines = [`정답! ${right}`, `${me.id}의 ${q.compose ? '합체 공격' : '공격'}! ${dmg} 피해!` + (mu > 1 ? ' 상극이다, 큰 피해!' : mu < 1 ? ' 별로 안 통한다…' : '')];
+      const lines = [`정답! ${right}`, `${me.id}의 ${q.compose ? '합체 공격' : '공격'}! ${dmg} 피해!` + (mu > 1 ? ' 상극이다, 큰 피해!' : mu < 1 ? ' 별로 안 통한다…' : '') + (B.combo >= 3 ? ` ${B.combo}연속 정답 보너스!` : '')];
       say(lines, () => { if (w.hp <= 0) winBattle(); });
     } };
   } else {
@@ -1300,7 +1586,7 @@ function resolveQuiz(i) {
         const mon = { id: w.id, lv: w.lv, xp: 0, hp: w.hp };
         let where;
         if (S.party.length < 6) { S.party.push(mon); where = `${iga(w.id)} 동료가 되었다!`; }
-        else { S.box.push(mon); where = `동료가 가득 차서 ${iga(w.id)} 보관함으로 갔다.`; }
+        else { S.box.push(mon); where = `동료가 가득 차서 ${iga(w.id)} 보관함으로 갔다. 도감에서 A로 데려올 수 있다.`; }
         say([`정답! ${right}`, `잡았다! ${w.id}, ${MON[w.id].h}!`, first ? `도감에 ${iga(w.id)} 새로 기록되었다. (${S.caught.length}/${IDS.length})` : '이미 도감에 있는 글자 몬스터다.', where], endBattle);
       } else { sfx('bump'); say([`정답! ${right}`, `아깝다! ${iga(w.id)} 볼에서 튀어나왔다!`], wildAttack); }
     } };
@@ -1308,11 +1594,11 @@ function resolveQuiz(i) {
 }
 function wildAttack() {
   const w = B.wild, me = lead(), T = B.trainer;
-  const mu = mult(w.id, me.id);
-  const dmg = Math.max(1, Math.round(atk(w.lv) * rand(.6, .9) * mu));
+  const mu = B.sealMode ? 1 : mult(w.id, me.id);
+  const dmg = B.sealMode ? Math.max(1, Math.round(maxhp(me.lv) * rand(.16, .22))) : Math.max(1, Math.round(atk(w.lv) * rand(.6, .9) * mu));
   anim = { kind: 'hitMe', t: 0, dur: 24, at: { 2: 'hurt' }, done: () => {
     me.hp = Math.max(0, me.hp - dmg);
-    const lines = [`${w.id}의 공격! ${eunn(me.id)} ${dmg} 피해를 입었다.` + (mu > 1 ? ' 상극이라 아프다!' : '')];
+    const lines = [`${B.sealMode ? T.g.boss : w.id}의 공격! ${eunn(me.id)} ${dmg} 피해를 입었다.` + (mu > 1 ? ' 상극이라 아프다!' : '')];
     if (me.hp > 0) return say(lines);
     lines.push(`${iga(me.id)} 쓰러졌다!`);
     const next = S.party.findIndex(m => m.hp > 0);
@@ -1321,7 +1607,7 @@ function wildAttack() {
       lines.push(`가자, ${lead().id}!`);
       say(lines);
     } else {
-      if (T) lines.push(T.g.rival ? `마루: ${T.g.lose}` : `${T.g.boss}: 오늘은 여기까지! 동료를 더 키워서 다시 오너라.`);
+      if (T) lines.push(T.g.rival ? `마루: ${T.g.lose}` : T.g.grunt ? `${T.g.boss}: 흐흐, 지우개의 힘을 봤냐! 다시 와도 안 비켜 준다!` : T.g.final ? `${T.g.boss}: 크하하! 다시 오너라. 봉인은 처음부터다!` : `${T.g.boss}: 오늘은 여기까지! 동료를 더 키워서 언제든 다시 도전하거라.`);
       lines.push('모두 기운이 다 빠졌다…', '허둥지둥 마지막으로 쉰 곳으로 돌아가 푹 쉬었다.');
       say(lines, () => { if (T && T.g.rival) S.rivalDone[T.g.evIdx] = 1; healAll(); const r = S.respawn || START; enterArea(r.area, r.x, r.y, true); PL.dir = 'down'; endBattle(); });
     }
@@ -1333,7 +1619,7 @@ function winBattle() {
   const coin = T ? 0 : w.lv * 12;
   me.xp += xp; S.money += coin;
   sfx('win');
-  const lines = [`${iga(w.id)} 쓰러졌다!`, `${eunn(me.id)} 경험치 ${xp}를 얻었다.`];
+  const lines = [B.sealMode ? `${T.g.boss}을 완전히 봉인했다!` : `${iga(w.id)} 쓰러졌다!`, `${eunn(me.id)} 경험치 ${xp}를 얻었다.`];
   if (coin) lines.push({ text: `${coin}냥을 주웠다!`, sfx: 'coin' });
   while (me.xp >= me.lv * 10) {
     me.xp -= me.lv * 10; me.lv++;
@@ -1365,20 +1651,42 @@ function afterKO() {
     return say([`${T.g.boss}: ${last ? '제법이구나! 마지막 몬스터다.' : '아직이다!'} 나와라, ${n.id}!`]);
   }
   T.won = true;
-  const g = T.g, prize = g.rival ? g.prize : g.base * 80, lines = [`${g.boss}: ${g.bye}`];
+  const g = T.g, prize = g.rival || g.grunt ? g.prize : g.base * 80, lines = [`${g.boss}: ${g.bye}`];
   S.money += prize;
-  if (g.rival) {
+  if (g.grunt) {
+    S.gruntDone[g.gIdx] = 1;
+    lines.push({ text: `${eulS(g.boss)} 물리쳤다! ${prize}냥을 받았다.`, sfx: 'coin' }, ...(g.after || []), `${g.boss}${jongOf(g.boss) ? '은' : '는'} 허둥지둥 도망쳤다.`);
+  } else if (g.rival) {
     S.rivalDone[g.evIdx] = 1;
     lines.push({ text: `마루를 이겼다! 상금 ${prize}냥을 받았다.`, sfx: 'coin' }, '마루는 손을 흔들며 먼저 달려갔다.');
-  } else if (g.final) {
-    S.cleared = true; S.bag.master = (S.bag.master || 0) + 5;
+  } else if (g.final && !g.world) {
+    S.cleared = true; give('master', 5);
     lines.push({ text: '망각왕의 먹빛 몸이 풀리며 수많은 글자가 하늘로 흩어졌다.', sfx: 'seal' }, '글자들이 세상 곳곳에 내려앉는다…',
-      { text: `상으로 ${prize}냥과 마스터글자볼 5개를 받았다! 이름만 맞히면 어떤 몬스터든 반드시 잡힌다.`, sfx: 'item' });
+      '먹빛이 걷힌 자리에, 자박사와 꼭 닮은 안경을 쓴 아이가 서 있다.', '나: …망이, 맞지? 자박사님이 네 이름을 기억하고 계셔.',
+      '망이: …내 이름을, 불러 줬어. 아무도 기억 못 할 줄 알았는데.', '망이: 고마워. 나는 잊히는 게 너무 무서웠어. 그래서 다 잊게 만들고 싶었나 봐.',
+      '망이: 그런데 조심해. 나를 부추긴 건 「백지대왕」이야. 세상을 텅 빈 종이로 만들려고 해!',
+      { text: `상으로 ${prize}냥과 마스터글자볼 5개를 받았다! 이름만 맞히면 어떤 몬스터든 반드시 잡힌다.`, sfx: 'item' },
+      '그때… 서고 뒤편에서 차가운 바람이 불어왔다. 동쪽 바다 너머에 먹구름에 덮인 섬이 보인다.',
+      '자박사(무전): 망이야…! 돌아와 줘서 고맙구나. 그리고 자네, 정말 고맙네.',
+      '자박사(무전): 망이 말대로라면 「백지대왕」이 먹구름 섬에서 글자를 하얗게 지우고 있다네!',
+      '자박사(무전): 서고 동쪽 길이 열렸네. 2부, 먹구름 섬으로 가 주게!');
+  } else if (g.final) {
+    S.cleared2 = true; give('master', 10);
+    lines.push({ text: '백지대왕의 하얀 몸에 글자가 빼곡히 채워졌다!', sfx: 'seal' },
+      '백지대왕: …이상하다. 하나도 아프지 않아. 오히려 따뜻해.', '백지대왕: 나는… 누군가 나에게 글을 써 주길 기다렸던 거구나.',
+      '백지대왕은 반짝이는 종이 한 장이 되어 살며시 내려앉았다. 거기에는 네가 맞힌 글자 50개가 적혀 있다.',
+      '고무, 수정, 화이트: 우리도 이제 지우지 않고 쓸게! 문방구 삼총사로 돌아갈래!', '먹구름이 걷히고, 섬 가득 글자들이 반짝인다.',
+      { text: `상으로 ${prize}냥과 마스터글자볼 10개를 받았다!`, sfx: 'item' },
+      `자박사(무전): 해냈구먼! 이제 남은 건 도감 완성뿐일세. ${IDS.length}종을 모두 채울 수 있겠나?`);
   } else if (!S.seals.includes(AREA.i)) {
     S.seals.push(AREA.i);
-    lines.push({ text: `${g.el} 인장을 받았다! (인장 ${S.seals.length}/${SEALS_NEEDED})`, sfx: 'seal' }, { text: `상금 ${prize}냥을 받았다. 이제 동쪽 길로 나갈 수 있다!`, sfx: 'coin' });
-    if (S.seals.length >= SEALS_NEEDED) lines.push('멀리 망각의 서고에서 쿵… 하고 문 열리는 소리가 들렸다.');
-  } else lines.push(`${g.boss}: 다시 겨뤄 줘서 고맙구나. 좋은 수련이 되었지?`, { text: `상금 ${prize}냥을 받았다.`, sfx: 'coin' });
+    const n = sealsOf(g.world);
+    lines.push({ text: `${g.el} 인장을 받았다! (${g.world ? '2부' : '1부'} 인장 ${n}/${SEALS_NEEDED})`, sfx: 'seal' }, { text: `상금 ${prize}냥을 받았다. 이제 동쪽 길로 나갈 수 있다!`, sfx: 'coin' });
+    const vs = VSTORY[g.world][AREA.vn];
+    if (vs && vs.after) lines.push(...vs.after);
+    if (SEAL_NEWS[g.world][n]) lines.push(...SEAL_NEWS[g.world][n]);
+    if (n >= SEALS_NEEDED) lines.push(`멀리 ${g.world ? '백지의 궁전' : '망각의 서고'}에서 쿵… 하고 문 열리는 소리가 들렸다.`);
+  }
   say(lines, endBattle);
 }
 
@@ -1395,7 +1703,7 @@ function worldInput() {
     if (sign) { sfx('blip'); return say(sign); }
     if (gateTile(tx, ty) || (AREA.kind === 'village' && !gateLocked() && tx === MW - 2 && ty === MID - 1)) {
       sfx('blip');
-      return say(gateLocked() ? `문지기: 멈춰요! 이 마을 ${AREA.gym.el} 서당의 인장이 있어야 지나갈 수 있어요. 서당은 맨 오른쪽 건물이에요!` : '문지기: 인장 확인했습니다! 조심해서 다녀오세요.');
+      return say(gateLocked() ? `문지기: 멈춰요! 이 마을 ${AREA.gym.el} ${school(AREA.world)}의 인장이 있어야 지나갈 수 있어요. ${school(AREA.world)}은 맨 오른쪽 건물이에요!` : '문지기: 인장 확인했습니다! 조심해서 다녀오세요.');
     }
     const b = MAP[ty] && MAP[ty][tx] === 'B' && buildingAt(tx, ty);
     if (b) {
@@ -1404,19 +1712,22 @@ function worldInput() {
       if (b.type === 'home') return say('우리 집. 굴뚝에서 밥 짓는 냄새가 난다.');
       if (b.type === 'center') return say('글자몬 센터. 동료들의 기운을 공짜로 회복해 준다.');
       if (b.type === 'shop') return say('글자 상점. 글자볼과 상처약을 판다.');
-      if (b.type === 'lab') return say('자박사의 글자 몬스터 연구소. 들어가면 자박사가 특급 비법을 알려 준다.');
-      return say(AREA.gym.final ? '망각의 서고. 차가운 바람이 새어 나온다.' : `${AREA.gym.el} 서당. ${AREA.gym.boss}께서 기다리고 계신다.`);
+      if (b.type === 'lab') return say('자박사의 글자 몬스터 연구소. 들어가면 특급 비법과 오늘의 한자 도전이 있다.');
+      return say(AREA.gym.final ? `${AREA.name}. 차가운 바람이 새어 나온다.` : `${AREA.gym.el} ${school(AREA.world)}. ${AREA.gym.boss}께서 기다리고 계신다.`);
     }
   }
   for (const [name, dx, dy] of dirs) if (held[name]) {
     PL.dir = name;
     const nx = PL.x + dx, ny = PL.y + dy;
     if (nx >= MW) {
-      if (AREA.kind === 'village' && !S.seals.includes(AREA.i)) { sfx('wrong'); say(`길지기: 이 마을 ${AREA.gym.el} 서당의 인장이 있어야 지나갈 수 있어요!`); break; }
+      if (AREA.kind === 'village' && !S.seals.includes(AREA.i)) { sfx('wrong'); say(`문지기: 이 마을 ${AREA.gym.el} ${school(AREA.world)}의 인장이 있어야 지나갈 수 있어요!`); break; }
+      if (AREA.kind === 'final' && !clearedW(AREA.world)) { sfx('wrong'); say('서고 뒤편 길은 짙은 먹구름에 막혀 있다. 망각왕을 물리치면 열릴지도…'); break; }
       enterArea(AREA.i + 1, 0, PL.y); break;
     }
     if (nx < 0) { enterArea(AREA.i - 1, MW - 1, PL.y); break; }
-    if (gateTile(nx, ny) && gateLocked()) { sfx('wrong'); say(`문지기: 멈춰요! 이 마을 ${AREA.gym.el} 서당의 인장이 있어야 지나갈 수 있어요. 서당은 맨 오른쪽 건물이에요!`); break; }
+    const gq = gruntHere();
+    if (gq >= 0) { const gp = gruntPos(gq); if (nx === gp.x && ny === gp.y) { triggerGrunt(gq); break; } }
+    if (gateTile(nx, ny) && gateLocked()) { sfx('wrong'); say(`문지기: 멈춰요! 이 마을 ${AREA.gym.el} ${school(AREA.world)}의 인장이 있어야 지나갈 수 있어요. ${school(AREA.world)}은 맨 오른쪽 건물이에요!`); break; }
     if (MAP[ny] && WALKABLE(MAP[ny][nx])) { PL.fx = PL.x; PL.fy = PL.y; PL.x = nx; PL.y = ny; PL.t = 0; PL.moving = true; }
     else if (frame - bumpT > 18) { bumpT = frame; sfx('bump'); }
     break;
@@ -1428,39 +1739,57 @@ function stepWorld() {
   if (PL.t < 1) return;
   PL.t = 1; PL.moving = false; PL.fx = PL.x; PL.fy = PL.y;
   const ch = MAP[PL.y][PL.x];
-  const stepOut = () => { PL.y = PL.fy = PL.y + 1; PL.dir = 'down'; save(); };
   if (ch === 'D' || ch === 'k') {
     sfx('door');
     healAll(); S.respawn = { area: AREA.i, x: PL.x, y: PL.y + 1 }; save();
     const lines = ch === 'k'
       ? ['우리 집에 들어왔다.', '엄마: 어서 오렴! 따뜻한 밥 먹고 푹 쉬었다 가.', { text: '동료들의 기운이 모두 회복되었다.', sfx: 'heal' }]
       : ['글자몬 센터: 어서 오세요! 동료들을 맡아 드릴게요.', { text: '동료들의 기운이 모두 회복되었다.', sfx: 'heal' }, '글자몬 센터: 글자볼과 상처약은 짝수 번째 마을 상점에서 살 수 있어요. 또 오세요!'];
-    say(lines, stepOut);
+    say(lines, stepOutDoor);
     return;
   }
-  if (ch === 'L') { sfx('door'); inLab = true; say(labTips(), () => { inLab = false; stepOut(); }); return; }
-  if (ch === 'p') { sfx('door'); stepOut(); say('상점 주인: 어서 오세요! 글자 상점입니다.', () => { mode = 'shop'; shopCur = 0; }); return; }
+  if (ch === 'L') {
+    sfx('door'); inLab = true;
+    say(labTips(), () => {
+      if (dailyReady()) say(['자박사: 그리고 오늘의 한자 도전! 하루 한 번, 10문제라네. 연속으로 도전할수록 선물이 커지지.'], startDaily);
+      else say(['자박사: 오늘의 한자는 이미 했구먼. 내일 또 오게나!'], () => { inLab = false; stepOutDoor(); });
+    });
+    return;
+  }
+  if (ch === 'p') { sfx('door'); stepOutDoor(); say('상점 주인: 어서 오세요! 글자 상점입니다.', () => { mode = 'shop'; shopCur = 0; }); return; }
   if (ch === 'g') {
     const g = AREA.gym;
-    sfx('door'); stepOut();
-    if (g.final && S.seals.length < SEALS_NEEDED) return say(`문이 굳게 닫혀 있다. 문에 인장 ${SEALS_NEEDED}개 자리가 있다. (${S.seals.length}/${SEALS_NEEDED})`);
+    sfx('door'); stepOutDoor();
+    if (g.final && sealsOf(g.world) < SEALS_NEEDED) return say(`문이 굳게 닫혀 있다. 문에 인장 ${SEALS_NEEDED}개 자리가 있다. (${sealsOf(g.world)}/${SEALS_NEEDED})`);
+    if (g.final && clearedW(g.world)) return say(`${g.boss}은 이미 봉인되었다. 텅 빈 방이 고요하다.`);
+    if (!g.final && S.seals.includes(AREA.i)) return say(`${g.boss}: 너는 이미 인장을 받았지. 인장을 받은 뒤에는 다시 겨룰 수 없단다. 다음 마을에서 더 큰 수련을 하거라!`);
     if (!S.party.some(m => m.hp > 0)) return say('동료들이 지쳐 있다. 먼저 쉬거나 상처약을 쓰자.');
     return startTrainer(g);
   }
+  const gq = gruntHere();
+  if (gq >= 0) { const gp = gruntPos(gq); if (Math.abs(PL.x - gp.x) <= 2 && Math.abs(PL.y - gp.y) <= 2) return triggerGrunt(gq); }
   if (GRASS.has(ch) && AREA.table && AREA.table.length && Math.random() < .13) startBattle();
   if (frame % 6 === 0) save();
 }
 
+function triggerGrunt(k) {
+  if (!S.party.some(m => m.hp > 0)) return say(`${GRUNTS[k].name}: 흥, 기운 없는 녀석과는 안 싸운다. 쉬고 와라!`);
+  sfx('encounter');
+  say([{ text: '!', sfx: 'bump' }], () => startGrunt(k));
+}
 // ===== 메인 루프 =====
 function startNewGame() {
-  const pal = S ? S.pal : '컬러';
-  S = newSave(); S.pal = pal;
+  const pal = S ? S.pal : '컬러', grade = S ? S.grade : 0;
+  S = newSave(); S.pal = pal; S.grade = grade;
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   AREA = AREAS[0]; MAP = getMap(0); PL.x = PL.fx = START.x; PL.y = PL.fy = START.y;
   say(['자박사: 어서 오게! 나는 글자 몬스터를 연구하는 자박사라네.',
     '자박사: 이 세상 풀숲과 바다, 산과 동굴에는 한자의 힘을 가진 글자 몬스터들이 살고 있지.',
     '자박사: 몬스터의 이름, 그러니까 뜻과 음을 맞히면 공격도 하고 글자볼로 잡을 수도 있다네.',
+    '자박사: 그런데 요즘 이상한 일이 생기고 있네. 내 한자 사전의 글자들이 하나씩 하얗게 지워지고 있어!',
+    '자박사: 마을 팻말과 돌담의 글자도 사라지고 있다는군. 「지우개단」이라는 수상한 녀석들의 짓이라는 소문이 있네.',
     `자박사: 마을마다 서당이 있는데, 훈장님을 이기면 인장을 주시지. 인장 ${SEALS_NEEDED}개를 모아 망각왕을 물리쳐 주게!`,
+    S.grade ? `자박사: 자네는 ${gradeName(S.grade)} 공부 중이구먼. 전투 문제는 ${gradeName(S.grade)} 한자에서 낸다네.` : '자박사: 급수 시험을 준비한다면 메뉴의 「급수 모드」에서 급수를 골라 보게.',
     '자박사: 자, 내 연구소의 글자 몬스터 중에서 함께 다닐 첫 친구를 골라 보게.'], () => { mode = 'starter'; });
 }
 function listNav(n, curVal) {
@@ -1468,6 +1797,21 @@ function listNav(n, curVal) {
   if (pressed.up) { sfx('move'); return (curVal + n - 1) % n; }
   if (pressed.down) { sfx('move'); return (curVal + 1) % n; }
   return Math.min(curVal, n - 1);
+}
+function dexToggle(id) {
+  if (!S.caught.includes(id)) return say('아직 잡지 못한 몬스터다. 잡으면 동료로 데려올 수 있다.');
+  const pi = S.party.findIndex(m => m.id === id);
+  if (pi >= 0) {
+    if (S.party.length <= 1) return say('마지막 동료는 뺄 수 없다.');
+    S.box.push(S.party.splice(pi, 1)[0]); save();
+    return say(`${eunn(id)} 보관함에서 쉬기로 했다. (동료 ${S.party.length}/6)`);
+  }
+  if (S.party.length >= 6) return say('동료는 6명까지다! 도감에서 빨간 점이 있는 동료를 골라 A로 먼저 빼 주자.');
+  const bi = S.box.findIndex(m => m.id === id);
+  const mon = bi >= 0 ? S.box.splice(bi, 1)[0] : { id, lv: Math.max(5, Math.min(...S.party.map(m => m.lv))), xp: 0, hp: 0 };
+  if (bi < 0) mon.hp = maxhp(mon.lv);
+  S.party.push(mon); save(); sfx('item');
+  say(`${iga(id)} 동료가 되었다! Lv.${mon.lv} (동료 ${S.party.length}/6)`);
 }
 function update() {
   frame++;
@@ -1486,7 +1830,7 @@ function update() {
   }
   lastMsg = null;
   if (mode === 'title') {
-    const items = titleItems();
+    const items = titleItems(), gi = items.length - 1;
     if (confirmNew) {
       if (pressed.left || pressed.right) { cur ^= 1; sfx('move'); }
       if (pressed.b) { confirmNew = false; sfx('ok'); }
@@ -1494,17 +1838,26 @@ function update() {
       return;
     }
     titleCur = listNav(items.length, titleCur);
+    if (titleCur === gi && (pressed.left || pressed.right)) {
+      const k = GRADES.indexOf(S.grade || 0), n = GRADES.length;
+      setGrade(GRADES[(k + (pressed.right ? 1 : n - 1)) % n]); sfx('move');
+    }
     if (pressed.a) {
       sfx('ok');
-      if (items[titleCur] === '불러오기') { mode = 'world'; enterArea(S.area, S.x, S.y); }
+      if (titleCur === gi) { mode = 'grade'; gradeBack = 'title'; gradeCur = Math.max(0, GRADES.indexOf(S.grade || 0)); }
+      else if (items[titleCur] === '불러오기') { mode = 'world'; enterArea(S.area, S.x, S.y); }
       else if (S.started) { confirmNew = true; cur = 1; }
       else startNewGame();
     }
+  } else if (mode === 'grade') {
+    gradeCur = listNav(GRADES.length, gradeCur);
+    if (pressed.b || pressed.menu) mode = gradeBack;
+    if (pressed.a) { setGrade(GRADES[gradeCur]); sfx('item'); mode = gradeBack; say(`급수 모드: ${gradeName(S.grade)}. ${S.grade ? `이제 ${gradePool(S.grade).length}자의 한자 몬스터와 문제가 나온다.` : '모든 글자에서 몬스터와 문제가 나온다.'}`); }
   } else if (mode === 'starter') {
     if (pressed.left) { starterCur = (starterCur + 2) % 3; sfx('move'); }
     if (pressed.right) { starterCur = (starterCur + 1) % 3; sfx('move'); }
     if (pressed.a) {
-      const id = ['木', '火', '水'][starterCur];
+      const id = STARTERS[starterCur];
       sfx('catch');
       S.party = [{ id, lv: 5, xp: 0, hp: maxhp(5) }]; addCaught(id); S.started = true;
       S.rival = STARTERS[(STARTERS.indexOf(id) + 1) % 3];
@@ -1513,7 +1866,7 @@ function update() {
         '여기는 우리 집 앞이다. 집에 들어가면 언제든 쉴 수 있다.',
         '엄마가 준 글자볼 5개, 상처약 3개, 500냥이 가방에 있다. B 버튼 메뉴의 「가방」에서 볼 수 있다.',
         '마을 남쪽 풀숲에서 동료를 잡아 보자. 기운을 깎은 뒤 가방에서 글자볼을 던지면 된다!',
-        '준비가 되면 오른쪽 木 서당에 도전하자. 인장이 있어야 동쪽 길이 열린다.'], () => rivalEvent(0));
+        '준비가 되면 오른쪽 木 서당에 도전하자. 서당은 이길 때까지 몇 번이든 도전할 수 있지만, 이기고 나면 다시 겨룰 수 없다! 인장이 있어야 동쪽 길이 열린다.'], () => rivalEvent(0));
     }
   } else if (mode === 'world') worldInput();
   else if (mode === 'wmenu') {
@@ -1526,6 +1879,7 @@ function update() {
       else if (it === '가방') { mode = 'bag'; bagCur = 0; }
       else if (it === '도감') { mode = 'dex'; dexCur = 0; }
       else if (it === '지도') { if (S.gotMap) { mode = 'map'; mapCur = S.area; } else say('아직 지도가 없다. 누군가 줄지도…?'); }
+      else if (it === '급수 모드') { mode = 'grade'; gradeBack = 'world'; gradeCur = Math.max(0, GRADES.indexOf(S.grade || 0)); }
       else if (it === '화면 색') { cyclePal(); say(`화면 색: ${S.pal}`); }
       else { save(); mode = 'world'; say('저장했다!'); }
     }
@@ -1552,7 +1906,7 @@ function update() {
     if (n) {
       const it = SHOP[shopCur], cost = it.price * n;
       if (S.money < cost) { sfx('wrong'); say(`상점 주인: 돈이 모자라요! ${it.name} ${n}개는 ${cost}냥이에요.`); }
-      else { S.money -= cost; S.bag[it.k] = (S.bag[it.k] || 0) + n; sfx('coin'); save(); say(`${it.name} ${n}개를 샀다! (남은 돈 ${S.money}냥)`); }
+      else { S.money -= cost; give(it.k, n); sfx('coin'); save(); say(`${it.name} ${n}개를 샀다! (남은 돈 ${S.money}냥)`); }
     }
   } else if (mode === 'dex') {
     const n = IDS.length;
@@ -1560,17 +1914,37 @@ function update() {
     if (pressed.right) { dexCur = (dexCur + 1) % n; sfx('move'); }
     if (pressed.up) { dexCur = Math.max(0, dexCur - 8); sfx('move'); }
     if (pressed.down) { dexCur = Math.min(n - 1, dexCur + 8); sfx('move'); }
+    if (pressed.a) dexToggle(IDS[dexCur]);
     if (pressed.b || pressed.menu) mode = 'world';
   } else if (mode === 'map') {
-    const n = AREAS.length;
+    const n = S.cleared ? AREAS.length : WORLD_SIZE;
     if (pressed.left || pressed.up) { mapCur = (mapCur + n - 1) % n; sfx('move'); }
     if (pressed.right || pressed.down) { mapCur = (mapCur + 1) % n; sfx('move'); }
     if (pressed.b || pressed.menu || pressed.a) mode = 'world';
+  } else if (mode === 'daily') {
+    if (DQ.fb) { if (pressed.a) { DQ.fb = null; DQ.i++; DQ.cur = 0; if (DQ.i >= 10) finishDaily(); } return; }
+    if (pressed.b) { DQ = null; say('자박사: 다음에 또 도전하게!', () => { inLab = false; mode = 'world'; stepOutDoor(); }); return; }
+    const q = DQ.qs[DQ.i];
+    DQ.cur = quizNav(q, DQ.cur);
+    const c = quizChoice(q, DQ.cur);
+    if (c >= 0) {
+      const ok = c === q.ans;
+      if (ok) DQ.right++;
+      sfx(ok ? 'right' : 'wrong');
+      DQ.fb = { ok, text: `${q.id} = ${MON[q.id].h}` };
+    }
   } else if (mode === 'battle') battleInput();
-  else if (mode === 'ending') { if (pressed.a) mode = 'world'; }
+  else if (mode === 'ending') {
+    if (pressed.a) {
+      mode = 'world';
+      if (S.cleared && !S.cleared2) say('자박사(무전): 망각의 서고 동쪽 길로 가면 먹구름 섬이라네. 2부 모험을 시작하게!');
+      else say(`자박사(무전): 정말 수고했네! 이제 도감 ${IDS.length}종 완성과 오늘의 한자 연속 도전에 도전해 보게.`);
+    }
+  }
 }
 function draw() {
   if (mode === 'title') drawTitle();
+  else if (mode === 'grade') drawGrade();
   else if (mode === 'starter') drawStarter();
   else if (mode === 'world' || mode === 'wmenu') { drawWorld(); if (mode === 'wmenu') drawWMenu(); }
   else if (mode === 'party') drawPartyList(useItem ? '약 쓰기' : '동료  (A 선두로 · B 닫기)');
@@ -1579,12 +1953,13 @@ function draw() {
   else if (mode === 'dex') drawDex();
   else if (mode === 'map') drawMap();
   else if (mode === 'ending') drawEnding();
+  else if (mode === 'daily') { if (DQ) drawDaily(); else drawLab(); }
   else if (mode === 'battle') {
     if (B.phase === 'party' && !msgs.length && !anim) drawPartyList('누구를 내보낼까?');
     else if (B.phase === 'bag' && !msgs.length && !anim) drawBag('가방 · 무엇을 쓸까?');
     else drawBattle();
   }
-  if ((mode === 'title' && msgs.length) || (inLab && msgs.length)) drawLab();
+  if ((mode === 'title' && msgs.length) || (inLab && msgs.length && mode !== 'daily')) drawLab();
   drawMsg();
   quantize();
 }
@@ -1621,15 +1996,21 @@ function start(data) {
   // 열려 있던 화면에서 넘어온 진행은 같은 저장 칸일 때만 이어받는다
   S = (data && data.v === SAVE_KEY && data.S) || loadSave() || newSave();
   if (!(data && data.v === SAVE_KEY)) mode = 'title';
-  if (!S.started) { try { const p = localStorage.getItem(SAVE_KEY + '-pal'); if (p) { S.pal = p; S.colorV = 1; } } catch (e) {} }
+  if (!S.started) {
+    try { const p = localStorage.getItem(SAVE_KEY + '-pal'); if (p) { S.pal = p; S.colorV = 1; } } catch (e) {}
+    try { const g = +(localStorage.getItem(GRADE_KEY) || localStorage.getItem(SAVE_KEY + '-grade')); if (GRADES.includes(g)) S.grade = g; } catch (e) {}
+  }
   if (!(S.pal in PALS) || !S.colorV) { S.pal = '컬러'; S.colorV = 1; }  // 컬러 화면이 생긴 뒤 처음 열면 컬러로
   // 이전 저장 형식 보정
   S.seals = S.seals || []; S.respawn = S.respawn || { ...START }; S.visited = S.visited || [S.area || 0];
-  S.rivalDone = S.rivalDone || {};
-  if (S.started && !S.rival) { const st = STARTERS.find(k => S.caught.includes(k)) || '木'; S.rival = STARTERS[(STARTERS.indexOf(st) + 1) % 3]; S.rivalDone[0] = 1; }
   if (!S.bag) S.bag = { ball: S.balls || 5, pot1: 3 };
   if (typeof S.money !== 'number') S.money = 500;
   if (S.gotMap === undefined) S.gotMap = S.seals.length > 0;
+  S.rivalDone = S.rivalDone || {}; S.gruntDone = S.gruntDone || {};
+  if (!GRADES.includes(S.grade)) S.grade = 0;
+  S.dexReward = S.dexReward || 0; S.dailyLast = S.dailyLast || ''; S.dailyStreak = S.dailyStreak || 0;
+  if (S.started && !S.rival) { const st = STARTERS.find(k => S.caught.includes(k)) || '木'; S.rival = STARTERS[(STARTERS.indexOf(st) + 1) % 3]; S.rivalDone[0] = 1; }
+  S.party = S.party.filter(m => MON[m.id]); S.box = (S.box || []).filter(m => MON[m.id]);
   if (!(S.area >= 0 && S.area < AREAS.length)) S.area = 0;
   AREA = AREAS[S.area]; MAP = getMap(S.area);
   if (!WALKABLE(MAP[S.y] && MAP[S.y][S.x])) { S.x = START.x; S.y = START.y; S.area = 0; AREA = AREAS[0]; MAP = getMap(0); }
@@ -1638,7 +2019,7 @@ function start(data) {
   titleCur = 0;
   setMuted(muted);
   if (data && data.v === SAVE_KEY && data.mode === 'world' && S.started) mode = 'world';
-  const glyphs = Object.keys(MON).join('') + Object.values(PARTS).flat().join('') + '字한자글자몬스터서당서고센터상점우리집불러오기처음부터시작냥';
+  const glyphs = Object.keys(MON).join('') + Object.values(PARTS).flat().join('') + '字한자글자몬스터서당서원서고궁전센터상점우리집연구소불러오기처음부터시작급수모드냥';
   const ready = document.fonts && document.fonts.load
     ? Promise.all([document.fonts.load(`700 14px "Noto Sans KR"`, glyphs), document.fonts.load(`900 14px "Noto Sans KR"`, glyphs)]).catch(() => {})
     : Promise.resolve();
