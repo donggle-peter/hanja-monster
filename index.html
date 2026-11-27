@@ -59,6 +59,7 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 .dpad button:active, .dpad button.on { background: #000; }
 .sys { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .sys button { background: var(--pad); color: var(--label); border-radius: 99px; padding: 5px 14px; font-size: 12px; font-family: var(--f-ui); font-weight: 700; }
+#sndbtn[aria-pressed="false"] { background: #5b2f45; color: #f3d6e2; }
 .help { max-width: 640px; font-size: 13px; line-height: 1.7; text-align: center; margin: 0; }
 .help kbd { background: var(--pad); border-radius: 4px; padding: 1px 6px; font-family: var(--f-ui); font-size: 12px; color: #ddd; }
 button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
@@ -106,7 +107,7 @@ button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
     </div>
     <div class="ab"><button data-btn="b" aria-label="B 버튼">B</button><button data-btn="a" aria-label="A 버튼">A</button></div>
   </div>
-  <div class="sys"><button data-btn="menu">메뉴</button><button id="palbtn">화면 색 바꾸기</button><button id="sndbtn">소리 끄기</button></div>
+  <div class="sys"><button data-btn="menu">메뉴</button><button id="palbtn">화면 색 바꾸기</button><button id="sndbtn" aria-pressed="true">소리: 켜짐</button></div>
   <p class="help">이동 <kbd>← ↑ → ↓</kbd> · 확인 <kbd>Z</kbd> <kbd>Enter</kbd> · 취소·메뉴 <kbd>X</kbd> <kbd>Esc</kbd> · 메뉴 <kbd>M</kbd> · 퀴즈 답 <kbd>1</kbd>~<kbd>4</kbd></p>
 </div>
 
@@ -523,28 +524,51 @@ function todayStr(off = 0) { const d = new Date(Date.now() + off * 864e5); retur
 const SND_KEY = 'hanja-monster-sound';
 let muted = false;
 try { muted = localStorage.getItem(SND_KEY) === 'off'; } catch (e) {}
-let ac = null, master = null, noiseBuf = null;
+let ac = null, master = null, noiseBuf = null, PULSE25 = null, PULSE12 = null;
+// 폭이 좁은 사각파 = 옛날 게임기 특유의 날카롭고 통통한 소리
+function pulseWave(duty) {
+  const n = 32, re = new Float32Array(n), im = new Float32Array(n);
+  for (let k = 1; k < n; k++) im[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * duty);
+  return ac.createPeriodicWave(re, im);
+}
+// 소리 상태를 실제로 맞춘다: 꺼짐이거나 화면을 안 보고 있으면 소리 장치를 멈춘다
+function applySound() {
+  if (!ac) return;
+  const off = muted || document.hidden;
+  master.gain.cancelScheduledValues(0); master.gain.value = off ? 0 : .5;
+  if (off && ac.state === 'running') ac.suspend();
+  if (!off && ac.state === 'suspended') ac.resume();
+}
 function audioInit() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  if (ac) { applySound(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   try {
     ac = new AC(); master = ac.createGain(); master.gain.value = muted ? 0 : .5; master.connect(ac.destination);
+    if (muted) ac.suspend();
+    PULSE25 = pulseWave(.25); PULSE12 = pulseWave(.125);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   } catch (e) { ac = null; }
 }
-function setMuted(v) {
-  muted = v; try { localStorage.setItem(SND_KEY, v ? 'off' : 'on'); } catch (e) {}
-  if (master) master.gain.value = v ? 0 : .5;
-  document.getElementById('sndbtn').textContent = v ? '소리 켜기' : '소리 끄기';
+function setMuted(v, fromOtherTab) {
+  muted = v;
+  if (!fromOtherTab) try { localStorage.setItem(SND_KEY, v ? 'off' : 'on'); } catch (e) {}
+  applySound();
+  // 버튼에는 지금 상태를 보여 준다 (누르면 반대로 바뀜)
+  const btn = document.getElementById('sndbtn');
+  btn.textContent = v ? '소리: 꺼짐' : '소리: 켜짐'; btn.setAttribute('aria-pressed', String(!v));
 }
+// 다른 탭에서 소리를 끄거나 켜면 여기도 똑같이, 화면을 떠나면 조용히
+addEventListener('storage', e => { if (e.key === SND_KEY) setMuted(e.newValue === 'off', true); });
+document.addEventListener('visibilitychange', applySound);
 const midi = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); return ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[m[1]] + (m[2] ? 1 : 0) + (+m[3] + 1) * 12; };
 const hz = n => 440 * Math.pow(2, (midi(n) - 69) / 12);
 function tone(f, t0, dur, type = 'square', vol = .12, f2, dest) {
   if (!ac) return;
   const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (typeof type === 'string') o.type = type; else o.setPeriodicWave(type);
+  o.frequency.setValueAtTime(f, t0);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
   g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
   o.connect(g); g.connect(dest || master); o.start(t0); o.stop(t0 + dur + .02);
@@ -591,18 +615,28 @@ const SFX = {
   combo: () => { arp(['G5', 'C6', 'E6', 'G6', 'C7'], .04, 'square', .06, 0, false); whoosh(ac.currentTime + .15, .3, 3000, 10000, .08); }
 };
 function sfx(n) { if (ac && !muted && SFX[n]) try { SFX[n](); } catch (e) {} }
-// 배경음: 8분음표 단위, '-'는 쉼표
+// 배경음: 8분음표 단위, '-'는 쉼표. chords = 한 마디(8칸)마다 바뀌는 화음 → 빠른 아르페지오와 옥타브 베이스가 된다
 const TRACKS = {
-  title: { bpm: 120, mel: 'C5 E5 G5 C6 B5 G5 E5 G5 A5 F5 A5 C6 G5 - E5 - F5 A5 C6 A5 G5 E5 C5 E5 D5 E5 F5 D5 C5 - - -', bass: 'C3 - G3 - C3 - G3 - F3 - C4 - C3 - G3 - F3 - A3 - C3 - E3 - G3 - G2 - C3 - - -' },
-  town: { bpm: 100, mel: 'E5 - G5 A5 G5 - E5 D5 C5 - D5 E5 D5 - - - E5 - G5 A5 C6 - A5 G5 A5 G5 E5 D5 C5 - - -', bass: 'C3 - G3 - A2 - E3 - F2 - C3 - G2 - D3 - C3 - G3 - A2 - E3 - F2 - G2 - C3 - - -' },
-  route: { bpm: 132, mel: 'A4 C5 E5 A5 G5 E5 D5 E5 F5 E5 D5 C5 D5 - - - A4 C5 E5 A5 B5 A5 G5 E5 F5 G5 E5 C5 A4 - - -', bass: 'A2 - E3 - A2 - E3 - F2 - C3 - G2 - D3 - A2 - E3 - G2 - D3 - F2 - E2 - A2 - - -' },
-  cave: { bpm: 92, mel: 'E4 - G4 - F#4 - D4 - E4 - B3 - C4 - - - E4 - G4 - A4 - B4 - C5 B4 A4 F#4 E4 - - -', bass: 'E2 - - - D2 - - - C2 - - - B1 - - - E2 - - - A2 - - - C2 - B1 - E2 - - -' },
-  shop: { bpm: 112, mel: 'G5 E5 C5 E5 G5 - A5 G5 F5 D5 B4 D5 F5 - G5 F5 E5 C5 A4 C5 E5 - F5 E5 D5 B4 G4 B4 C5 - - -', bass: 'C3 - G3 - C3 - G3 - G2 - D3 - G2 - D3 - A2 - E3 - A2 - E3 - G2 - D3 - C3 - - -' },
-  battle: { bpm: 160, mel: 'E5 E5 G5 E5 A5 G5 E5 D5 E5 E5 G5 E5 B5 A5 G5 A5 C6 B5 A5 G5 A5 G5 E5 D5 E5 D5 C5 D5 E5 - E5 -', bass: 'E3 E2 E3 E2 E3 E2 E3 E2 C3 C2 C3 C2 D3 D2 D3 D2 A2 A3 A2 A3 C3 C2 C3 C2 D3 D2 D3 D2 E3 E2 E3 E2' },
-  boss: { bpm: 168, mel: 'A4 C5 E5 A5 G#5 E5 B4 E5 A4 C5 E5 A5 B5 C6 B5 G#5 F5 E5 D5 C5 D5 E5 F5 G#5 A5 - E5 - A4 - - -', bass: 'A2 A3 A2 A3 E2 E3 E2 E3 A2 A3 A2 A3 E2 E3 G#2 E3 F2 F3 F2 F3 D2 D3 E2 E3 A2 A3 E2 E3 A2 - - -' }
+  title: { bpm: 150, mel: 'G5 - C6 D6 E6 - G6 E6 F6 E6 D6 C6 D6 - G5 - A5 - C6 D6 E6 - A6 G6 F6 E6 D6 E6 C6 - - -', chords: ['C4 E4 G4', 'G3 B3 D4', 'A3 C4 E4', 'F3 A3 C4'] },
+  town: { bpm: 128, mel: 'E6 C6 G5 C6 E6 - D6 C6 F6 - E6 D6 C6 - A5 - D6 B5 G5 B5 D6 - C6 B5 C6 - E6 - G6 - - -', chords: ['C4 E4 G4', 'F3 A3 C4', 'G3 B3 D4', 'C4 E4 G4'] },
+  route: { bpm: 160, mel: 'A5 - C6 E6 D6 C6 B5 C6 A5 - E5 A5 B5 C6 D6 - F6 E6 D6 C6 D6 - B5 G5 A5 B5 C6 D6 E6 - E6 -', chords: ['A3 C4 E4', 'F3 A3 C4', 'D4 F4 A4', 'E4 G#4 B4'] },
+  cave: { bpm: 110, mel: 'E5 - - G5 F#5 - E5 - B4 - - D5 C5 - B4 - E5 - - G5 A5 - B5 - C6 B5 A5 F#5 E5 - - -', chords: ['E3 G3 B3', 'C3 E3 G3', 'A3 C4 E4', 'B3 D#4 F#4'] },
+  shop: { bpm: 140, mel: 'C6 E6 G6 E6 C6 - D6 E6 F6 E6 D6 B5 G5 - A5 B5 C6 B5 A5 G5 F5 - A5 C6 D6 - B5 - C6 - - -', chords: ['C4 E4 G4', 'G3 B3 D4', 'F3 A3 C4', 'G3 B3 D4'] },
+  battle: { bpm: 184, mel: 'E5 - E5 G5 - E5 A5 G5 E5 - E5 B5 - A5 G5 E5 D5 - D5 F#5 - D5 A5 F#5 C6 - B5 A5 G5 F#5 G5 B5', chords: ['E3 G3 B3', 'D3 F#3 A3', 'C3 E3 G3', 'B2 D#3 F#3'] },
+  boss: { bpm: 196, mel: 'A5 C6 E6 A6 G#6 E6 B5 E6 A5 C6 E6 A6 B6 C7 B6 G#6 F6 E6 D6 C6 D6 E6 F6 G#6 A6 - E6 - A5 G#5 A5 -', chords: ['A3 C4 E4', 'E3 G#3 B3', 'F3 A3 C4', 'E3 G#3 B3'] }
 };
-for (const k in TRACKS) { TRACKS[k].mel = TRACKS[k].mel.split(' '); TRACKS[k].bass = TRACKS[k].bass.split(' '); }
-const music = { name: null, step: 0, next: 0 };
+// 곡마다 악기와 박자가 다르다: lead = 멜로디 악기(p25·p12 펄스, square, triangle, sawtooth), arp = 아르페지오 세기, drums = 박자 종류, oct = 베이스가 옥타브로 튀는지
+const STYLE = {
+  title: { lead: 'p25', lv: .07, arp: .014, drums: 'rock', oct: true },
+  town: { lead: 'triangle', lv: .16, arp: 0, drums: 'light', oct: false },
+  route: { lead: 'p25', lv: .07, arp: .016, drums: 'rock', oct: true },
+  cave: { lead: 'triangle', lv: .13, arp: .008, drums: 'none', oct: false },
+  shop: { lead: 'p12', lv: .08, arp: .012, drums: 'light', oct: true },
+  battle: { lead: 'square', lv: .055, arp: .014, drums: 'fast', oct: true },
+  boss: { lead: 'sawtooth', lv: .05, arp: .016, drums: 'heavy', oct: true }
+};
+for (const k in TRACKS) { TRACKS[k].mel = TRACKS[k].mel.split(' '); TRACKS[k].chords = TRACKS[k].chords.map(c => c.split(' ')); Object.assign(TRACKS[k], STYLE[k]); }
+const music = { name: null, step: 0, next: 0, bass: null };
 function wantTrack() {
   if (mode === 'title' || mode === 'starter' || mode === 'ending' || mode === 'grade') return 'title';
   if (mode === 'shop' || mode === 'daily') return 'shop';
@@ -616,11 +650,25 @@ function musicTick() {
   if (want !== music.name) { music.name = want; music.step = 0; music.next = ac.currentTime + .15; }
   if (music.next < ac.currentTime - .1) music.next = ac.currentTime + .05; // 소리를 껐다 켜거나 탭이 멈췄던 뒤 밀린 음 건너뛰기
   const T = TRACKS[music.name], dt = 60 / T.bpm / 2;
+  const lead = T.lead === 'p25' ? PULSE25 || 'square' : T.lead === 'p12' ? PULSE12 || 'square' : T.lead;
   while (music.next < ac.currentTime + .25) {
-    const i = music.step % T.mel.length, m = T.mel[i], b = T.bass[i % T.bass.length];
-    if (m && m !== '-') tone(hz(m), music.next, dt * .9, 'square', .035);
-    if (b && b !== '-') tone(hz(b), music.next, dt * 1.6, 'triangle', .11);
-    if (music.name === 'battle' || music.name === 'boss') { if (i % 2 === 0) noise(music.next, .03, .03); }
+    const i = music.step % T.mel.length, m = T.mel[i], t = music.next;
+    const ch = T.chords[Math.floor(i / 8) % T.chords.length];
+    // 멜로디: 곡마다 다른 악기로 또렷하게
+    if (m !== '-') { tone(hz(m), t, dt * (T.lead === 'triangle' ? 1.1 : .85), lead, T.lv); tone(hz(m) * 2, t + .01, dt * .35, 'triangle', T.lv * .2); }
+    // 화음 아르페지오: 16분음표로 또르르르 (마을은 없음)
+    if (T.arp) for (let k = 0; k < 2; k++) tone(hz(ch[(i * 2 + k) % ch.length]) * 2, t + k * dt / 2, dt * .42, PULSE12 || 'square', T.arp);
+    // 베이스: 옥타브로 둥둥 튀거나, 박자마다 쿵
+    const root = hz(ch[0]) / 2;
+    if (T.oct) tone(i % 2 ? root * 2 : root, t, dt * .8, 'triangle', .11);
+    else if (i % 2 === 0) tone(root, t, dt * 1.6, 'triangle', .12);
+    // 드럼
+    const kick = () => tone(170, t, .14, 'triangle', .4, 40), snare = v => { noise(t, .1, v); tone(260, t, .07, 'triangle', .08, 170); }, hat = v => noise(t, .016, v);
+    if (T.drums === 'rock') { if (i % 4 === 0 || i % 8 === 5) kick(); if (i % 4 === 2) snare(.15); hat(.025); }
+    else if (T.drums === 'light') { if (i % 8 === 0) kick(); if (i % 8 === 4) snare(.07); if (i % 2 === 1) hat(.02); }
+    else if (T.drums === 'fast') { if (i % 2 === 0) kick(); if (i % 4 === 2) snare(.17); hat(.03); noise(t + dt / 2, .012, .02); }
+    else if (T.drums === 'heavy') { kick(); if (i % 4 === 2) { snare(.2); tone(90, t, .2, 'sawtooth', .05, 45); } hat(.03); }
+    else if (i % 8 === 0) tone(110, t, .25, 'triangle', .22, 40);
     music.step++; music.next += dt;
   }
 }
