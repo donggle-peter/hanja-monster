@@ -81,7 +81,7 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 #net textarea { height: 70px; font-size: 11px; font-weight: 400; }
 #net .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 #net .qr { background: #fff; padding: 10px; border-radius: 8px; align-self: center; }
-#net .qr canvas, #net video { display: block; width: min(78vw, 320px); height: auto; image-rendering: pixelated; }
+#net .qr canvas, #net video { display: block; width: min(86vw, 360px); height: auto; image-rendering: pixelated; }
 #net video { border-radius: 8px; background: #000; align-self: center; }
 #net .chatlog { height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; background: #14161d; border-radius: 8px; padding: 10px; }
 #net .msg { max-width: 80%; padding: 7px 11px; border-radius: 12px; background: #3a3d46; align-self: flex-start; font-size: 15px; word-break: break-all; }
@@ -823,7 +823,7 @@ function musicTick() {
 
 // ===== 상태 =====
 // 게임 버전: 바꿀 때마다 1씩 올린다. 핸드폰 앱의 sw.js 캐시 이름(hanja-monster-v12)과 같은 숫자
-const GAME_VERSION = 'v19';
+const GAME_VERSION = 'v20';
 const SAVE_KEY = 'hanja-monster-v3';
 const GRADE_KEY = 'hanja-monster-grade';
 let S = null;          // 저장되는 진행 상태
@@ -1616,29 +1616,42 @@ const QR_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qr
 // 연결 정보(SDP)를 짧게 줄여 QR에 담는다
 const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+// SDP에서 꼭 필요한 것(ufrag·pwd·지문·역할·주소)만 뽑아 아주 짧게 → QR이 작아져 잘 찍힌다
 async function packSDP(desc) {
-  const txt = JSON.stringify({ t: desc.type[0], s: desc.sdp });
-  if (window.CompressionStream) { const buf = await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'Z' + b64u(new Uint8Array(buf)); }
-  return 'R' + b64u(new TextEncoder().encode(txt));
+  const sdp = desc.sdp, g = re => (sdp.match(re) || [])[1] || '';
+  const fp = g(/a=fingerprint:sha-256 (\S+)/).split(':').map(h => parseInt(h, 16));
+  const setup = { actpass: 'x', active: 'a', passive: 'p' }[g(/a=setup:(\S+)/)] || 'x';
+  const cands = [], seen = new Set();
+  for (const m of sdp.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx)/gi)) {
+    const k = m[1] + ',' + m[2]; if (seen.has(k)) continue; seen.add(k);
+    cands.push((m[3] === 'host' ? 'h' : 's') + k);
+  }
+  return ['W', desc.type === 'offer' ? 'o' : 'a', g(/a=ice-ufrag:(\S+)/), g(/a=ice-pwd:(\S+)/), b64u(Uint8Array.from(fp)), setup, cands.slice(0, 6).join('!')].join('~');
 }
 async function unpackSDP(code) {
-  code = String(code || '').trim();
-  let txt;
-  if (code[0] === 'Z') txt = await new Response(new Blob([unb64u(code.slice(1))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-  else if (code[0] === 'R') txt = new TextDecoder().decode(unb64u(code.slice(1)));
-  else throw new Error('code');
-  const o = JSON.parse(txt); return { type: o.t === 'o' ? 'offer' : 'answer', sdp: o.s };
+  const [w, t, uf, pw, fp64, st, cs] = String(code || '').trim().split('~');
+  if (w !== 'W' || !uf || !pw || !fp64) throw new Error('code');
+  const fp = [...unb64u(fp64)].map(x => x.toString(16).padStart(2, '0').toUpperCase()).join(':');
+  const setup = { x: 'actpass', a: 'active', p: 'passive' }[st] || 'actpass';
+  const lines = ['v=0', `o=- ${Date.now()} 2 IN IP4 127.0.0.1`, 's=-', 't=0 0', 'a=group:BUNDLE 0', 'a=msid-semantic: WMS',
+    'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0', `a=ice-ufrag:${uf}`, `a=ice-pwd:${pw}`, `a=fingerprint:sha-256 ${fp}`, `a=setup:${setup}`, 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144'];
+  (cs || '').split('!').filter(Boolean).forEach((c, i) => {
+    const host = c[0] === 'h', [ip, port] = c.slice(1).split(',');
+    lines.push(`a=candidate:${i + 1} 1 udp ${host ? 2122260223 - i : 1686052607 - i} ${ip} ${port} typ ${host ? 'host' : 'srflx raddr 0.0.0.0 rport 0'} generation 0`);
+  });
+  lines.push('a=end-of-candidates');
+  return { type: t === 'o' ? 'offer' : 'answer', sdp: lines.join('\r\n') + '\r\n' };
 }
 function waitIce(pc) { return new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); const t = setTimeout(ok, 3000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); }); }
 function netReset() { try { NET.dc && NET.dc.close(); NET.pc && NET.pc.close(); } catch (e) {} stopScan(); Object.assign(NET, { pc: null, dc: null, role: '', step: 'idle', peer: null, myCode: '' }); }
 function newPC() {
-  const pc = new RTCPeerConnection({ iceServers: [] });
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
   pc.onconnectionstatechange = () => { if (['failed', 'disconnected', 'closed'].includes(pc.connectionState) && NET.pc === pc) { sysMsg('연결이 끊겼어요.'); NET.step = 'lost'; NET.peer = null; netRender(); } };
   return pc;
 }
 function hookDC(dc) {
   NET.dc = dc;
-  dc.onopen = () => { NET.step = 'on'; stopScan(); sendNet({ t: 'hello', card: myCard() }); sfx('item'); netRender(); };
+  dc.onopen = () => { NET.step = 'on'; releaseCam(); sendNet({ t: 'hello', card: myCard() }); sfx('item'); netRender(); };
   dc.onclose = () => { if (NET.dc === dc) { NET.step = 'lost'; NET.peer = null; sysMsg('연결이 끊겼어요.'); netRender(); } };
   dc.onmessage = e => { try { onNet(JSON.parse(e.data)); } catch (er) {} };
 }
@@ -1664,6 +1677,7 @@ function sysMsg(t) { NET.log.push({ who: 'sys', text: t }); if (NET.log.length >
 async function hostStart() {
   if (!needNick()) return;
   netReset(); NET.role = 'host'; NET.step = 'making'; netRender();
+  try { await getCam(); } catch (e) {}
   try {
     const pc = NET.pc = newPC(); hookDC(pc.createDataChannel('game'));
     await pc.setLocalDescription(await pc.createOffer()); await waitIce(pc);
@@ -1692,41 +1706,47 @@ function alertNet(t) { netNote = t; netRender(); setTimeout(() => { if (netNote 
 // QR 그리기 · 카메라로 QR 읽기
 async function netQR(el, data) {
   try { await loadJS(QR_LIB); } catch (e) { el.innerHTML = '<p class="muted">QR을 만들 수 없어요. (인터넷 연결 확인) 아래 코드를 복사해서 보내 주세요.</p>'; return; }
-  const q = qrcode(0, 'L'); q.addData(data); q.make();
-  const n = q.getModuleCount(), c = document.createElement('canvas'), k = 4; c.width = c.height = n * k;
+  const q = qrcode(0, 'M'); q.addData(data); q.make();
+  const n = q.getModuleCount(), c = document.createElement('canvas'), k = 8; c.width = c.height = n * k;
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect(x * k, y * k, k, k);
   el.innerHTML = ''; el.appendChild(c);
 }
 function stopScan() { if (NET.scanStop) { NET.scanStop(); NET.scanStop = null; } }
+async function getCam() {
+  if (NET.stream && NET.stream.getTracks().some(t => t.readyState === 'live')) return NET.stream;
+  NET.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  return NET.stream;
+}
+function releaseCam() { stopScan(); if (NET.stream) { NET.stream.getTracks().forEach(t => t.stop()); NET.stream = null; } }
 async function startScan(box) {
   stopScan();
   const v = document.createElement('video'); v.setAttribute('playsinline', ''); v.muted = true; box.innerHTML = ''; box.appendChild(v);
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+  try { stream = await getCam(); }
   catch (e) { box.innerHTML = '<p class="muted">카메라를 쓸 수 없어요. 카메라 허용을 확인하거나, 아래 칸에 친구 코드를 붙여 넣어요.</p>'; return; }
   v.srcObject = stream; await v.play().catch(() => {});
   let det = null; try { if ('BarcodeDetector' in window) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {}
   if (!det) { try { await loadJS(SCAN_LIB); } catch (e) {} }
   const cv2 = document.createElement('canvas'), g = cv2.getContext('2d', { willReadFrequently: true });
   let alive = true;
-  NET.scanStop = () => { alive = false; stream.getTracks().forEach(t => t.stop()); };
+  NET.scanStop = () => { alive = false; v.srcObject = null; };
   const tick = async () => {
     if (!alive) return;
     if (v.videoWidth) {
       let found = null;
       try {
         if (det) { const r = await det.detect(v); if (r[0]) found = r[0].rawValue; }
-        else if (window.jsQR) { cv2.width = v.videoWidth; cv2.height = v.videoHeight; g.drawImage(v, 0, 0); const r = jsQR(g.getImageData(0, 0, cv2.width, cv2.height).data, cv2.width, cv2.height); if (r) found = r.data; }
+        else if (window.jsQR) { const sc = Math.min(1, 640 / v.videoWidth); cv2.width = Math.round(v.videoWidth * sc); cv2.height = Math.round(v.videoHeight * sc); g.drawImage(v, 0, 0, cv2.width, cv2.height); const r = jsQR(g.getImageData(0, 0, cv2.width, cv2.height).data, cv2.width, cv2.height); if (r) found = r.data; }
       } catch (e) {}
-      if (found && /^[ZR]/.test(found)) { stopScan(); sfx('ok'); gotCode(found); return; }
+      if (found && /^W~/.test(found)) { stopScan(); sfx('ok'); gotCode(found); return; }
     }
     setTimeout(tick, 250);
   };
   tick();
 }
 function netOpen() { if (!S) { S = newSave(); } NETUI.open = true; document.getElementById('net').classList.add('open'); if (NET.step === 'on' && NETUI.tab === 'link') NETUI.tab = 'chat'; netRender(); }
-function netClose() { NETUI.open = false; stopScan(); document.getElementById('net').classList.remove('open'); for (const k in held) held[k] = false; save(); netBadge(); }
+function netClose() { NETUI.open = false; if (NET.step !== 'on') releaseCam(); else stopScan(); document.getElementById('net').classList.remove('open'); for (const k in held) held[k] = false; save(); netBadge(); }
 function netBadge() { document.getElementById('netbtn').classList.toggle('dot', NET.unread > 0); }
 document.getElementById('netclose').onclick = netClose;
 document.querySelectorAll('#net .tabs button').forEach(b => b.onclick = () => { NETUI.tab = b.dataset.tab; if (NETUI.tab !== 'link') stopScan(); netRender(); });
@@ -1755,7 +1775,7 @@ function netRender() {
     if (NET.step === 'joining') h += '<div class="card"><div class="status">연결하는 중…</div></div>';
     if (NET.step === 'slow') h += '<div class="card"><div class="status bad">연결이 오래 걸려요.</div><div class="muted">두 핸드폰이 같은 와이파이인지 확인해요. 학교·카페 와이파이는 막혀 있을 수 있어요. 핸드폰 핫스팟에 둘 다 연결해 봐도 좋아요.</div></div>';
     if (NET.step === 'err') h += '<div class="card"><div class="status bad">연결을 만들 수 없어요.</div></div>';
-    h += `<div class="card" id="n-scanbox" style="display:none"><div class="status">친구 화면의 QR을 비춰요</div><div id="n-cam"></div><div class="muted">카메라가 안 되면 친구 코드를 붙여 넣어요.</div><textarea id="n-paste" placeholder="친구 코드 붙여 넣기"></textarea><div class="row"><button class="btn go" id="n-pasteok">이 코드로 연결</button><button class="btn" id="n-scanstop">그만 찍기</button></div></div>`;
+    h += `<div class="card" id="n-scanbox" style="display:none"><div class="status">친구 화면의 QR을 비춰요</div><div class="muted">QR이 화면 가운데 크게 들어오게, 20~30cm 떨어져서 비춰요. 친구 핸드폰 화면 밝기를 올리면 더 잘 찍혀요.</div><div id="n-cam"></div><div class="muted">카메라가 안 되면 친구 코드를 붙여 넣어요.</div><textarea id="n-paste" placeholder="친구 코드 붙여 넣기"></textarea><div class="row"><button class="btn go" id="n-pasteok">이 코드로 연결</button><button class="btn" id="n-scanstop">그만 찍기</button></div></div>`;
     body.innerHTML = h;
     const $ = id => document.getElementById(id);
     $('n-host').onclick = hostStart;
