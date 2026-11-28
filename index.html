@@ -60,6 +60,7 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 .sys { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .sys button { background: var(--pad); color: var(--label); border-radius: 99px; padding: 5px 14px; font-size: 12px; font-family: var(--f-ui); font-weight: 700; }
 #sndbtn[aria-pressed="false"] { background: #5b2f45; color: #f3d6e2; }
+#tutbtn { background: #f0c030; color: #23252b; }
 .help { max-width: 640px; font-size: 13px; line-height: 1.7; text-align: center; margin: 0; }
 .help kbd { background: var(--pad); border-radius: 4px; padding: 1px 6px; font-family: var(--f-ui); font-size: 12px; color: #ddd; }
 button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
@@ -107,7 +108,7 @@ button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
     </div>
     <div class="ab"><button data-btn="b" aria-label="B 버튼">B</button><button data-btn="a" aria-label="A 버튼">A</button></div>
   </div>
-  <div class="sys"><button data-btn="menu">메뉴</button><button id="palbtn">화면 색 바꾸기</button><button id="sndbtn" aria-pressed="true">소리: 켜짐</button></div>
+  <div class="sys"><button data-btn="menu">메뉴</button><button id="palbtn">화면 색 바꾸기</button><button id="sndbtn" aria-pressed="true">소리: 켜짐</button><button id="tutbtn">튜토리얼</button></div>
   <p class="help">이동 <kbd>← ↑ → ↓</kbd> · 확인 <kbd>Z</kbd> <kbd>Enter</kbd> · 취소·메뉴 <kbd>X</kbd> <kbd>Esc</kbd> · 메뉴 <kbd>M</kbd> · 퀴즈 답 <kbd>1</kbd>~<kbd>4</kbd></p>
 </div>
 
@@ -338,6 +339,114 @@ const SEAL_NEWS = [{
   3: ['망이(무전): 지우개 삼총사는 원래 평범한 문방구 친구들이었대. 백지대왕에게 홀린 거야. 이기면 정신을 차릴 거야!'],
   5: ['자박사(무전): 섬의 먹구름이 절반 넘게 걷혔네! 조금만 더 힘내게!']
 }];
+// 사진관: 글자가 만들어진 원리 | 쓰이는 낱말
+const ORIGIN = {
+  '一': '막대 하나를 그어 「하나」를 나타냈다.|一月(일월)', '二': '막대 둘을 그어 「둘」을 나타냈다.|二月(이월)', '三': '막대 셋을 그어 「셋」을 나타냈다.|三角(삼각)',
+  '日': '둥근 해와 그 안의 빛을 그렸다.|日記(일기)', '月': '이지러진 초승달 모양.|月光(월광)', '山': '봉우리 셋이 솟은 산 모양.|山林(산림)',
+  '川': '굽이굽이 흐르는 물줄기 모양.|山川(산천)', '木': '뿌리와 가지가 있는 나무 모양.|木手(목수)', '水': '흘러가는 물줄기 모양.|水道(수도)',
+  '火': '위로 타오르는 불꽃 모양.|火山(화산)', '人': '옆에서 본, 서 있는 사람 모양.|人生(인생)', '口': '벌린 입 모양.|入口(입구)',
+  '目': '눈을 세워 그린 모양.|目前(목전)', '耳': '귀 모양.|耳目(이목)', '手': '다섯 손가락을 편 손 모양.|手足(수족)',
+  '足': '무릎에서 발까지의 모양.|手足(수족)', '子': '두 팔을 벌린 아기 모양.|子女(자녀)', '女': '무릎 꿇고 앉은 여자 모양.|女子(여자)',
+  '大': '팔다리를 활짝 벌린 사람 → 크다.|大門(대문)', '小': '작은 점 세 개 → 작다.|小人(소인)', '上': '기준선 위에 표시 → 위.|上下(상하)',
+  '下': '기준선 아래에 표시 → 아래.|地下(지하)', '中': '한가운데를 꿰뚫은 모양.|中心(중심)', '牛': '뿔 달린 소 머리 모양.|牛車(우차)',
+  '羊': '둥글게 말린 뿔이 있는 양 머리.|羊毛(양모)', '馬': '갈기와 네 다리가 있는 말 모양.|馬車(마차)', '鳥': '꽁지가 긴 새 모양.|白鳥(백조)',
+  '魚': '머리·비늘·꼬리가 있는 물고기 모양.|人魚(인어)', '貝': '조개껍데기 모양. 옛날엔 돈으로 썼다.|貝石(패석)', '雨': '하늘에서 빗방울이 떨어지는 모양.|雨天(우천)',
+  '田': '반듯하게 나눈 밭 모양.|田園(전원)', '門': '두 짝으로 된 문 모양.|大門(대문)', '車': '위에서 내려다본 수레 모양.|馬車(마차)',
+  '刀': '칼 모양.|短刀(단도)', '弓': '활 모양.|弓手(궁수)', '竹': '대나무 잎이 늘어진 모양.|竹林(죽림)', '米': '이삭에 달린 쌀알 모양.|白米(백미)',
+  '犬': '개 모양.|愛犬(애견)', '龍': '머리와 긴 몸을 가진 용 모양.|龍王(용왕)', '心': '심장 모양 → 마음.|中心(중심)',
+  '石': '언덕(厂) 아래에 있는 돌(口).|石工(석공)', '休': '人(사람) + 木(나무): 사람이 나무에 기대어 쉰다.|休日(휴일)', '明': '日(해) + 月(달): 해와 달이 함께 → 밝다.|明月(명월)',
+  '林': '木 + 木: 나무가 모이면 수풀.|山林(산림)', '森': '木 + 木 + 木: 나무가 빽빽한 숲.|森林(삼림)', '炎': '火 + 火: 불 위에 불, 활활 불꽃.|炎天(염천)',
+  '好': '女(여자) + 子(아이): 아이를 안은 엄마 → 좋다.|好感(호감)', '男': '田(밭) + 力(힘): 밭에서 힘쓰는 사람 → 사내.|男子(남자)', '安': '宀(집) + 女(여자): 집 안에 있어 편안하다.|安心(안심)',
+  '字': '宀(집) + 子(아이): 집에서 아이가 늘듯 늘어나는 글자.|文字(문자)', '信': '人(사람) + 言(말): 사람의 말은 믿어야 한다.|信號(신호)', '間': '門(문) + 日(해): 문틈 사이로 해가 비친다 → 사이.|時間(시간)',
+  '問': '門(문) + 口(입): 문 앞에서 묻는다.|問答(문답)', '聞': '門(문) + 耳(귀): 문에 귀를 대고 듣는다.|新聞(신문)', '晴': '日(해) + 靑(푸르다): 해 나고 하늘이 푸르다 → 개다.|晴天(청천)',
+  '東': '木(나무) + 日(해): 해가 나무 사이로 떠오르는 쪽.|東海(동해)', '本': '木 + 一: 나무 아래 뿌리에 표시 → 근본.|本心(본심)', '末': '木 + 一: 나무 위 끝에 표시 → 끝.|週末(주말)',
+  '果': '田 + 木: 나무 위에 달린 열매.|果木(과목)', '村': '木(나무) + 寸(마디): 나무가 있는 마을.|農村(농촌)', '位': '人(사람) + 立(서다): 사람이 서 있는 자리.|方位(방위)',
+  '光': '火(불) + 儿(사람): 불을 든 사람 → 빛.|光明(광명)', '秋': '禾(벼) + 火(불): 곡식이 불처럼 익는 가을.|秋夕(추석)', '和': '禾(벼) + 口(입): 곡식을 나눠 먹으니 화목하다.|平和(평화)',
+  '漁': '氵(물) + 魚(물고기): 물에서 물고기를 잡는다.|漁夫(어부)', '海': '氵(물) + 每(늘): 늘 물이 가득한 바다.|東海(동해)', '江': '氵(물) + 工: 큰 물줄기 → 강.|江山(강산)',
+  '花': '艹(풀) + 化(되다): 풀이 변해서 피는 꽃.|花草(화초)', '草': '艹(풀) + 早: 들판의 풀.|草木(초목)', '岩': '山(산) + 石(돌): 산의 큰 돌 → 바위.|岩石(암석)',
+  '炭': '山 + 灰(재): 산에서 나무를 태운 재 → 숯.|石炭(석탄)', '泉': '白(희다) + 水(물): 맑은 물이 솟는 샘.|溫泉(온천)', '昨': '日(날) + 乍: 지나간 날 → 어제.|昨年(작년)',
+  '星': '日(빛) + 生(나다): 반짝이며 생겨나는 빛 → 별.|流星(유성)', '友': '손과 손을 맞잡은 모양 → 벗.|友情(우정)', '見': '目(눈) + 儿(사람): 사람이 눈으로 본다.|見學(견학)',
+  '入': '안으로 들어가는 모양.|入口(입구)', '出': '발이 밖으로 나가는 모양.|出口(출구)', '立': '땅 위에 서 있는 사람.|國立(국립)',
+  '王': '하늘·땅·사람을 꿰뚫은 사람 → 임금.|王子(왕자)', '天': '大(사람) 위의 一(하늘).|天地(천지)', '夕': '반쯤 보이는 달 → 저녁.|秋夕(추석)',
+  '夜': '달이 뜬 밤.|夜光(야광)', '品': '口 + 口 + 口: 여러 가지 물건.|物品(물품)', '晶': '日 + 日 + 日: 반짝반짝 맑다.|水晶(수정)'
+};
+// 업적: [이름, 설명, 진행(v, m) 계산, 상품]
+const ACH = [
+  ['첫 동료', '글자 몬스터를 처음 잡기', () => [Math.min(S.caught.length - 1, 1), 1], ['ball', 5]],
+  ['정답 행진', '10연속 정답', () => [Math.min(S.stats.best, 10), 10], ['super', 3]],
+  ['정답왕', '30연속 정답', () => [Math.min(S.stats.best, 30), 30], ['hyper', 3]],
+  ['숲의 친구', '木 속성 20종 모으기', () => [Math.min(S.caught.filter(i => MON[i] && MON[i].t === '木').length, 20), 20], ['super', 5]],
+  ['물의 친구', '水 속성 20종 모으기', () => [Math.min(S.caught.filter(i => MON[i] && MON[i].t === '水').length, 20), 20], ['super', 5]],
+  ['사람의 친구', '人 속성 30종 모으기', () => [Math.min(S.caught.filter(i => MON[i] && MON[i].t === '人').length, 30), 30], ['hyper', 3]],
+  ['서당 졸업', '1부 인장 7개', () => [sealsOf(0), 7], ['hyper', 5]],
+  ['망각을 이긴 자', '망각왕 봉인', () => [S.cleared ? 1 : 0, 1], ['pot4', 3]],
+  ['서원 졸업', '2부 인장 7개', () => [sealsOf(1), 7], ['master', 1]],
+  ['백지를 채운 자', '백지대왕 봉인', () => [S.cleared2 ? 1 : 0, 1], ['master', 3]],
+  ['한자 박사', '도감 100종', () => [Math.min(S.caught.length, 100), 100], ['master', 1]],
+  ['도감 마스터', '도감 300종', () => [Math.min(S.caught.length, 300), 300], ['master', 3]],
+  ['낚시꾼', '낚시로 10번 낚기', () => [Math.min(S.stats.fish, 10), 10], ['hyper', 3]],
+  ['복습 졸업생', '복습 노트에서 20자 졸업', () => [Math.min(S.stats.grads, 20), 20], ['pot3', 3]],
+  ['대결 마당', '두 명 대결 5번', () => [Math.min(S.stats.duels, 5), 5], ['super', 5]],
+  ['오늘도 출석', '오늘의 한자 7일 연속', () => [Math.min(S.dailyStreak, 7), 7], ['hyper', 2]]
+];
+const TITLES = [[0, '새내기 글자 탐험가'], [2, '꼬마 글자 수집가'], [5, '글자 탐험가'], [8, '글자 사냥꾼'], [11, '한자 박사'], [14, '전설의 글자 박사']];
+const titleName = () => TITLES.filter(t => S.ach.length >= t[0]).pop()[1];
+// 낚싯대: 바다마다 낚시 아저씨가 판다. 뒤쪽 바다일수록 좋은 낚싯대
+const RODS = [
+  { name: '낚싯대', price: 1000, zone: .3, lv: 0, rare: 0 },
+  { name: '좋은 낚싯대', price: 4000, zone: .24, lv: 3, rare: .08 },
+  { name: '슈퍼 낚싯대', price: 12000, zone: .2, lv: 6, rare: .15 }
+];
+// 옷장에서 사는 옷: slot(hat·top·bottom·shoes·acc), kind = 그리는 모양, need = 업적 몇 개면 받을 수 있는지
+const WEAR = [
+  ['h_cap_r', 'hat', '빨간 모자', 0, 'cap', '#e04848'], ['h_none', 'hat', '모자 벗기', 0, 'none'],
+  ['h_cap_b', 'hat', '파란 모자', 400, 'cap', '#3f6fb8'], ['h_cap_g', 'hat', '초록 모자', 400, 'cap', '#3fb05a'],
+  ['h_cap_p', 'hat', '분홍 모자', 400, 'cap', '#f0a8c8'], ['h_cap_k', 'hat', '검은 모자', 500, 'cap', '#2a2a3a'],
+  ['h_flower', 'hat', '꽃 머리핀', 700, 'flower', '#f0c030'], ['h_beanie', 'hat', '털모자', 900, 'beanie', '#e8a030', '#ffffff'],
+  ['h_ribbon', 'hat', '리본 머리띠', 1000, 'ribbon', '#e8507a'], ['h_straw', 'hat', '밀짚모자', 1500, 'straw', '#e8c868', '#c83a3a'],
+  ['h_cat', 'hat', '고양이 귀', 2500, 'cat', '#f0a0b0'], ['h_gat', 'hat', '선비 갓', 4000, 'gat', '#1a1a22'],
+  ['h_wizard', 'hat', '마법사 모자', 6000, 'wizard', '#6a4ac8', '#f0d040'], ['h_crown', 'hat', '왕관', 0, 'crown', '#f0c030', '#e04848', 8],
+  ['t_blue', 'top', '파란 티', 0, 'tee', '#3a6ad0'], ['t_yellow', 'top', '노란 티', 400, 'tee', '#f0c030'],
+  ['t_red', 'top', '빨간 티', 400, 'tee', '#e8504c'], ['t_white', 'top', '하얀 티', 400, 'tee', '#f4f4f4'],
+  ['t_purple', 'top', '보라 티', 500, 'tee', '#7a5cc0'], ['t_stripe', 'top', '줄무늬 티', 1000, 'stripe', '#ffffff', '#3a6ad0'],
+  ['t_star', 'top', '별 티셔츠', 1500, 'star', '#2a2a3a', '#f0d040'], ['t_hood', 'top', '후드티', 2000, 'hood', '#3fb05a', '#2a8a4a'],
+  ['t_tkd', 'top', '태권도복', 3000, 'tkd', '#ffffff', '#1a1a22'], ['t_hanbok', 'top', '한복 저고리', 5000, 'hanbok', '#f07a9a', '#3a6ad0'],
+  ['t_coat', 'top', '박사 가운', 8000, 'coat', '#ffffff', '#3a6ad0'],
+  ['b_black', 'bottom', '검은 바지', 0, 'pants', '#2a2a3a'], ['b_jeans', 'bottom', '청바지', 400, 'pants', '#3a5aa0'],
+  ['b_brown', 'bottom', '갈색 바지', 400, 'pants', '#8a5a3a'], ['b_shorts', 'bottom', '초록 반바지', 600, 'shorts', '#3fb05a'],
+  ['b_skirt', 'bottom', '분홍 치마', 900, 'skirt', '#f0a0c0'], ['b_hanbok', 'bottom', '한복 치마', 3000, 'long', '#3a6ad0'],
+  ['b_gold', 'bottom', '금빛 바지', 7000, 'pants', '#e0b030'],
+  ['s_basic', 'shoes', '운동화', 0, 'shoe', '#3a3a44'], ['s_red', 'shoes', '빨간 운동화', 400, 'shoe', '#e04848'],
+  ['s_white', 'shoes', '하얀 운동화', 500, 'shoe', '#f4f4f4'], ['s_boots', 'shoes', '노란 장화', 1200, 'boot', '#f0c030'],
+  ['s_kkot', 'shoes', '꽃신', 3000, 'shoe', '#e8507a', '#f0c030'], ['s_shine', 'shoes', '반짝 구두', 5000, 'shoe', '#8a3ad0', '#ffffff'],
+  ['a_none', 'acc', '없음', 0, 'none'], ['a_badge', 'acc', '별 배지', 600, 'badge', '#f0c030'],
+  ['a_glasses', 'acc', '안경', 800, 'glasses', '#2a2a3a'], ['a_bow', 'acc', '나비넥타이', 900, 'bow', '#e04848'],
+  ['a_scarf', 'acc', '빨간 목도리', 1200, 'scarf', '#e04848'], ['a_sun', 'acc', '선글라스', 1500, 'sun', '#1a1a22'],
+  ['a_bag', 'acc', '책가방', 2000, 'bag', '#e8a030'], ['a_cape', 'acc', '망토', 6000, 'cape', '#c83a3a'],
+  ['a_wings', 'acc', '천사 날개', 12000, 'wings', '#ffffff']
+].map(([id, slot, name, price, kind, c, c2, need]) => ({ id, slot, name, price, kind, c, c2, need }));
+const WEAR_BY = Object.fromEntries(WEAR.map(w => [w.id, w]));
+const WEAR_SLOTS = [['hat', '모자'], ['top', '윗옷'], ['bottom', '아래옷'], ['shoes', '신발'], ['acc', '꾸미개']];
+const DEFAULT_WEAR = { hat: 'h_cap_r', top: 't_blue', bottom: 'b_black', shoes: 's_basic', acc: 'a_none' };
+// 집 꾸미기 장식품: type = wall(벽) · floor(바닥) · rug(러그)
+const DECOR = [
+  ['d_calendar', 'wall', '달력', 500], ['d_frame', 'wall', '字 액자', 600], ['d_poster', 'wall', '몬스터 포스터', 800],
+  ['d_clock', 'wall', '벽시계', 900], ['d_mirror', 'wall', '거울', 1200], ['d_lights', 'wall', '별 전구', 1500],
+  ['d_shelf', 'wall', '벽 선반', 1800], ['d_rainbow', 'wall', '무지개 그림', 2000], ['d_map', 'wall', '보물 지도', 2500],
+  ['d_cert', 'wall', '상장', 0, 5],
+  ['d_plant', 'floor', '화분', 500], ['d_sun', 'floor', '해바라기', 1000], ['d_lamp', 'floor', '스탠드', 1200],
+  ['d_star', 'floor', '별 쿠션', 1300], ['d_bear', 'floor', '곰 인형', 1500], ['d_cake', 'floor', '케이크', 1800],
+  ['d_globe', 'floor', '지구본', 2000], ['d_drum', 'floor', '북', 2200], ['d_books', 'floor', '책장', 2500],
+  ['d_tree', 'floor', '큰 나무 화분', 2800], ['d_tank', 'floor', '어항', 3000], ['d_train', 'floor', '장난감 기차', 3500],
+  ['d_robot', 'floor', '로봇 장난감', 4000], ['d_piano', 'floor', '피아노', 9000], ['d_trophy', 'floor', '황금 트로피', 0, 10],
+  ['r_stripe', 'rug', '줄무늬 러그', 1500], ['r_check', 'rug', '체크 러그', 2000], ['r_heart', 'rug', '하트 러그', 3000],
+  ['r_star', 'rug', '별 러그', 4000], ['r_rainbow', 'rug', '무지개 러그', 6000], ['r_gold', 'rug', '황금 러그', 15000]
+].map(([id, type, name, price, need]) => ({ id, type, name, price, need }));
+const DOLL_PRICE = 2000;
+function decorInfo(id) {
+  if (id && id.startsWith('doll:')) { const m = id.slice(5); return { id, type: 'floor', name: `${m} 인형`, price: DOLL_PRICE }; }
+  return DECOR.find(d => d.id === id);
+}
 const STARTERS = ['木', '火', '水'];
 function rivalMon(lv) { let id = S.rival; if (lv >= 8 && MON[id].evo) id = MON[id].evo; if (lv >= 14 && MON[id].evo) id = MON[id].evo; return id; }
 const TALK = [
@@ -624,6 +733,7 @@ const TRACKS = {
   cave: { bpm: 110, mel: 'E5 - - G5 F#5 - E5 - B4 - - D5 C5 - B4 - E5 - - G5 A5 - B5 - C6 B5 A5 F#5 E5 - - -', chords: ['E3 G3 B3', 'C3 E3 G3', 'A3 C4 E4', 'B3 D#4 F#4'] },
   shop: { bpm: 140, mel: 'C6 E6 G6 E6 C6 - D6 E6 F6 E6 D6 B5 G5 - A5 B5 C6 B5 A5 G5 F5 - A5 C6 D6 - B5 - C6 - - -', chords: ['C4 E4 G4', 'G3 B3 D4', 'F3 A3 C4', 'G3 B3 D4'] },
   battle: { bpm: 184, mel: 'E5 - E5 G5 - E5 A5 G5 E5 - E5 B5 - A5 G5 E5 D5 - D5 F#5 - D5 A5 F#5 C6 - B5 A5 G5 F#5 G5 B5', chords: ['E3 G3 B3', 'D3 F#3 A3', 'C3 E3 G3', 'B2 D#3 F#3'] },
+  pinch: { bpm: 214, mel: 'E6 - D#6 E6 - B5 C6 - E6 - D#6 E6 - B5 A5 - E6 - D#6 E6 - B5 C6 D6 E6 - F6 - E6 D#6 E6 -', chords: ['E3 G3 B3', 'C3 E3 G3', 'A2 C3 E3', 'B2 D#3 F#3'] },
   boss: { bpm: 196, mel: 'A5 C6 E6 A6 G#6 E6 B5 E6 A5 C6 E6 A6 B6 C7 B6 G#6 F6 E6 D6 C6 D6 E6 F6 G#6 A6 - E6 - A5 G#5 A5 -', chords: ['A3 C4 E4', 'E3 G#3 B3', 'F3 A3 C4', 'E3 G#3 B3'] }
 };
 // 곡마다 악기와 박자가 다르다: lead = 멜로디 악기(p25·p12 펄스, square, triangle, sawtooth), arp = 아르페지오 세기, drums = 박자 종류, oct = 베이스가 옥타브로 튀는지
@@ -634,14 +744,17 @@ const STYLE = {
   cave: { lead: 'triangle', lv: .13, arp: .008, drums: 'none', oct: false },
   shop: { lead: 'p12', lv: .08, arp: .012, drums: 'light', oct: true },
   battle: { lead: 'square', lv: .055, arp: .014, drums: 'fast', oct: true },
-  boss: { lead: 'sawtooth', lv: .05, arp: .016, drums: 'heavy', oct: true }
+  boss: { lead: 'sawtooth', lv: .05, arp: .016, drums: 'heavy', oct: true },
+  pinch: { lead: 'square', lv: .06, arp: .018, drums: 'fast', oct: true }
 };
 for (const k in TRACKS) { TRACKS[k].mel = TRACKS[k].mel.split(' '); TRACKS[k].chords = TRACKS[k].chords.map(c => c.split(' ')); Object.assign(TRACKS[k], STYLE[k]); }
 const music = { name: null, step: 0, next: 0, bass: null };
 function wantTrack() {
   if (mode === 'title' || mode === 'starter' || mode === 'ending' || mode === 'grade') return 'title';
-  if (mode === 'shop' || mode === 'daily') return 'shop';
-  if (mode === 'battle') return B && B.trainer ? 'boss' : 'battle';
+  if (mode === 'shop' || mode === 'daily' || mode === 'qr' || mode === 'review') return 'shop';
+  if (mode === 'fish') return 'route';
+  if (mode === 'battle') return B && lead() && lead().hp > 0 && lead().hp <= maxhp(lead().lv) * .3 ? 'pinch' : B && B.trainer ? 'boss' : 'battle';
+  if (mode === 'home' || mode === 'closet' || mode === 'deco') return 'shop';
   if (!AREA) return 'title';
   return AREA.kind === 'village' ? 'town' : AREA.kind === 'cave' || AREA.kind === 'final' ? 'cave' : 'route';
 }
@@ -676,7 +789,7 @@ function musicTick() {
 
 // ===== 상태 =====
 // 게임 버전: 바꿀 때마다 1씩 올린다. 핸드폰 앱의 sw.js 캐시 이름(hanja-monster-v12)과 같은 숫자
-const GAME_VERSION = 'v12';
+const GAME_VERSION = 'v15';
 const SAVE_KEY = 'hanja-monster-v3';
 const GRADE_KEY = 'hanja-monster-grade';
 let S = null;          // 저장되는 진행 상태
@@ -689,7 +802,7 @@ let cur = 0, starterCur = 0, dexCur = 0, wmenuCur = 0, mapCur = 0, titleCur = 0,
 const START = { area: 0, x: 3, y: 7 };
 const PL = { x: START.x, y: START.y, fx: START.x, fy: START.y, t: 1, dir: 'down', moving: false };
 
-function newSave() { return { party: [], box: [], caught: [], seen: [], bag: { ball: 5, pot1: 3 }, money: 500, area: 0, x: START.x, y: START.y, pal: '컬러', colorV: 1, started: false, seals: [], cleared: false, cleared2: false, respawn: { ...START }, visited: [0], gotMap: false, rival: null, rivalDone: {}, gruntDone: {}, grade: 0, dexReward: 0, dailyLast: '', dailyStreak: 0 }; }
+function newSave() { return { party: [], box: [], caught: [], seen: [], bag: { ball: 5, pot1: 3 }, money: 500, area: 0, x: START.x, y: START.y, pal: '컬러', colorV: 1, started: false, seals: [], cleared: false, cleared2: false, respawn: { ...START }, visited: [0], gotMap: false, rival: null, rivalDone: {}, gruntDone: {}, grade: 0, dexReward: 0, dailyLast: '', dailyStreak: 0, wrong: {}, wrongOK: {}, stats: { streak: 0, best: 0, fish: 0, grads: 0, duels: 0 }, ach: [], rod: 0, boxSort: 0, wear: { ...DEFAULT_WEAR }, ward: [], decor: [], room: {} }; }
 function save() { if (!S || !S.started) return; S.x = PL.x; S.y = PL.y; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 function loadSave() { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); if (v && v.party) return v; } catch (e) {} return null; }
 function say(lines, then) { msgs = msgs.concat(Array.isArray(lines) ? lines : [lines]); after = then || null; }
@@ -809,7 +922,614 @@ function finishDaily() {
   if (S.dailyStreak === 30) lines.push('자박사: 30일 연속이라니! 자네는 진정한 글자 박사일세!');
   lines.push('자박사: 내일 또 오게나!');
   DQ = null; save();
+  lines.push(...checkAch());
   say(lines, () => { inLab = false; mode = 'world'; stepOutDoor(); });
+}
+// 정답·오답 기록: 연속 정답과 복습 노트
+function noteAnswer(id, ok) {
+  if (!S || !MON[id]) return;
+  if (ok) {
+    S.stats.streak++; S.stats.best = Math.max(S.stats.best, S.stats.streak);
+    if (S.wrong[id]) { S.wrongOK[id] = (S.wrongOK[id] || 0) + 1; if (S.wrongOK[id] >= 3) { delete S.wrong[id]; delete S.wrongOK[id]; S.stats.grads++; S.money += 50; } }
+  } else { S.stats.streak = 0; S.wrong[id] = (S.wrong[id] || 0) + 1; S.wrongOK[id] = 0; }
+}
+// 새로 깬 업적이 있으면 상품을 주고 알림 문장을 돌려준다
+function checkAch() {
+  const lines = [];
+  ACH.forEach(([name, , prog, [k, n]], i) => {
+    if (S.ach.includes(i)) return;
+    const [v, m] = prog();
+    if (v >= m) { S.ach.push(i); give(k, n); lines.push({ text: `업적 달성! 「${name}」 · ${ITEM[k].name} ${n}개를 받았다!`, sfx: 'seal' }); }
+  });
+  if (lines.length) { lines.push(`지금 칭호: ${titleName()}`); save(); }
+  return lines;
+}
+// 날씨와 밤낮: 실제 시계를 따른다. 비는 3시간마다 30% 확률
+function timeInfo() {
+  const h = new Date().getHours(), blk = Math.floor(Date.now() / 108e5);
+  const rain = ((Math.imul(blk + 7, 2654435761) >>> 0) % 10) < 3;
+  return { night: h >= 19 || h < 6, rain, h };
+}
+const outdoors = () => AREA && AREA.kind !== 'cave' && AREA.kind !== 'final';
+function weatherOverlay(y0, h) {
+  const tw = timeInfo();
+  if (!outdoors()) return;
+  if (tw.night) { ctx.fillStyle = 'rgba(20,24,70,.38)'; ctx.fillRect(0, y0, W, h); }
+  if (tw.rain) {
+    ctx.strokeStyle = 'rgba(200,225,255,.75)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 60; i++) { const x = (i * 53 + frame * 2) % (W + 20) - 10, y = y0 + (i * 97 + frame * 6) % h; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 7); ctx.stroke(); }
+  }
+}
+// 낚시 아저씨: 바다마다 한 명. 몇 번째 바다냐에 따라 파는 낚싯대가 다르다
+const SEAS = () => AREAS.filter(a => a.kind === 'sea').map(a => a.i);
+const fisherHere = () => AREA.kind === 'sea' ? { x: 5, y: AREA.pathY[5] - 1, tier: Math.min(SEAS().indexOf(AREA.i), RODS.length - 1) } : null;
+function drawFisher(x, y) {
+  rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
+  rect(x + 5, y + 12, 2, 3, '#2a3a6a'); rect(x + 9, y + 12, 2, 3, '#2a3a6a');
+  rect(x + 3, y + 7, 10, 6, C.ink); rect(x + 4, y + 7, 8, 6, '#3f78e0'); rect(x + 6, y + 7, 4, 3, '#f0c030');
+  rect(x + 4, y + 2, 8, 6, C.ink); rect(x + 5, y + 3, 6, 4, C.skin); rect(x + 5, y + 6, 6, 1, '#8a6a4a');
+  rect(x + 2, y + 0, 12, 3, C.ink); rect(x + 3, y + 0, 10, 2, '#f0c030');
+  rect(x + 6, y + 4, 1, 1, C.ink); rect(x + 9, y + 4, 1, 1, C.ink);
+  rect(x + 14, y - 6, 1, 18, C.trunk); rect(x + 15, y - 6, 1, 1, C.ink);
+}
+let CONFIRM = null;   // { q, yes, no }
+function ask(q, yes, no) { CONFIRM = { q, yes, no, cur: 0 }; mode = 'confirm'; }
+function talkFisher(f) {
+  const rod = RODS[f.tier];
+  if (S.rod > f.tier) return say([`낚시 아저씨: 허허, 이미 ${eulS(RODS[S.rod - 1].name)} 갖고 있구먼! 물가를 바라보고 A를 누르면 낚시를 할 수 있지.`]);
+  say([`낚시 아저씨: 이 바다엔 물 몬스터가 잔뜩 있다네. 물을 바라보고 A를 누르면 낚시를 할 수 있지.`], () =>
+    ask(`${eulS(rod.name)} ${rod.price}냥에 살 텐가? (가진 돈 ${S.money}냥)`, () => {
+      if (S.money < rod.price) { sfx('wrong'); return say(`낚시 아저씨: 돈이 모자라는구먼. ${rod.price}냥 모아서 다시 오게.`); }
+      S.money -= rod.price; S.rod = f.tier + 1; save(); sfx('item');
+      say([{ text: `${eulS(rod.name)} 샀다!`, sfx: 'coin' }, f.tier ? '낚시 아저씨: 이 낚싯대면 더 크고 귀한 몬스터도 낚인다네!' : '낚시 아저씨: 찌가 흔들릴 때 막대가 초록 칸에 오면 A! 그게 요령이지.']);
+    }, () => say('낚시 아저씨: 그래, 필요하면 언제든 오게.')));
+}
+// 낚시
+let FQ = null;
+function facingWater() {
+  const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[PL.dir];
+  const t = MAP[PL.y + d[1]] && MAP[PL.y + d[1]][PL.x + d[0]];
+  if (t === '~') return true;
+  for (const [dir, [dx, dy]] of Object.entries({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] })) if (MAP[PL.y + dy] && MAP[PL.y + dy][PL.x + dx] === '~') { PL.dir = dir; return true; }
+  return false;
+}
+function startFish() {
+  if (!S.rod) return say('낚싯대가 없다. 바다의 낚시 아저씨가 낚싯대를 판다.');
+  if (!facingWater()) return say('물가에 서서 물을 바라보고 해 보자.');
+  const rod = RODS[S.rod - 1];
+  FQ = { t: 0, phase: 'wait', bite: ri(70, 200), zone0: rand(.25, .65), zone: rod.zone, msg: '찌를 던졌다… 조용히 기다리자.' };
+  mode = 'fish'; sfx('throw');
+}
+function fishMonster() {
+  const rod = RODS[S.rod - 1];
+  const seaMons = AREAS.filter(a => a.kind === 'sea' && a.world === AREA.world).flatMap(a => a.table.map(t => t[0]));
+  let pool = seaMons.filter(id => allowed(id));
+  if (!pool.length) pool = BASES.filter(id => MON[id].t === '水' && allowed(id));
+  const rares = pool.filter(id => MON[id].rare);
+  const id = rares.length && Math.random() < rod.rare ? rnd(rares) : rnd(pool);
+  return { id, lv: ri(AREA.lo, AREA.hi) + rod.lv };
+}
+function fishUpdate() {
+  FQ.t++;
+  if (pressed.b) { FQ = null; mode = 'world'; return say('낚싯대를 거뒀다.'); }
+  if (FQ.phase === 'wait') {
+    if (pressed.a) { FQ = null; mode = 'world'; sfx('wrong'); return say('너무 빨리 당겼다! 물고기가 놀라서 도망갔다.'); }
+    if (FQ.t >= FQ.bite) { FQ.phase = 'bite'; FQ.t = 0; FQ.msg = '찌가 흔들린다! 막대가 초록 칸에 오면 A!'; sfx('bump'); }
+  } else if (FQ.phase === 'bite') {
+    const pos = (FQ.t % 60) / 60, mk = FQ.t % 120 < 60 ? pos : 1 - pos;
+    FQ.mk = mk;
+    if (pressed.a) {
+      if (mk >= FQ.zone0 && mk <= FQ.zone0 + FQ.zone) {
+        FQ = null; S.stats.fish++; sfx('catch');
+        const w = fishMonster();
+        say([`낚싯줄에 ${iga(w.id)} 걸렸다!`], () => startBattle(w));
+      } else { FQ = null; mode = 'world'; sfx('wrong'); say('아깝다! 타이밍이 어긋나서 놓쳤다.'); }
+      return;
+    }
+    if (FQ.t > 240) { FQ = null; mode = 'world'; say('물고기가 미끼만 먹고 도망갔다…'); }
+  }
+}
+function drawFish() {
+  rect(0, 0, W, 110, timeInfo().night ? '#3a4a8a' : '#8fd0ff'); rect(0, 110, W, 78, C.water);
+  for (let i = 0; i < 12; i++) rect((i * 37 + frame) % W, 118 + (i * 13) % 60, 14, 2, C.water2);
+  rect(0, 104, 92, 84, C.sand); rect(0, 104, 92, 3, '#f4e2a8'); rect(88, 104, 4, 84, '#c9a86a'); drawPlayer(40, 88, 'right', 0);
+  const bob = FQ.phase === 'bite' ? Math.sin(frame / 2) * 4 : Math.sin(frame / 20) * 1.5;
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(56, 92); ctx.lineTo(100, 50); ctx.quadraticCurveTo(170, 40, 200, 116 + bob); ctx.stroke();
+  circle(200, 118 + bob, 5, C.hpR, C.ink);
+  { // 찌 둘레 물결: 기다릴 땐 잔잔하게, 입질이 오면 크게 출렁
+    const bite = FQ.phase === 'bite', n = bite ? 3 : 2, sp = bite ? 2 : 1;
+    ctx.strokeStyle = col('#d8f0ff'); ctx.lineWidth = 1;
+    for (let k = 0; k < n; k++) { const r = ((frame * sp + k * 40 / n) % 40) / 40, rw = 6 + r * (bite ? 34 : 20); ctx.globalAlpha = 1 - r; ctx.beginPath(); ctx.ellipse(200, 122 + bob * .3, rw, rw * .3, 0, 0, 7); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    if (bite) { for (let k = 0; k < 5; k++) { const a = frame / 6 + k * 1.26, d = 8 + (frame % 12); rect(Math.round(200 + Math.cos(a) * d), Math.round(112 + bob - Math.abs(Math.sin(a)) * 8), 2, 2, '#ffffff'); } text('!', 214, 88, C.hpR, 24, 'left', 900); }
+  }
+  box(0, 188, W, 100); text(FQ.msg, 16, 204, 3, 14);
+  text(`${RODS[S.rod - 1].name} · B 그만하기`, 16, 226, 2, 11);
+  rect(16, 250, 220, 12, '#d4dde8'); rect(16 + Math.round(220 * FQ.zone0), 250, Math.round(220 * FQ.zone), 12, C.hpG);
+  if (FQ.phase === 'bite') rect(16 + Math.round(220 * (FQ.mk || 0)) - 1, 246, 3, 20, C.ink);
+  text('딱 맞는 때', 244, 250, 2, 10);
+}
+// 두 명 대결 · 복습: 문제 여러 개를 차례로 푸는 공통 진행
+let QR = null;   // { kind: 'duel'|'review', qs, i, cur, fb, sc, right }
+function startDuel() {
+  const pool = gradePool(S.grade);
+  QR = { kind: 'duel', qs: Array.from({ length: 10 }, () => makeQuiz(rnd(pool), 'daily')), i: 0, cur: 0, fb: null, sc: [0, 0] };
+  mode = 'qr'; sfx('encounter');
+}
+function reviewList() { return Object.keys(S.wrong).filter(id => MON[id]).sort((a, b) => S.wrong[b] - S.wrong[a]); }
+function startReview() {
+  const list = reviewList();
+  if (!list.length) return say('복습 노트가 비어 있다! 틀린 글자가 생기면 여기에 모인다.');
+  const qs = shuffle(list).slice(0, 10).map(id => makeQuiz(id, 'daily'));
+  QR = { kind: 'review', qs, i: 0, cur: 0, fb: null, right: 0 };
+  mode = 'qr';
+}
+function qrUpdate() {
+  const q = QR.qs[QR.i];
+  if (QR.fb) {
+    if (pressed.a) {
+      QR.fb = null; QR.i++; QR.cur = 0;
+      if (QR.i >= QR.qs.length) {
+        const r = QR; QR = null; mode = 'world';
+        if (r.kind === 'duel') {
+          S.stats.duels++;
+          const [a, b] = r.sc;
+          say([{ text: a === b ? `무승부! ${a} : ${b}` : `${a > b ? '1P' : '2P'} 승리! ${a} : ${b}`, sfx: 'win' }, '두 사람 모두 잘했어요!', ...checkAch()]);
+        } else {
+          say([`복습 끝! ${r.qs.length}문제 중 ${r.right}개 정답.`, ...(r.grad ? [{ text: `노트에서 ${r.grad}자 졸업! ${r.grad * 50}냥을 받았다!`, sfx: 'coin' }] : []), `복습 노트에 남은 글자: ${reviewList().length}자`, ...checkAch()]);
+        }
+        save();
+      }
+    }
+    return;
+  }
+  if (pressed.b) { QR = null; mode = 'world'; return say('그만했다.'); }
+  QR.cur = quizNav(q, QR.cur);
+  const c = quizChoice(q, QR.cur);
+  if (c < 0) return;
+  const ok = c === q.ans;
+  if (QR.kind === 'duel') { if (ok) QR.sc[QR.i % 2]++; }
+  else { if (ok) QR.right++; const g0 = S.stats.grads; noteAnswer(q.id, ok); if (S.stats.grads > g0) { QR.grad = (QR.grad || 0) + 1; sfx('coin'); } }
+  sfx(ok ? 'right' : 'wrong');
+  QR.fb = { ok, text: `${q.id} = ${MON[q.id].h}` + (QR.kind === 'review' && ok && !S.wrong[q.id] ? '  · 졸업! +50냥' : '') };
+}
+function drawQR() {
+  const q = QR.qs[QR.i];
+  if (QR.kind === 'duel') {
+    rect(0, 0, W, H, '#1c1c3a'); rect(0, 0, W / 2, 40, '#3f6fb8'); rect(W / 2, 0, W / 2, 40, '#e8504c');
+    text('1P', 12, 4, '#ffffff', 12); text(`${QR.sc[0]}점`, 12, 20, '#ffffff', 14, 'left', 900);
+    text('2P', W - 12, 4, '#ffffff', 12, 'right'); text(`${QR.sc[1]}점`, W - 12, 20, '#ffffff', 14, 'right', 900);
+    text(`10문제 중 ${QR.i + 1}번째 · ${QR.i % 2 ? '2P' : '1P'} 차례!`, W / 2, 52, C.plaque, 13, 'center');
+    drawMon(q.id, 116, 66, 88);
+  } else {
+    screenBg('복습 노트', `${QR.i + 1}/${QR.qs.length} · 정답 ${QR.right}`);
+    drawMon(q.id, 116, 40, 100);
+  }
+  box(0, 188, W, 100);
+  if (msgs.length) return;
+  if (QR.fb) { text(QR.fb.ok ? '정답!' : '땡!', 16, 202, QR.fb.ok ? C.hpG : C.hpR, 18, 'left', 900); text(QR.fb.text, 16, 232, 3, 14); text('A 다음', W - 16, 264, 2, 11, 'right'); }
+  else drawQuizBox(q, QR.cur, 188);
+}
+// 보관함
+const BOX_SORTS = ['레벨순', '급수순', '속성순', '새로 잡은 순'];
+let boxCur = 0, boxSwap = false;
+function boxList() {
+  const l = S.box.map((m, i) => ({ m, i }));
+  const k = S.boxSort;
+  if (k === 0) l.sort((a, b) => b.m.lv - a.m.lv);
+  if (k === 1) l.sort((a, b) => gradeOf(b.m.id) - gradeOf(a.m.id));
+  if (k === 2) l.sort((a, b) => MON[a.m.id].t.localeCompare(MON[b.m.id].t));
+  if (k === 3) l.reverse();
+  return l;
+}
+function drawBox() {
+  screenBg('보관함', `${S.box.length}마리`);
+  BOX_SORTS.forEach((t, i) => { const x = 8 + i * 77; rect(x, 26, 72, 18, i === S.boxSort ? C.hpR : '#d4dde8'); text(t, x + 36, 28, i === S.boxSort ? '#ffffff' : C.ink, 11, 'center'); });
+  const l = boxList();
+  if (!l.length) text('보관함이 비어 있다. 동료가 6명일 때 잡으면 여기로 온다.', W / 2, 120, 2, 11, 'center');
+  const top = clamp(boxCur - 3, 0, Math.max(0, l.length - 7));
+  l.slice(top, top + 7).forEach(({ m }, k) => {
+    const i = top + k, y = 50 + k * 26;
+    if (i === boxCur) rect(4, y - 2, W - 8, 25, '#cfe2ff');
+    drawMon(m.id, 6, y - 6, 30); text(`${m.id} ${MON[m.id].h}`, 42, y + 2, 3, 13);
+    text(`Lv.${m.lv}`, 210, y + 3, 2, 11); text(`${gradeOf(m.id)}급`, 252, y + 3, '#3f6fb8', 11); text(MON[m.id].t, W - 14, y + 3, 2, 11, 'right');
+  });
+  box(4, 236, 312, 48);
+  text(S.party.length < 6 ? 'A 동료로 데려오기 · ◀ ▶ 정렬 · B 닫기' : 'A 동료와 바꾸기 · ◀ ▶ 정렬 · B 닫기', 18, 250, 2, 11);
+  text(`동료 ${S.party.length}/6 · 보관함 ${S.box.length}`, 18, 266, 3, 11);
+}
+function boxUpdate() {
+  const l = boxList();
+  if (boxSwap) {
+    cur = listNav(S.party.length, cur);
+    if (pressed.b) { boxSwap = false; return; }
+    if (pressed.a && l[boxCur]) {
+      const bi = l[boxCur].i, out = S.party[cur], inn = S.box[bi];
+      S.party[cur] = inn; S.box[bi] = out; boxSwap = false; save(); sfx('ok');
+      say(`${iga(inn.id)} 동료가 되고, ${eunn(out.id)} 보관함으로 갔다.`);
+    }
+    return;
+  }
+  boxCur = listNav(l.length, boxCur);
+  if (pressed.left || pressed.right) { S.boxSort = (S.boxSort + (pressed.right ? 1 : 3)) % 4; boxCur = 0; sfx('move'); }
+  if (pressed.b || pressed.menu) { mode = 'world'; return; }
+  if (pressed.a && l[boxCur]) {
+    if (S.party.length < 6) { const m = S.box.splice(l[boxCur].i, 1)[0]; S.party.push(m); save(); sfx('item'); say(`${iga(m.id)} 동료가 되었다! (동료 ${S.party.length}/6)`); boxCur = Math.max(0, boxCur - 1); }
+    else { boxSwap = true; cur = 0; }
+  }
+}
+// 복습 노트 화면
+function drawReview() {
+  const list = reviewList();
+  screenBg('복습 노트', `틀린 글자 ${list.length}자`);
+  text(list.length ? '자주 틀린 글자 (3번 연속 맞히면 졸업)' : '틀린 글자가 없다! 아주 잘하고 있어요.', 12, 30, 2, 11);
+  list.slice(0, 6).forEach((id, i) => {
+    const x = 8 + (i % 3) * 102, y = 46 + Math.floor(i / 3) * 70, n = S.wrong[id], ok = S.wrongOK[id] || 0;
+    rect(x, y, 98, 64, '#ffffff'); rect(x, y, 98, 2, C.hpR);
+    text(id, x + 24, y + 10, C.ink, 30, 'center', 900); text(MON[id].h, x + 66, y + 14, 3, 11, 'center'); text(`틀림 ${n}번`, x + 66, y + 34, C.hpR, 10, 'center');
+    for (let k = 0; k < 3; k++) rect(x + 48 + k * 12, y + 50, 10, 5, k < ok ? C.hpG : '#d4dde8');
+  });
+  box(4, 196, 312, 88);
+  text(`복습할 글자: ${list.length}자 · 졸업한 글자: ${S.stats.grads}자`, 18, 208, 3, 12);
+  text('3번 연속 맞혀서 노트에서 없애면 한 글자에 50냥!', 18, 228, 2, 10);
+  rect(18, 248, 150, 26, list.length ? C.hpR : '#b9c1cc'); text('A 복습 시작 (최대 10문제)', 93, 254, '#ffffff', 11, 'center'); text('B 닫기', 180, 256, 2, 10);
+}
+// 업적 화면
+let achCur = 0;
+function drawAch() {
+  screenBg('업적', `칭호: ${titleName()}`);
+  const top = clamp(achCur - 2, 0, ACH.length - 6);
+  ACH.slice(top, top + 6).forEach(([name, desc, prog, [k, n]], j) => {
+    const i = top + j, y = 28 + j * 34, done = S.ach.includes(i), [v, m] = prog();
+    rect(6, y, W - 12, 31, i === achCur ? '#cfe2ff' : done ? '#fff4c8' : '#ffffff');
+    circle(22, y + 15, 9, done ? C.plaque : '#d4dde8', C.ink); text(done ? '★' : '☆', 22, y + 7, C.ink, 11, 'center');
+    text(name, 38, y + 3, 3, 13); text(`${desc} · 상품 ${ITEM[k].name} ${n}`, 38, y + 18, 2, 9);
+    hpBar(212, y + 6, 64, Math.max(0, v), m); text(`${Math.max(0, v)}/${m}`, W - 12, y + 16, 3, 10, 'right');
+  });
+  const next = TITLES.find(t => t[0] > S.ach.length);
+  box(4, 236, 312, 48);
+  text(`달성 ${S.ach.length}/${ACH.length}` + (next ? ` · 다음 칭호 「${next[1]}」까지 ${next[0] - S.ach.length}개` : ' · 최고 칭호!'), 18, 248, 3, 11);
+  text('▲ ▼ 둘러보기 · B 닫기', 18, 266, 2, 10);
+}
+// 사진관: 도감에서 잡은 몬스터를 크게 본다
+let photoId = null;
+function drawPhoto() {
+  const id = photoId, o = (ORIGIN[id] || '').split('|');
+  rect(0, 0, W, H, '#fff8e8'); rect(0, 0, W, 22, C.bar); text(`사진관 · No.${IDS.indexOf(id) + 1}`, 10, 4, '#ffffff', 13); text(`${gradeOf(id)}급`, W - 10, 5, C.plaque, 11, 'right');
+  rect(14, 32, 130, 130, '#ffffff'); rect(14, 32, 130, 2, C.ink); drawMon(id, 22, 38, 114);
+  text(id, 228, 30, C.ink, 54, 'center', 900); text(MON[id].h, 228, 96, 3, 18, 'center');
+  text(`${MON[id].t} 속성 · ${KIND_WORD[HABITAT[id]] || '진화'}`, 228, 124, 2, 11, 'center');
+  if (S.party.some(m => m.id === id)) text('동료', 228, 142, C.hpR, 11, 'center');
+  box(4, 172, 312, 112);
+  text('글자의 원리', 18, 184, '#3f6fb8', 12);
+  const expl = o[0] || MON[id].why || `뜻은 「${MON[id].h.split(' ')[0]}」. 이 글자가 들어간 낱말을 찾아보자!`;
+  wrap(expl, 284, 12).slice(0, 2).forEach((l, k) => text(l, 18, 204 + k * 18, 3, 12));
+  if (o[1]) text(`예: ${o[1]}`, 18, 242, 2, 11);
+  text('◀ ▶ 다른 몬스터 · A 동료 넣기/빼기 · B 닫기', 18, 264, 2, 10);
+}
+function photoUpdate() {
+  const got = IDS.filter(i => S.caught.includes(i)), k = got.indexOf(photoId);
+  if (pressed.left) { photoId = got[(k + got.length - 1) % got.length]; sfx('move'); }
+  if (pressed.right) { photoId = got[(k + 1) % got.length]; sfx('move'); }
+  if (pressed.a) dexToggle(photoId);
+  if (pressed.b || pressed.menu) { mode = 'dex'; dexCur = IDS.indexOf(photoId); }
+}
+function drawConfirm() {
+  drawWorld();
+  box(20, 150, 280, 90);
+  wrap(CONFIRM.q, 250, 13).slice(0, 2).forEach((l, k) => text(l, 34, 164 + k * 20, 3, 13));
+  ['예', '아니오'].forEach((t, i) => { text(t, 110 + i * 80, 212, 3, 14); if (i === CONFIRM.cur) cursor(96 + i * 80, 215); });
+}
+// ===== 우리 집 (아이 방) =====
+const RX = 32, RY = 30, RWALL = 40, RFY = RY + RWALL;   // 바닥 16칸 x 8줄
+let HM = null;   // 집 안 주인공 위치
+const WALL_SPOTS = [RX + 10, RX + 38, RX + 148, RX + 174];
+const FLOOR_SPOTS = [[8, 0], [11, 0], [14, 3], [14, 6], [11, 6], [3, 6], [0, 7], [4, 4]];
+const SPOTS = [...WALL_SPOTS.map((x, i) => ({ k: 'W' + i, type: 'wall', name: `벽 ${i + 1}`, x })), ...FLOOR_SPOTS.map(([c, r], i) => ({ k: 'F' + i, type: 'floor', name: `바닥 ${i + 1}`, c, r })), { k: 'R', type: 'rug', name: '러그 자리' }];
+function homeSolid(c, r) {
+  if (c < 0 || c > 15 || r < 0 || r > 7) return true;
+  if (c <= 2 && r <= 4) return true;            // 침대
+  if (c >= 4 && c <= 6 && r === 0) return true; // 책상
+  if (c === 5 && r === 1) return true;          // 의자
+  if (c >= 12 && c <= 14 && r <= 1) return true; // 옷장
+  return FLOOR_SPOTS.some(([fc, fr], i) => fc === c && fr === r && S.room['F' + i]);
+}
+// 작은 몬스터: 두 배로 그려 반으로 줄여야 테두리가 너무 굵지 않다
+function miniMon(id, x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(.5, .5); drawMon(id, 0, 0, s * 2); ctx.restore(); }
+const ob = (x, y, w, h, f) => { rect(x, y, w, h, C.ink); rect(x + 1, y + 1, w - 2, h - 2, f); };
+function drawDecor(id, x, y) {
+  if (!id) return;
+  if (id.startsWith('doll:')) { const m = id.slice(5); if (MON[m]) miniMon(m, x - 3, y - 6, 22); return; }
+  const f = frame;
+  switch (id) {
+    // 벽 (20 x 24 칸)
+    case 'd_calendar': ob(x + 2, y + 2, 16, 20, '#ffffff'); rect(x + 3, y + 3, 14, 5, '#e04848'); for (let k = 0; k < 9; k++) rect(x + 5 + (k % 3) * 4, y + 10 + Math.floor(k / 3) * 4, 2, 2, k === 4 ? '#e04848' : '#8a8a98'); break;
+    case 'd_frame': ob(x, y, 20, 22, '#c27a3c'); rect(x + 3, y + 3, 14, 16, '#ffffff'); text('字', x + 10, y + 4, C.ink, 12, 'center', 900); break;
+    case 'd_poster': ob(x, y, 20, 24, '#ffe8a0'); miniMon(S.party[0] ? S.party[0].id : '木', x + 1, y + 3, 18); break;
+    case 'd_clock': circle(x + 10, y + 11, 9, '#ffffff', C.ink); rect(x + 10, y + 5, 1, 6, C.ink); rect(x + 10, y + 11, 4, 1, '#e04848'); break;
+    case 'd_mirror': ob(x + 3, y, 14, 22, '#c8e8f8'); rect(x + 5, y + 3, 2, 8, '#ffffff'); rect(x + 9, y + 3, 1, 4, '#ffffff'); break;
+    case 'd_lights': rect(x - 6, y + 4, 32, 1, C.ink); ['#e04848', '#f0c030', '#3fb05a', '#3a8ae0', '#f0a0c0'].forEach((c, k) => { const on = (Math.floor(f / 20) + k) % 2; rect(x - 4 + k * 7, y + 5, 3, 4, on ? c : '#8a8a98'); }); break;
+    case 'd_shelf': rect(x - 2, y + 15, 24, 3, '#8a5228'); rect(x, y + 7, 4, 8, '#e04848'); rect(x + 5, y + 5, 4, 10, '#3a8ae0'); circle(x + 16, y + 11, 4, '#3fb05a', C.ink); break;
+    case 'd_rainbow': ob(x - 1, y + 2, 22, 18, '#ffffff'); ['#e04848', '#f0c030', '#3fb05a', '#3a8ae0'].forEach((c, k) => rect(x + 2, y + 5 + k * 3, 16, 2, c)); break;
+    case 'd_map': ob(x - 1, y + 2, 22, 18, '#e8d098'); for (let k = 0; k < 5; k++) rect(x + 2 + k * 3, y + 15 - k * 2, 2, 1, '#8a5228'); rect(x + 15, y + 5, 3, 1, '#e04848'); rect(x + 16, y + 4, 1, 3, '#e04848'); break;
+    case 'd_cert': ob(x - 1, y + 3, 22, 16, '#fff4c8'); rect(x + 2, y + 7, 14, 1, C.ink); rect(x + 2, y + 10, 10, 1, C.ink); circle(x + 15, y + 14, 3, '#e04848'); break;
+    // 바닥 (16 x 16 칸, 키 큰 것은 위로 솟음)
+    case 'd_plant': ob(x + 3, y + 9, 10, 7, '#d0603a'); rect(x + 1, y + 3, 6, 6, '#3fa060'); rect(x + 8, y + 1, 7, 7, '#3fa060'); rect(x + 5, y - 1, 6, 6, '#5cc07a'); break;
+    case 'd_sun': rect(x + 7, y + 2, 2, 10, '#2a7a40'); rect(x + 9, y + 6, 3, 2, '#3fa060'); circle(x + 8, y - 1, 5, '#f0c030', C.ink); circle(x + 8, y - 1, 2, '#8a5228'); ob(x + 4, y + 11, 8, 5, '#d0603a'); break;
+    case 'd_lamp': rect(x + 5, y + 13, 6, 2, C.ink); rect(x + 7, y + 4, 2, 9, '#c8c8d0'); ob(x + 3, y - 2, 10, 7, '#f0d060'); if (timeInfo().night) { ctx.globalAlpha = .25; circle(x + 8, y + 6, 12, '#fff6b0'); ctx.globalAlpha = 1; } break;
+    case 'd_star': rect(x + 2, y + 6, 12, 5, C.ink); rect(x + 6, y + 2, 4, 13, C.ink); rect(x + 3, y + 7, 10, 3, '#f0c030'); rect(x + 7, y + 3, 2, 11, '#f0c030'); rect(x + 6, y + 8, 1, 1, C.ink); rect(x + 9, y + 8, 1, 1, C.ink); break;
+    case 'd_bear': circle(x + 8, y + 10, 6, '#b87840', C.ink); circle(x + 4, y - 1, 2, '#b87840', C.ink); circle(x + 12, y - 1, 2, '#b87840', C.ink); circle(x + 8, y + 3, 5, '#b87840', C.ink); rect(x + 6, y + 2, 1, 1, C.ink); rect(x + 9, y + 2, 1, 1, C.ink); rect(x + 7, y + 4, 2, 1, '#6a3a20'); rect(x + 6, y + 9, 4, 3, '#e8c090'); break;
+    case 'd_cake': rect(x + 1, y + 14, 14, 1, '#c8c8d0'); ob(x + 2, y + 6, 12, 8, '#f8d8e0'); rect(x + 3, y + 7, 10, 2, '#ffffff'); rect(x + 7, y + 3, 2, 3, '#e04848'); rect(x + 7, y + 1, 1, 2, '#f0c030'); break;
+    case 'd_globe': circle(x + 8, y + 5, 6, '#3a8ae0', C.ink); rect(x + 5, y + 2, 3, 3, '#3fb05a'); rect(x + 9, y + 6, 3, 2, '#3fb05a'); rect(x + 7, y + 11, 2, 3, '#8a5228'); rect(x + 4, y + 14, 8, 2, '#8a5228'); break;
+    case 'd_drum': ob(x + 2, y + 5, 12, 10, '#e04848'); rect(x + 3, y + 5, 10, 3, '#f4e8d0'); rect(x + 3, y + 11, 10, 1, '#f0c030'); rect(x + 1, y + 1, 1, 6, '#8a5228'); rect(x + 14, y + 1, 1, 6, '#8a5228'); break;
+    case 'd_books': ob(x, y - 9, 16, 25, '#8a5228'); [[-1, '#e04848', '#3a8ae0', '#f0c030'], [7, '#3fb05a', '#7a5cc0', '#e04848']].forEach(([yy, ...cs]) => cs.forEach((c, k) => rect(x + 2 + k * 4, y + yy - 6, 3, 7, c))); rect(x + 1, y - 1, 14, 1, C.ink); rect(x + 1, y + 7, 14, 1, C.ink); break;
+    case 'd_tree': ob(x + 3, y + 10, 10, 6, '#c0603a'); rect(x + 7, y + 2, 2, 8, '#8a5228'); circle(x + 8, y - 3, 8, '#3fa060', C.ink); circle(x + 5, y - 5, 3, '#5cc07a'); break;
+    case 'd_tank': ob(x, y + 2, 16, 13, '#9ad8f8'); rect(x + 1, y + 3, 14, 2, '#d8f0ff'); { const fx = x + 3 + Math.floor(f / 15) % 7; rect(fx, y + 7, 4, 3, '#f08040'); rect(fx - 1, y + 8, 1, 1, '#f08040'); } rect(x + 1, y + 12, 14, 2, '#e8d48a'); break;
+    case 'd_train': ob(x - 2, y + 5, 10, 9, '#e04848'); rect(x, y + 2, 3, 3, C.ink); ob(x + 8, y + 7, 9, 7, '#3a8ae0'); for (const wx of [0, 5, 10, 14]) rect(x + wx, y + 14, 2, 2, C.ink); break;
+    case 'd_robot': rect(x + 7, y - 6, 2, 3, C.ink); circle(x + 8, y - 7, 1, '#e04848'); ob(x + 4, y - 3, 8, 7, '#c8d0e0'); rect(x + 6, y - 1, 1, 2, '#e04848'); rect(x + 9, y - 1, 1, 2, '#e04848'); ob(x + 3, y + 4, 10, 10, '#a8b0c0'); rect(x + 6, y + 7, 4, 3, '#3a8ae0'); rect(x + 4, y + 14, 3, 2, C.ink); rect(x + 9, y + 14, 3, 2, C.ink); break;
+    case 'd_piano': ob(x - 4, y - 7, 24, 21, '#1a1a22'); rect(x - 3, y + 5, 22, 5, '#ffffff'); for (let k = 0; k < 7; k++) rect(x - 2 + k * 3, y + 5, 1, 3, '#1a1a22'); rect(x - 2, y - 5, 20, 1, '#3a3a48'); break;
+    case 'd_trophy': rect(x + 3, y + 13, 10, 3, C.ink); rect(x + 6, y + 9, 4, 4, '#c89a30'); ob(x + 2, y - 1, 12, 11, '#f0c040'); rect(x, y + 1, 2, 5, '#f0c040'); rect(x + 14, y + 1, 2, 5, '#f0c040'); rect(x + 5, y + 1, 2, 4, '#fff0a0'); break;
+  }
+}
+const RUG = { x: RX + 96, y: RFY + 48, w: 80, h: 46 };
+function drawRug(id) {
+  if (!id) return;
+  const { x, y, w, h } = RUG;
+  if (id === 'r_stripe') { ob(x, y, w, h, '#f4d060'); for (let k = 0; k < 4; k++) rect(x + 2, y + 6 + k * 10, w - 4, 3, k % 2 ? '#e8607a' : '#3a8ae0'); }
+  if (id === 'r_check') { ob(x, y, w, h, '#ffffff'); for (let r = 0; r < 5; r++) for (let c = 0; c < 9; c++) if ((r + c) % 2) rect(x + 1 + c * 9, y + 1 + r * 9, 9, 9, '#e04848'); }
+  if (id === 'r_heart') { ob(x, y, w, h, '#f8c8d8'); const hx = x + 30, hy = y + 12; rect(hx + 2, hy, 6, 4, '#e8507a'); rect(hx + 12, hy, 6, 4, '#e8507a'); rect(hx, hy + 3, 20, 6, '#e8507a'); rect(hx + 3, hy + 9, 14, 4, '#e8507a'); rect(hx + 7, hy + 13, 6, 4, '#e8507a'); }
+  if (id === 'r_star') { ob(x, y, w, h, '#2a3a7a'); [[8, 8], [30, 20], [56, 10], [66, 32], [18, 32], [44, 34]].forEach(([dx, dy], k) => { const c = (Math.floor(frame / 25) + k) % 3 ? '#f0d040' : '#ffffff'; rect(x + dx, y + dy + 1, 5, 1, c); rect(x + dx + 2, y + dy - 1, 1, 5, c); }); }
+  if (id === 'r_rainbow') { ob(x, y, w, h, '#ffffff'); ['#e04848', '#f08a30', '#f0c030', '#3fb05a', '#3a8ae0', '#7a5cc0'].forEach((c, k) => rect(x + 2, y + 2 + k * 7, w - 4, 7, c)); }
+  if (id === 'r_gold') { ob(x, y, w, h, '#e0b030'); rect(x + 4, y + 4, w - 8, h - 8, '#f0c848'); rect(x + 6, y + 6, w - 12, h - 12, '#e0b030'); text('字', x + w / 2, y + 12, '#fff0a0', 18, 'center', 900); }
+}
+function drawRoom() {
+  rect(0, 0, W, H, '#14141c');
+  rect(RX, RY, 256, RWALL, '#bfe0f0');
+  for (let x = 0; x < 256; x += 8) rect(RX + x, RY, 3, RWALL, '#acd4ea');
+  rect(RX, RY + RWALL - 5, 256, 5, '#f4f4f4'); rect(RX, RY + RWALL - 1, 256, 1, '#9aa4b0');
+  ob(RX + 96, RY + 6, 40, 26, timeInfo().night ? '#2a3a7a' : '#7ac8f8'); rect(RX + 115, RY + 7, 2, 24, C.ink); rect(RX + 97, RY + 18, 38, 2, C.ink);
+  if (timeInfo().night) { rect(RX + 101, RY + 10, 3, 3, '#fff6b0'); rect(RX + 125, RY + 23, 1, 1, '#ffffff'); } else { rect(RX + 99, RY + 9, 4, 3, '#ffffff'); rect(RX + 119, RY + 9, 4, 3, '#ffffff'); }
+  rect(RX + 92, RY + 4, 4, 30, '#f07a7a'); rect(RX + 136, RY + 4, 4, 30, '#f07a7a');
+  for (let ty = 0; ty < 16; ty++) {
+    const y = RFY + ty * 8, off = (ty % 2) * 16;
+    rect(RX, y, 256, 8, ty % 2 ? '#c88a52' : '#c2844c'); rect(RX, y + 7, 256, 1, '#9a6234');
+    for (let x = 32 - off; x < 256; x += 32) rect(RX + x, y, 1, 7, '#9a6234');
+  }
+  rect(RX + 112, RFY + 118, 32, 10, '#3fa060'); rect(RX + 114, RFY + 120, 28, 1, '#5cc07a');
+  drawRug(S.room.R);
+  WALL_SPOTS.forEach((x, i) => drawDecor(S.room['W' + i], x, RY + 8));
+  // 옷장
+  const wx = RX + 192, wy = RY + 10;
+  ob(wx, wy, 48, 54, '#d08a4a'); rect(wx + 1, wy + 1, 46, 4, '#e8a868'); rect(wx + 23, wy + 5, 2, 44, '#8a5228');
+  rect(wx + 4, wy + 8, 17, 38, '#c27a3c'); rect(wx + 27, wy + 8, 17, 38, '#c27a3c');
+  rect(wx + 19, wy + 24, 2, 6, '#f0d040'); rect(wx + 27, wy + 24, 2, 6, '#f0d040'); rect(wx + 1, wy + 49, 46, 4, '#8a5228');
+  text('옷장', wx + 24, wy + 10, '#fff3d6', 9, 'center');
+  // 침대
+  const bx = RX + 2, by = RFY - 2;
+  ob(bx, by, 44, 80, '#8a5228'); rect(bx + 3, by + 3, 38, 74, '#ffffff'); rect(bx + 6, by + 6, 32, 13, '#f4f4f4'); rect(bx + 6, by + 18, 32, 1, '#c8c8d0');
+  rect(bx + 3, by + 26, 38, 50, '#3a8ae0'); for (let k = 0; k < 6; k++) rect(bx + 3, by + 30 + k * 8, 38, 2, '#5aa8f8');
+  // 책상과 의자
+  const dx = RX + 64, dy = RY + RWALL - 8;
+  ob(dx, dy, 48, 24, '#e8b878'); rect(dx + 1, dy + 1, 46, 3, '#f4cc90');
+  rect(dx + 4, dy + 7, 12, 9, '#fbfbf0'); rect(dx + 6, dy + 9, 6, 1, C.ink); rect(dx + 28, dy + 6, 4, 10, '#e04848'); rect(dx + 33, dy + 7, 4, 9, '#3fa060'); rect(dx + 38, dy + 5, 3, 11, '#f0c040');
+  ob(dx + 17, RFY + 18, 14, 13, '#e04848'); rect(dx + 19, RFY + 20, 10, 3, '#f07070');
+  FLOOR_SPOTS.forEach(([c, r], i) => drawDecor(S.room['F' + i], RX + c * 16, RFY + r * 16));
+}
+function drawHome() {
+  drawRoom();
+  const t = HM.moving ? HM.t : 1;
+  const px = (HM.fx + (HM.x - HM.fx) * t) * 16, py = (HM.fy + (HM.y - HM.fy) * t) * 16;
+  drawPlayer(Math.round(RX + px), Math.round(RFY + py - 3), HM.dir, HM.moving && t < .5 ? 1 : 0);
+  rect(0, H - 18, W, 18, C.bar); text(`우리 집 · ${S.money}냥 · 옷장=옷  책상=꾸미기  침대=쉬기`, W / 2, H - 16, '#ffffff', 10, 'center');
+}
+function homeUpdate() {
+  if (HM.moving) { HM.t += 1 / 8; if (HM.t >= 1) { HM.t = 1; HM.moving = false; HM.fx = HM.x; HM.fy = HM.y; } return; }
+  if (pressed.menu || pressed.b) return say('옷장(옷 갈아입기) · 책상(방 꾸미기) · 침대(쉬기)를 쓸 수 있다. 나가려면 아래쪽 초록 매트로!');
+  const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  if (pressed.a) {
+    const [dx, dy] = D[HM.dir], tx = HM.x + dx, ty = HM.y + dy;
+    sfx('blip');
+    if (tx >= 12 && tx <= 14 && ty >= 0 && ty <= 1) return openCloset();
+    if (tx >= 4 && tx <= 6 && ty === 0) { mode = 'deco'; DC = { spot: 0, cat: null }; return; }
+    if (tx === 5 && ty === 1) return say('내 의자. 책상에서 A를 누르면 방을 꾸밀 수 있다.');
+    if (tx <= 2 && ty >= 0 && ty <= 4) { healAll(); save(); return say(['포근한 침대에서 한숨 푹 잤다… 쿨쿨.', { text: '동료들의 기운이 모두 회복되었다.', sfx: 'heal' }]); }
+    if (ty < 0) return say(tx >= 6 && tx <= 8 ? (timeInfo().night ? '창밖에 별이 반짝인다.' : '창밖으로 마을이 보인다.') : '하늘색 줄무늬 벽지.');
+    const fi = FLOOR_SPOTS.findIndex(([c, r]) => c === tx && r === ty);
+    if (fi >= 0 && S.room['F' + fi]) return say(`${decorInfo(S.room['F' + fi]).name}. 보기만 해도 기분이 좋다!`);
+    return;
+  }
+  for (const k of ['up', 'down', 'left', 'right']) if (held[k]) {
+    HM.dir = k;
+    const nx = HM.x + D[k][0], ny = HM.y + D[k][1];
+    if (ny > 7 && (HM.x === 7 || HM.x === 8)) { sfx('door'); mode = 'world'; HM = null; stepOutDoor(); return; }
+    if (!homeSolid(nx, ny)) { HM.fx = HM.x; HM.fy = HM.y; HM.x = nx; HM.y = ny; HM.t = 0; HM.moving = true; }
+    else if (frame - bumpT > 18) { bumpT = frame; sfx('bump'); }
+    break;
+  }
+}
+// ===== 옷장 =====
+let CL = null;   // { slot, cur, confirm }
+const owns = w => w.price === 0 && !w.need ? true : w.need ? S.ach.length >= w.need : S.ward.includes(w.id);
+function openCloset() { CL = { slot: 0, cur: 0, confirm: null }; mode = 'closet'; clSync(); }
+const clList = () => WEAR.filter(w => w.slot === WEAR_SLOTS[CL.slot][0]);
+function clSync() { const l = clList(); CL.cur = Math.max(0, l.findIndex(w => w.id === S.wear[WEAR_SLOTS[CL.slot][0]])); clTry(); }
+function clTry() { const w = clList()[CL.cur]; TRY = { ...S.wear, [w.slot]: w.id }; CL.confirm = null; }
+function closetUpdate() {
+  const l = clList();
+  if (pressed.b || pressed.menu) { TRY = null; CL = null; mode = 'home'; save(); return; }
+  if (pressed.left || pressed.right) { CL.slot = (CL.slot + (pressed.right ? 1 : 4)) % 5; sfx('move'); clSync(); return; }
+  if (pressed.up || pressed.down) { CL.cur = (CL.cur + (pressed.down ? 1 : l.length - 1)) % l.length; sfx('move'); clTry(); return; }
+  if (pressed.a) {
+    const w = l[CL.cur];
+    if (owns(w)) { S.wear[w.slot] = w.id; save(); sfx('item'); return; }
+    if (w.need) { sfx('wrong'); return say(`${w.name}: 업적을 ${w.need}개 달성하면 받을 수 있다! (지금 ${S.ach.length}개)`); }
+    if (CL.confirm !== w.id) { CL.confirm = w.id; sfx('blip'); return; }
+    if (S.money < w.price) { sfx('wrong'); CL.confirm = null; return say(`돈이 모자란다! ${w.name}은(는) ${w.price}냥이다. (가진 돈 ${S.money}냥)`); }
+    S.money -= w.price; S.ward.push(w.id); S.wear[w.slot] = w.id; CL.confirm = null; save(); sfx('coin');
+    say({ text: `${w.name}을(를) 사서 입었다! 잘 어울린다!`, sfx: 'item' });
+  }
+}
+function drawCloset() {
+  rect(0, 0, W, H, '#fff8e8'); rect(0, 0, W, 22, C.bar); text('옷장', 10, 4, '#ffffff', 13); text(`${S.money}냥`, W - 10, 5, C.plaque, 12, 'right');
+  rect(8, 28, 116, 156, '#ffffff'); rect(8, 28, 116, 2, C.ink); rect(8, 168, 116, 16, '#e8dcc8');
+  const dirs = ['down', 'left', 'up', 'right'], d = dirs[Math.floor(frame / 70) % 4];
+  ctx.save(); ctx.translate(18, 58); ctx.scale(6, 6); drawPlayer(0, 0, d, 0); ctx.restore();
+  text('빙글빙글 돌아봐요', 66, 171, 2, 9, 'center');
+  WEAR_SLOTS.forEach(([, n], i) => { const x = 130 + i * 37; rect(x, 28, 35, 17, i === CL.slot ? C.hpR : '#d4dde8'); text(n, x + 17, 30, i === CL.slot ? '#ffffff' : C.ink, 10, 'center'); });
+  const l = clList(), top = clamp(CL.cur - 3, 0, Math.max(0, l.length - 7));
+  l.slice(top, top + 7).forEach((w, k) => {
+    const i = top + k, y = 50 + k * 19, own = owns(w), wear = S.wear[w.slot] === w.id;
+    if (i === CL.cur) rect(130, y - 2, 184, 18, '#cfe2ff');
+    if (w.c) { rect(134, y + 2, 10, 10, C.ink); rect(135, y + 3, 8, 8, w.c); }
+    text(w.name, 150, y, own ? 3 : 2, 11);
+    text(wear ? '입는 중' : own ? '가짐' : w.need ? `업적 ${w.need}` : `${w.price}냥`, 310, y + 1, wear ? C.hpR : own ? C.hpG : w.need ? '#3f6fb8' : S.money < w.price ? 1 : 2, 10, 'right');
+  });
+  if (l.length > 7) { rect(316, 50, 2, 133, '#d4dde8'); rect(316, 50 + Math.round(133 * top / l.length), 2, Math.round(133 * 7 / l.length), C.ink); }
+  box(4, 190, 312, 94);
+  const w = l[CL.cur], own = owns(w);
+  text(`${w.name}`, 18, 202, 3, 13);
+  if (CL.confirm === w.id) { text(`${w.price}냥에 살까요? 한 번 더 A를 누르면 사요!`, 18, 224, C.hpR, 12); }
+  else text(own ? (S.wear[w.slot] === w.id ? '지금 입고 있어요.' : 'A를 누르면 입어요.') : w.need ? `업적 ${w.need}개를 달성하면 받아요. (지금 ${S.ach.length}개)` : `입어 보는 중! 마음에 들면 A로 사요. (${w.price}냥)`, 18, 224, 2, 11);
+  text('◀▶ 종류 · ▲▼ 고르기 · A 입기/사기 · B 닫기', 18, 262, 2, 10);
+}
+// ===== 방 꾸미기 =====
+let DC = null;   // { spot, cat: { list, cur, confirm } }
+function decorOptions(type) {
+  const base = DECOR.filter(d => d.type === type).map(d => d.id);
+  const dolls = type === 'floor' ? S.decor.filter(id => id.startsWith('doll:')) : [];
+  return [...base, ...dolls].filter(id => { const d = decorInfo(id); return d.need ? S.ach.length >= d.need : S.decor.includes(id); });
+}
+function catalog(type) {
+  const list = DECOR.filter(d => d.type === type).map(d => d.id);
+  if (type === 'floor') for (const m of S.party) if (!list.includes('doll:' + m.id)) list.push('doll:' + m.id);
+  return list;
+}
+const decorOwned = id => { const d = decorInfo(id); return d.need ? S.ach.length >= d.need : S.decor.includes(id); };
+function placeDecor(spot, id) {
+  for (const k in S.room) if (S.room[k] === id) delete S.room[k];
+  if (id) S.room[spot.k] = id; else delete S.room[spot.k];
+}
+function decoUpdate() {
+  const spot = SPOTS[DC.spot];
+  if (DC.cat) {
+    const c = DC.cat, id = c.list[c.cur], d = decorInfo(id);
+    if (pressed.b || pressed.menu) { DC.cat = null; return; }
+    if (pressed.up || pressed.down) { c.cur = (c.cur + (pressed.down ? 1 : c.list.length - 1)) % c.list.length; c.confirm = null; sfx('move'); return; }
+    if (pressed.a) {
+      if (decorOwned(id)) { placeDecor(spot, id); DC.cat = null; save(); sfx('item'); return; }
+      if (d.need) { sfx('wrong'); return say(`${d.name}: 업적을 ${d.need}개 달성하면 받을 수 있다! (지금 ${S.ach.length}개)`); }
+      if (c.confirm !== id) { c.confirm = id; sfx('blip'); return; }
+      if (S.money < d.price) { sfx('wrong'); c.confirm = null; return say(`돈이 모자란다! ${d.name}은(는) ${d.price}냥이다. (가진 돈 ${S.money}냥)`); }
+      S.money -= d.price; S.decor.push(id); placeDecor(spot, id); DC.cat = null; save(); sfx('coin');
+      say({ text: `${d.name}을(를) 사서 ${spot.name}에 놓았다!`, sfx: 'item' });
+    }
+    return;
+  }
+  if (pressed.b || pressed.menu) { DC = null; mode = 'home'; save(); return; }
+  if (pressed.up || pressed.down) { DC.spot = (DC.spot + (pressed.down ? 1 : SPOTS.length - 1)) % SPOTS.length; sfx('move'); return; }
+  if (pressed.left || pressed.right) {
+    const opts = [null, ...decorOptions(spot.type)], i = opts.indexOf(S.room[spot.k] || null);
+    const nid = opts[(i + (pressed.right ? 1 : opts.length - 1)) % opts.length];
+    if (spot.type === 'floor' && nid && HM && FLOOR_SPOTS[+spot.k.slice(1)][0] === HM.x && FLOOR_SPOTS[+spot.k.slice(1)][1] === HM.y) { sfx('wrong'); return say('내가 서 있는 자리에는 놓을 수 없다!'); }
+    placeDecor(spot, nid); sfx('move'); save(); return;
+  }
+  if (pressed.a) {
+    if (spot.type === 'floor' && HM && FLOOR_SPOTS[+spot.k.slice(1)][0] === HM.x && FLOOR_SPOTS[+spot.k.slice(1)][1] === HM.y) { sfx('wrong'); return say('내가 서 있는 자리에는 놓을 수 없다!'); }
+    const list = catalog(spot.type), cur = Math.max(0, list.indexOf(S.room[spot.k]));
+    DC.cat = { list, cur, confirm: null }; sfx('ok');
+  }
+}
+function spotRect(sp) {
+  if (sp.type === 'wall') return [sp.x - 3, RY + 5, 26, 30];
+  if (sp.type === 'rug') return [RUG.x - 2, RUG.y - 2, RUG.w + 4, RUG.h + 4];
+  return [RX + sp.c * 16 - 2, RFY + sp.r * 16 - 2, 20, 20];
+}
+function drawDeco() {
+  drawHome();
+  const sp = SPOTS[DC.spot], [x, y, w, h] = spotRect(sp);
+  if (frame % 30 < 20) { rect(x, y, w, 2, C.hpR); rect(x, y + h - 2, w, 2, C.hpR); rect(x, y, 2, h, C.hpR); rect(x + w - 2, y, 2, h, C.hpR); }
+  if (DC.cat) {
+    const c = DC.cat, top = clamp(c.cur - 4, 0, Math.max(0, c.list.length - 9));
+    box(150, 4, 166, 186);
+    text(sp.type === 'wall' ? '벽 장식 가게' : sp.type === 'rug' ? '러그 가게' : '바닥 장식 가게', 162, 12, 3, 11);
+    c.list.slice(top, top + 9).forEach((id, k) => {
+      const i = top + k, yy = 30 + k * 17, d = decorInfo(id), own = decorOwned(id);
+      if (i === c.cur) rect(156, yy - 2, 154, 16, '#cfe2ff');
+      text(d.name, 162, yy, own ? 3 : 2, 10);
+      text(own ? '가짐' : d.need ? `업적 ${d.need}` : `${d.price}냥`, 306, yy, own ? C.hpG : d.need ? '#3f6fb8' : S.money < d.price ? 1 : 2, 10, 'right');
+    });
+    box(0, 196, W, 92);
+    const id = c.list[c.cur], d = decorInfo(id);
+    text(`${d.name} → ${sp.name}`, 16, 208, 3, 13);
+    if (c.confirm === id) text(`${d.price}냥에 살까요? 한 번 더 A를 누르면 사요!`, 16, 230, C.hpR, 12);
+    else text(decorOwned(id) ? 'A를 누르면 이 자리에 놓아요.' : d.need ? `업적 ${d.need}개를 달성하면 받아요.` : `가진 돈 ${S.money}냥 · A 사기`, 16, 230, 2, 11);
+    text('▲▼ 고르기 · A 사기/놓기 · B 뒤로', 16, 260, 2, 10);
+    return;
+  }
+  box(0, 196, W, 92);
+  const now = S.room[sp.k];
+  text(`${sp.name} · 지금: ${now ? decorInfo(now).name : '비어 있음'}`, 16, 208, 3, 13);
+  text('▲▼ 자리 고르기 · ◀▶ 가진 장식품 바꿔 놓기', 16, 230, 2, 11);
+  text('A 장식품 가게 (사서 바로 놓기) · B 끝내기', 16, 250, 2, 11);
+  text(`가진 돈 ${S.money}냥 · 가진 장식품 ${S.decor.length}개`, 16, 268, '#3f6fb8', 10);
+}
+// ===== 튜토리얼 =====
+const TUTS = [
+  ['움직이기·버튼', [['십자키로 걸어요. 키보드는 화살표(또는 W A S D).', 'A: 말 걸기 · 고르기 · 다음 글 보기 (키보드 Z, Enter)', 'B: 취소 · 필드에서는 메뉴 열기 (키보드 X, Esc)', '메뉴 버튼(키보드 M)으로도 메뉴가 열려요. 문제의 답은 키보드 1~4로도 골라요.']], () => { ctx.save(); ctx.translate(130, 34); ctx.scale(4, 4); drawPlayer(0, 0, 'down', 0); ctx.restore(); }],
+  ['전투와 문제', [['풀숲을 걸으면 글자 몬스터가 튀어나와요.', '「싸우기」를 고르면 한자 문제가 나와요. 정답이면 내가 공격!', '틀리면 상대가 나를 공격해요. 그러니 잘 생각해서 골라요.'], ['3번 연속 정답이면 콤보! 공격이 1.2배 세져요.', '글자를 조립하는 문제는 1.3배로 세게 때려요.', '속성이 상극이면 더 아프게 때리고, 더 아프게 맞아요.']], () => { drawMon('火', 50, 34, 80); drawMon('水', 190, 34, 80); }],
+  ['몬스터 잡기', [['상대 기운을 깎은 뒤 가방에서 글자볼을 던져요.', '볼을 던지면 이름 문제가 나와요. 맞히면 잡힐 수 있어요!', '슈퍼·하이퍼 글자볼은 더 잘 잡혀요.', '마스터글자볼은 맞히기만 하면 반드시 잡혀요.']], () => { drawBall(150, 70, 0, 'ball'); drawMon('木', 200, 34, 70); }],
+  ['진화', [['동료의 레벨이 오르면 진화해요!', '木 → 林 → 森 처럼 같은 글자가 모여 새 글자가 돼요.', '도감에서 어떤 글자로 진화하는지 볼 수 있어요.']], () => { drawMon('木', 30, 44, 60); drawMon('林', 120, 40, 66); drawMon('森', 214, 36, 72); }],
+  ['센터·상점·우리 집', [['홀수 번째 마을의 글자몬 센터: 기운을 공짜로 회복해요.', '짝수 번째 마을의 상점: 글자볼과 상처약을 사요.', '우리 집에서도 쉴 수 있어요. 침대에서 자면 회복!', '모두 쓰러지면 마지막으로 쉰 곳으로 돌아가요.']], () => { drawMon('心', 130, 36, 70); }],
+  ['서당과 인장', [['마을마다 서당이 있고, 관장님이 기다려요.', '이기면 인장을 받아요. 인장이 있어야 문지기가 길을 열어 줘요.', '이길 때까지 몇 번이든 도전! 이긴 서당은 다시 못 겨뤄요.', '조심! 관장 몬스터는 기운이 반 아래로 떨어지면 화가 나서 더 세게 때려요.']], () => drawTeacher(128, 30, 0)],
+  ['망각왕과 2부', [['1부 인장 7개를 모으면 망각의 서고가 열려요.', '망각왕과는 혼자 겨뤄요. 문제 25개를 맞히면 봉인!', '망각왕을 이기면 먹구름 섬(2부)으로 갈 수 있어요.', '2부에는 서원 7곳과 백지대왕이 기다려요.']], () => drawMon('忘', 120, 30, 84)],
+  ['도감·사진관', [['메뉴 「도감」에서 본 몬스터와 잡은 몬스터를 봐요.', '잡은 몬스터에서 A → 사진관!', '사진관에서는 글자가 만들어진 원리와 쓰이는 낱말을 알려 줘요.', '사진관에서 A로 동료에 넣거나 뺄 수 있어요.']], () => drawMon('休', 120, 30, 84)],
+  ['동료·보관함', [['동료는 최대 6마리. 메뉴 「동료」에서 A로 맨 앞에 세워요.', '6마리가 넘으면 잡은 몬스터는 보관함으로 가요.', '메뉴 「보관함」에서 데려오거나 동료와 바꿀 수 있어요.', '◀▶로 레벨순·급수순·속성순·새로 잡은 순 정렬!']], () => { ['木', '水', '火'].forEach((m, k) => drawMon(m, 40 + k * 90, 40, 60)); }],
+  ['복습 노트', [['틀린 글자는 복습 노트에 저절로 모여요.', '메뉴 「복습 노트」에서 A를 누르면 복습 문제!', '한 글자를 3번 연속 맞히면 노트에서 졸업해요.', '졸업할 때마다 50냥을 받아요!']], () => { text('火', 160, 40, C.hpR, 60, 'center', 900); }],
+  ['업적·칭호', [['몬스터 모으기, 연속 정답 같은 업적이 16개 있어요.', '업적을 달성하면 볼이나 약을 상품으로 받아요.', '업적이 쌓일수록 칭호가 올라가요.', '업적 8개면 왕관, 10개면 황금 트로피를 받을 수 있어요!']], () => { circle(160, 80, 34, C.plaque, C.ink); text('★', 160, 58, C.ink, 36, 'center'); }],
+  ['낚시', [['바다마다 낚시 아저씨가 낚싯대를 팔아요.', '물을 바라보고 A (메뉴의 「낚시」도 돼요).', '찌가 흔들리면, 막대가 초록 칸에 올 때 A!', '좋은 낚싯대일수록 강하고 귀한 몬스터가 낚여요.']], () => { drawFisher(140, 50); }],
+  ['날씨·밤낮', [['게임 속 시간은 진짜 시계를 따라가요.', '저녁 7시부터 아침 6시까지는 밤이에요.', '비 오는 날엔 비·구름 몬스터, 밤엔 달·별 몬스터가 더 자주 나와요.', '지금 날씨는 화면 맨 위 줄에 보여요.']], () => { drawMon('月', 60, 40, 64); drawMon('雨', 190, 40, 64); }],
+  ['두 명 대결', [['메뉴 「대결」: 핸드폰 하나로 친구와 함께!', '1P와 2P가 번갈아 10문제를 풀어요.', '맞히면 1점. 점수가 높은 사람이 이겨요.']], () => { text('1P', 90, 56, '#3f6fb8', 30, 'center', 900); text('VS', 160, 60, C.ink, 20, 'center', 900); text('2P', 230, 56, '#e8504c', 30, 'center', 900); }],
+  ['오늘의 한자', [['자박사 연구소에 들어가면 오늘의 한자 10문제!', '하루에 한 번 도전할 수 있어요.', '날마다 이어서 도전하면 선물이 점점 커져요.']], () => drawProf(144, 40)],
+  ['급수 모드', [['9급부터 1급까지 고를 수 있어요.', '고른 급수의 한자만 몬스터와 문제로 나와요.', '처음 화면이나 메뉴 「급수」에서 바꿔요.']], () => { text('9급 → 1급', 160, 60, C.ink, 26, 'center', 900); }],
+  ['옷장·방 꾸미기', [['우리 집 옷장 앞에서 A → 옷장!', '모자·윗옷·아래옷·신발·꾸미개를 사서 입어요. 산 옷은 필드와 전투에서도 보여요.', '사기 전에 입어 볼 수 있어요. A를 한 번 더 누르면 사요.'], ['책상 앞에서 A → 방 꾸미기!', '벽·바닥·러그 자리를 고르고 A로 장식품을 사서 놓아요.', '◀▶로 가진 장식품을 바꿔 놓아요.', '동료 몬스터 인형도 살 수 있어요.']], () => { ctx.save(); ctx.translate(136, 34); ctx.scale(4, 4); drawPlayer(0, 0, 'down', 0); ctx.restore(); }],
+  ['위기!', [['기운이 30% 아래로 떨어지면 위기!', '화면 테두리가 빨갛게 깜빡이고 급한 음악이 나와요.', '가방에서 상처약을 쓰거나, 동료를 바꾸거나, 도망쳐요.', '서당 관장과 보스의 몬스터는 기운이 반 아래면 화가 나요!']], () => { rect(40, 32, 240, 3, '#e83030'); rect(40, 129, 240, 3, '#e83030'); text('위기!', 160, 60, '#e83030', 30, 'center', 900); }]
+].map(([t, pages, pic]) => ({ t, pages, pic }));
+let TUT = null;   // { cur, page: -1 = 목차 }
+function openTut() { if (TUT) { TUT = null; return; } TUT = { cur: 0, page: -1 }; sfx('ok'); }
+function tutUpdate() {
+  if (TUT.page < 0) {
+    if (pressed.up) { TUT.cur = (TUT.cur + TUTS.length - 2) % TUTS.length; sfx('move'); }
+    if (pressed.down) { TUT.cur = (TUT.cur + 2) % TUTS.length; sfx('move'); }
+    if (pressed.left || pressed.right) { TUT.cur ^= 1; if (TUT.cur >= TUTS.length) TUT.cur = TUTS.length - 1; sfx('move'); }
+    if (pressed.a) { TUT.page = 0; sfx('ok'); }
+    if (pressed.b || pressed.menu) TUT = null;
+    return;
+  }
+  const n = TUTS[TUT.cur].pages.length;
+  if (pressed.left && TUT.page > 0) { TUT.page--; sfx('move'); }
+  if ((pressed.right || pressed.a) && TUT.page < n - 1) { TUT.page++; sfx('move'); }
+  else if (pressed.a) { TUT.page = -1; sfx('ok'); }
+  if (pressed.b || pressed.menu) TUT.page = -1;
+}
+function drawTut() {
+  rect(0, 0, W, H, '#fff8e8'); rect(0, 0, W, 22, C.bar);
+  if (TUT.page < 0) {
+    text('튜토리얼', 10, 4, '#ffffff', 13); text('게임 방법 모두 보기', W - 10, 5, C.plaque, 11, 'right');
+    TUTS.forEach((tu, i) => { const x = 22 + (i % 2) * 150, y = 28 + Math.floor(i / 2) * 19; if (i === TUT.cur) { rect(x - 14, y - 2, 148, 18, '#cfe2ff'); cursor(x - 11, y + 3); } text(`${i + 1}. ${tu.t}`, x, y, 3, 11); });
+    box(4, 204, 312, 80);
+    text('보고 싶은 것을 골라 A', 18, 216, 3, 12);
+    text('게임은 멈춰 있어요. 아래 튜토리얼 버튼으로 언제든 열어요.', 18, 238, 2, 10);
+    text('▲▼◀▶ 고르기 · A 보기 · B 닫기', 18, 258, 2, 10);
+    return;
+  }
+  const tu = TUTS[TUT.cur], n = tu.pages.length;
+  text(`${TUT.cur + 1}. ${tu.t}`, 10, 4, '#ffffff', 13); text(`${TUT.page + 1} / ${n}쪽`, W - 10, 5, C.plaque, 11, 'right');
+  rect(10, 28, 300, 106, '#e4f1ff'); rect(10, 28, 300, 1, C.ink);
+  ctx.save(); ctx.beginPath(); ctx.rect(10, 28, 300, 106); ctx.clip(); try { tu.pic(); } catch (e) {} ctx.restore();
+  box(4, 138, 312, 146);
+  let y = 150;
+  for (const line of tu.pages[TUT.page]) for (const l of wrap(line, 284, 12)) { if (y < 256) text(l, 18, y, 3, 12); y += 19; }
+  text(n > 1 ? '◀ ▶ 쪽 넘기기 · A 다음 · B 목차' : 'A 또는 B 목차로', 18, 264, 2, 10);
 }
 // 마루가 달려와 말을 걸고 바로 대결
 function rivalEvent(k) {
@@ -827,7 +1547,7 @@ function startRival(k) {
 // ===== 입력 =====
 const held = {}, pressed = {};
 const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right',
-  z: 'a', Z: 'a', Enter: 'a', ' ': 'a', x: 'b', X: 'b', Escape: 'b', Backspace: 'b', m: 'menu', M: 'menu', '1': 'n0', '2': 'n1', '3': 'n2', '4': 'n3' };
+  t: 'tut', T: 'tut', z: 'a', Z: 'a', Enter: 'a', ' ': 'a', x: 'b', X: 'b', Escape: 'b', Backspace: 'b', m: 'menu', M: 'menu', '1': 'n0', '2': 'n1', '3': 'n2', '4': 'n3' };
 addEventListener('keydown', e => {
   audioInit();
   const k = KEYMAP[e.key]; if (!k) return;
@@ -875,6 +1595,7 @@ addEventListener('pointerdown', keepAwake);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeLock = null; });
 document.getElementById('palbtn').onclick = () => cyclePal();
 document.getElementById('sndbtn').onclick = () => { audioInit(); setMuted(!muted); };
+document.getElementById('tutbtn').onclick = () => { audioInit(); openTut(); };
 function cyclePal() { if (!S) S = newSave(); S.pal = PAL_NAMES[(PAL_NAMES.indexOf(S.pal) + 1) % PAL_NAMES.length]; try { localStorage.setItem(SAVE_KEY + '-pal', S.pal); } catch (e) {} save(); }
 
 // ===== 그리기 기본 =====
@@ -1080,17 +1801,65 @@ function drawBuilding(b, x, y) {
   if (b.type === 'home') { rect(x + 4, y + 40, 8, 6, '#a85a44'); circle(x + 6, y + 38, 2, C.flowerR); circle(x + 10, y + 38, 2, C.flowerY); }
   if (g && (g.final ? clearedW(g.world) : S.seals.includes(AREA.i))) circle(x + 10, y + 36, 3, C.hpR, C.ink);
 }
+let TRY = null;   // 옷장에서 입어 보는 중인 옷
 function drawPlayer(x, y, dir, step) {
+  const L = TRY || (S && S.wear) || DEFAULT_WEAR;
+  const g = k => WEAR_BY[L[k]] || WEAR_BY[DEFAULT_WEAR[k]];
+  const Hh = g('hat'), Tp = g('top'), Bt = g('bottom'), Sh = g('shoes'), Ac = g('acc');
   rect(x + 4, y + 13, 8, 2, 'rgba(0,0,0,.25)');
-  const leg = step ? 1 : 0;
-  rect(x + 5, y + 11 - leg, 2, 3, C.pants); rect(x + 9, y + 11 + leg - 1, 2, 3, C.pants);
-  rect(x + 4, y + 7, 8, 5, C.shirt); rect(x + 4, y + 7, 8, 1, C.ink);
+  // 뒤에 있는 것: 날개, 망토, 옆에서 본 가방
+  if (Ac.kind === 'wings') { const fl = Math.floor(frame / 20) % 2; rect(x - 1, y + 5 + fl, 5, 6, C.ink); rect(x, y + 6 + fl, 3, 4, Ac.c); rect(x + 12, y + 5 + fl, 5, 6, C.ink); rect(x + 13, y + 6 + fl, 3, 4, Ac.c); }
+  if (Ac.kind === 'cape' && dir !== 'up') { rect(x + 3, y + 7, 1, 7, Ac.c); rect(x + 12, y + 7, 1, 7, Ac.c); }
+  if (Ac.kind === 'bag' && (dir === 'left' || dir === 'right')) { const bx = dir === 'left' ? x + 11 : x + 2; rect(bx, y + 7, 3, 5, C.ink); rect(bx, y + 8, 3, 3, Ac.c); }
+  const leg = step ? 1 : 0, l1 = y + 11 - leg, l2 = y + 10 + leg;
+  const legC = Bt.kind === 'pants' ? Bt.c : C.skin;
+  rect(x + 5, l1, 2, 3, legC); rect(x + 9, l2, 2, 3, legC);
+  if (Bt.kind === 'shorts') { rect(x + 5, l1, 2, 1, Bt.c); rect(x + 9, l2, 2, 1, Bt.c); }
+  for (const [sx, sy] of [[x + 5, l1], [x + 9, l2]]) {
+    if (Sh.kind === 'boot') rect(sx, sy + 1, 2, 2, Sh.c);
+    rect(sx, sy + 2, 3, 1, Sh.c); if (Sh.c2) rect(sx + 1, sy + 2, 1, 1, Sh.c2);
+  }
+  // 윗옷
+  rect(x + 4, y + 7, 8, 5, Tp.c); rect(x + 4, y + 7, 8, 1, C.ink);
+  if (Tp.kind === 'stripe') { rect(x + 4, y + 9, 8, 1, Tp.c2); rect(x + 4, y + 11, 8, 1, Tp.c2); }
+  if (Tp.kind === 'star' && dir !== 'up') { rect(x + 6, y + 9, 4, 1, Tp.c2); rect(x + 7, y + 8, 2, 3, Tp.c2); }
+  if (Tp.kind === 'hood') { if (dir === 'up') rect(x + 5, y + 6, 6, 2, Tp.c2); else { rect(x + 6, y + 10, 4, 1, Tp.c2); rect(x + 4, y + 8, 1, 3, Tp.c2); rect(x + 11, y + 8, 1, 3, Tp.c2); } }
+  if (Tp.kind === 'tkd') { rect(x + 4, y + 10, 8, 1, Tp.c2); if (dir === 'down') rect(x + 7, y + 8, 2, 1, '#d0d0d8'); }
+  if (Tp.kind === 'hanbok' && dir !== 'up') { rect(x + 6, y + 8, 1, 1, '#ffffff'); rect(x + 7, y + 9, 1, 1, '#ffffff'); rect(x + 8, y + 9, 1, 3, Tp.c2); rect(x + 4, y + 11, 8, 1, '#ffffff'); }
+  if (Tp.kind === 'coat') { rect(x + 3, y + 8, 2, 5, Tp.c); rect(x + 11, y + 8, 2, 5, Tp.c); if (dir === 'down') { rect(x + 7, y + 8, 2, 4, '#c8d8f0'); rect(x + 5, y + 9, 1, 2, Tp.c2); } }
+  if (Bt.kind === 'skirt') { rect(x + 3, y + 11, 10, 2, Bt.c); rect(x + 3, y + 12, 10, 1, C.ink); }
+  if (Bt.kind === 'long') { rect(x + 3, y + 11, 10, 3, Bt.c); rect(x + 3, y + 11, 10, 1, '#ffffff'); }
+  // 앞에 있는 꾸미개
+  if (Ac.kind === 'scarf') { rect(x + 4, y + 7, 8, 2, Ac.c); if (dir === 'down') rect(x + 9, y + 9, 2, 2, Ac.c); }
+  if (Ac.kind === 'bow' && dir === 'down') { rect(x + 6, y + 8, 4, 1, Ac.c); rect(x + 7, y + 8, 2, 1, '#8a2020'); }
+  if (Ac.kind === 'badge' && dir !== 'up') rect(x + (dir === 'right' ? 9 : 5), y + 9, 2, 1, Ac.c);
+  if (Ac.kind === 'bag') { if (dir === 'up') { rect(x + 4, y + 7, 8, 6, C.ink); rect(x + 5, y + 8, 6, 4, Ac.c); rect(x + 6, y + 9, 4, 1, '#ffffff'); } else if (dir === 'down') { rect(x + 5, y + 7, 1, 4, Ac.c); rect(x + 10, y + 7, 1, 4, Ac.c); } }
+  if (Ac.kind === 'cape' && dir === 'up') rect(x + 3, y + 7, 10, 7, Ac.c);
+  // 머리
   rect(x + 4, y + 1, 8, 7, C.ink); rect(x + 5, y + 2, 6, 5, C.skin);
-  rect(x + 3, y + 0, 10, 3, C.hat); rect(x + 6, y + 0, 4, 1, '#ffffff');
-  if (dir === 'down') { rect(x + 6, y + 4, 1, 2, C.ink); rect(x + 9, y + 4, 1, 2, C.ink); rect(x + 3, y + 3, 10, 1, C.hat); }
-  if (dir === 'left') { rect(x + 6, y + 4, 1, 2, C.ink); rect(x + 1, y + 2, 4, 1, C.hat); }
-  if (dir === 'right') { rect(x + 9, y + 4, 1, 2, C.ink); rect(x + 11, y + 2, 4, 1, C.hat); }
   if (dir === 'up') rect(x + 5, y + 2, 6, 5, C.hair);
+  else if (Hh.kind !== 'cap' && Hh.kind !== 'beanie' && Hh.kind !== 'crown' && Hh.kind !== 'wizard') rect(x + 5, y + 2, 6, 1, C.hair);
+  if (dir === 'down') { rect(x + 6, y + 4, 1, 2, C.ink); rect(x + 9, y + 4, 1, 2, C.ink); }
+  if (dir === 'left') rect(x + 6, y + 4, 1, 2, C.ink);
+  if (dir === 'right') rect(x + 9, y + 4, 1, 2, C.ink);
+  if (Ac.kind === 'glasses' && dir !== 'up') { if (dir === 'down') { rect(x + 5, y + 3, 3, 3, Ac.c); rect(x + 8, y + 3, 3, 3, Ac.c); rect(x + 6, y + 4, 1, 1, '#bfe6f0'); rect(x + 9, y + 4, 1, 1, '#bfe6f0'); } else rect(x + (dir === 'left' ? 5 : 8), y + 3, 3, 3, Ac.c); }
+  if (Ac.kind === 'sun' && dir !== 'up') { if (dir === 'down') { rect(x + 5, y + 4, 6, 2, Ac.c); rect(x + 6, y + 4, 1, 1, '#6a8aa8'); } else rect(x + (dir === 'left' ? 4 : 8), y + 4, 4, 2, Ac.c); }
+  // 모자
+  const hc = Hh.c;
+  if (Hh.kind === 'cap') {
+    rect(x + 3, y + 0, 10, 3, hc); rect(x + 6, y + 0, 4, 1, '#ffffff');
+    if (dir === 'down') rect(x + 3, y + 3, 10, 1, hc);
+    if (dir === 'left') rect(x + 1, y + 2, 4, 1, hc);
+    if (dir === 'right') rect(x + 11, y + 2, 4, 1, hc);
+  } else if (Hh.kind === 'none') rect(x + 4, y + 0, 8, 2, C.hair);
+  else if (Hh.kind === 'beanie') { rect(x + 4, y + 0, 8, 3, hc); rect(x + 4, y + 2, 8, 1, Hh.c2); rect(x + 7, y - 1, 2, 1, Hh.c2); }
+  else if (Hh.kind === 'ribbon') { rect(x + 4, y + 0, 8, 2, C.hair); rect(x + 4, y + 1, 8, 1, hc); rect(x + 9, y - 1, 4, 3, hc); rect(x + 10, y + 0, 2, 1, '#8a2040'); }
+  else if (Hh.kind === 'flower') { rect(x + 4, y + 0, 8, 2, C.hair); rect(x + 10, y + 0, 3, 3, hc); rect(x + 11, y + 1, 1, 1, '#ffffff'); }
+  else if (Hh.kind === 'straw') { rect(x + 1, y + 2, 14, 2, hc); rect(x + 4, y - 1, 8, 3, hc); rect(x + 4, y + 1, 8, 1, Hh.c2); rect(x + 1, y + 3, 14, 1, '#b89848'); }
+  else if (Hh.kind === 'gat') { rect(x + 1, y + 2, 14, 1, hc); rect(x + 5, y - 3, 6, 5, hc); rect(x + 5, y - 3, 6, 1, '#3a3a48'); }
+  else if (Hh.kind === 'cat') { rect(x + 4, y + 0, 8, 2, C.hair); rect(x + 4, y - 2, 2, 2, C.hair); rect(x + 10, y - 2, 2, 2, C.hair); rect(x + 4, y - 1, 1, 1, hc); rect(x + 11, y - 1, 1, 1, hc); }
+  else if (Hh.kind === 'wizard') { rect(x + 2, y + 2, 12, 1, hc); rect(x + 4, y + 0, 8, 2, hc); rect(x + 5, y - 2, 6, 2, hc); rect(x + 6, y - 4, 4, 2, hc); rect(x + 7, y - 6, 3, 2, hc); rect(x + 7, y - 1, 2, 1, Hh.c2); }
+  else if (Hh.kind === 'crown') { rect(x + 4, y - 1, 8, 3, hc); rect(x + 4, y - 3, 1, 2, hc); rect(x + 7, y - 3, 2, 2, hc); rect(x + 11, y - 3, 1, 2, hc); rect(x + 7, y + 0, 2, 1, Hh.c2); }
 }
 function drawWorld() {
   const t = PL.moving ? PL.t : 1;
@@ -1106,6 +1875,8 @@ function drawWorld() {
   drawGate(cx, cy);
   const gk = gruntHere();
   if (gk >= 0) { const gp = gruntPos(gk); drawGrunt(gp.x * 16 - cx, gp.y * 16 - cy, GRUNTS[gk].boss); }
+  const fz = fisherHere();
+  if (fz) drawFisher(fz.x * 16 - cx, fz.y * 16 - cy);
   if (npc) (npc.who === 'rival' ? drawRival : drawProf)(npc.x * 16 - cx, npc.y * 16 - cy);
   drawPlayer(Math.round(px - cx), Math.round(py - cy), PL.dir, PL.moving && t < .5 ? 1 : 0);
   const under = MAP[PL.y][PL.x];
@@ -1114,9 +1885,11 @@ function drawWorld() {
     const sx = ex * 16 - cx + (ex ? 2 : 4), sy = MID * 16 - cy + 10;
     if (WALKABLE(MAP[MID][ex]) && sx > -16 && sx < W) text(dirc, sx, sy, C.ink, 10);
   }
+  weatherOverlay(18, H - 18);
+  const tw = timeInfo();
   rect(0, 0, W, 18, C.bar);
   text(`${S.money}냥`, 6, 2, C.plaque, 12);
-  text(`도감 ${S.caught.length}/${IDS.length} · 인장 ${sealsOf(AREA.world)}/${SEALS_NEEDED}${S.grade ? ' · ' + gradeName(S.grade) : ''}`, 158, 2, '#ffffff', 11, 'center');
+  text(`도감 ${S.caught.length}/${IDS.length} · 인장 ${sealsOf(AREA.world)}/${SEALS_NEEDED}` + (outdoors() ? ` · ${tw.rain ? '비' : '맑음'}·${tw.night ? '밤' : '낮'}` : ''), 158, 2, '#ffffff', 11, 'center');
   text(AREA.name, W - 6, 2, '#ffffff', 11, 'right');
   if (banner) { box(60, 26, 200, 34); text(banner.text, W / 2, 34, 3, 14, 'center'); }
 }
@@ -1254,7 +2027,7 @@ function drawDex() {
     text(`${id}  ${MON[id].h}  · ${MON[id].t} · ${gradeOf(id)}급`, 18, 212, 3, 14);
     const line = MON[id].why || (MON[id].evo ? `더 강해지면 ${ro(MON[id].evo)} 진화한다.` : '진화하지 않는 글자 몬스터.');
     wrap(line, 280, 12).slice(0, 1).forEach(l => text(l, 18, 236, 2, 12));
-    text(inParty ? 'A 동료에서 빼기 (빨간 점 = 동료)' : `A 동료로 데려오기 (동료 ${S.party.length}/6)`, 18, 258, '#3f6fb8', 11);
+    text(inParty ? 'A 사진관 · 동료 넣기/빼기 (빨간 점 = 동료)' : `A 사진관 · 동료로 데려오기 (동료 ${S.party.length}/6)`, 18, 258, '#3f6fb8', 11);
   } else if (seen) {
     text(`${id}  ???`, 18, 214, 3, 15);
     text('만난 적 있다. 잡아서 이름을 알아내자!', 18, 242, 2, 12);
@@ -1297,14 +2070,18 @@ function drawMap() {
   text(info, 18, 244, 2, 11);
   text(S.cleared ? '◀ ▶ 둘러보기 (2부까지) · B 닫기' : '◀ ▶ 둘러보기 · B 닫기', 18, 264, 2, 10);
 }
-const WMENU = ['동료', '가방', '도감', '지도', '급수 모드', '화면 색', '저장하고 닫기'];
+const WMENU = ['동료', '보관함', '가방', '도감', '복습 노트', '업적', '지도', '대결', '낚시', '급수 모드', '화면 색', '저장하고 닫기'];
 function drawWMenu() {
-  // 버전은 메뉴 맨 아래 따로 한 줄 (메뉴 글자와 겹치지 않게)
-  const bh = 22 + WMENU.length * 23 + 14;
-  box(176, 22, 136, bh);
-  WMENU.forEach((s, i) => { text(s === '급수 모드' ? `급수 ${gradeName(S.grade)}` : s, 198, 34 + i * 23, s === '지도' && !S.gotMap ? 1 : 3, 13); if (i === wmenuCur) cursor(186, 37 + i * 23); });
-  rect(186, 22 + bh - 22, 116, 1, 1);
-  text(`버전 ${GAME_VERSION}`, 300, 22 + bh - 18, 2, 9, 'right');
+  // 두 줄 메뉴. 맨 아래 따로 한 줄에 칭호와 버전
+  box(40, 24, 270, 182);
+  WMENU.forEach((s, i) => {
+    const x = 66 + (i % 2) * 124, y = 38 + Math.floor(i / 2) * 25;
+    const label = s === '급수 모드' ? `급수 ${gradeName(S.grade)}` : s === '저장하고 닫기' ? '저장' : s === '복습 노트' && reviewList().length ? `복습 노트 ${reviewList().length}` : s;
+    text(label, x, y, (s === '지도' && !S.gotMap) || (s === '낚시' && !S.rod) ? 1 : 3, 13);
+    if (i === wmenuCur) cursor(x - 13, y + 3);
+  });
+  rect(52, 188, 246, 1, 1);
+  text(`칭호: ${titleName()} · 버전 ${GAME_VERSION}`, 298, 191, 2, 9, 'right');
 }
 
 // 문제 상자: 전투와 오늘의 한자에서 함께 쓴다
@@ -1326,6 +2103,7 @@ function drawBattle() {
   if (anim && anim.kind === 'evo') return drawEvo();
   const bg = BATTLE_BG[AREA.kind];
   rect(0, 0, W, 120, bg[0]); rect(0, 120, W, 68, bg[1]);
+  weatherOverlay(0, 188);
   const shakeX = anim && anim.kind === 'hitMe' && anim.t < 16 ? (anim.t % 4 < 2 ? -3 : 3) : 0;
   ctx.save(); ctx.translate(shakeX, 0);
   ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(246, 104, 62, 12, 0, 0, 7); ctx.fill();
@@ -1339,7 +2117,15 @@ function drawBattle() {
     else if (T.g.rival) { ctx.save(); ctx.translate(212, 18); ctx.scale(5, 5); drawRival(0, 0); ctx.restore(); }
     else if (T.g.grunt) { ctx.save(); ctx.translate(212, 18); ctx.scale(5, 5); drawGrunt(0, 0, GRUNTS[T.g.gIdx].boss); ctx.restore(); }
     else drawTeacher(208, 16, T.g.world);
-  } else if (showWild) drawMon(w.id, 206, 22, 80);
+  } else if (showWild) {
+    const angry = T && !B.sealMode && w.hp > 0 && w.hp <= maxhp(w.lv) / 2;
+    const jx = angry && frame % 10 < 5 ? 1 : 0;
+    drawMon(w.id, 206 + jx, 22, 80);
+    if (angry) { // 화난 표시
+      const ax = 286, ay = 22 + (Math.floor(frame / 12) % 2);
+      for (const [dx, dy] of [[0, 0], [7, 0], [0, 7], [7, 7]]) { rect(ax + dx, ay + dy + 2, 5, 1, C.hpR); rect(ax + dx + 2, ay + dy, 1, 5, C.hpR); }
+    }
+  }
   const me = lead();
   if (!(anim && anim.kind === 'hitMe' && anim.t % 8 < 4)) drawMon(me.id, 36, 94, 84);
   if (anim && (anim.kind === 'catch' || anim.kind === 'bounce')) drawBallAnim();
@@ -1364,6 +2150,11 @@ function drawBattle() {
   text(`${me.hp}/${maxhp(me.lv)}`, 304, 154, 3, 11, 'right');
   rect(174, 168, 128, 2, 1); rect(174, 168, Math.round(128 * me.xp / (me.lv * 10)), 2, C.xp);
   ctx.restore();
+  if (me.hp > 0 && me.hp <= maxhp(me.lv) * .3) { // 위기: 테두리가 빨갛게 깜빡
+    const on = frame % 30 < 18, c = on ? '#e83030' : '#8a1a1a';
+    rect(0, 0, W, 3, c); rect(0, 185, W, 3, c); rect(0, 0, 3, 188, c); rect(W - 3, 0, 3, 188, c);
+    if (on) { rect(162, 100, 52, 15, '#e83030'); text('위기!', 188, 101, '#ffffff', 11, 'center', 900); }
+  }
   box(0, 188, W, 100);
   if (msgs.length || anim) return;
   if (B.phase === 'menu') {
@@ -1441,7 +2232,8 @@ function splitMsg() {
 function drawMsg() {
   if (!msgs.length) return;
   splitMsg();
-  const y = mode === 'battle' || mode === 'daily' ? 188 : 196, h = mode === 'battle' || mode === 'daily' ? 100 : 92;
+  const big = mode === 'battle' || mode === 'daily' || mode === 'qr' || mode === 'fish';
+  const y = big ? 188 : 196, h = big ? 100 : 92;
   box(0, y, W, h);
   msgs[0].lines.forEach((l, i) => text(l, 16, y + 16 + i * 22, 3, 14));
   if (Math.floor(frame / 20) % 2 === 0) { ctx.fillStyle = C.hpR; ctx.beginPath(); ctx.moveTo(296, y + h - 18); ctx.lineTo(306, y + h - 18); ctx.lineTo(301, y + h - 12); ctx.fill(); }
@@ -1499,20 +2291,26 @@ function pickWild() {
     add(BASES.filter(id => allowed(id) && HABITAT[id] === AREA.kind));
     add(shuffle(BASES.filter(allowed)));
   }
+  // 비 오는 날엔 비·구름 몬스터, 밤엔 달·밤 몬스터가 더 자주
+  const tw = timeInfo();
+  if (outdoors()) {
+    const extra = [...(tw.rain ? ['雨', '雲', '雪', '電'] : []), ...(tw.night ? ['月', '夜', '星', '夕'] : [])].filter(id => MON[id] && allowed(id));
+    for (const id of extra) { const t = table.find(t => t[0] === id); if (t) t[1] *= 3; else table.push([id, 3]); }
+  }
   const total = table.reduce((s, r) => s + r[1], 0);
   let r = Math.random() * total, id = table[0][0];
   for (const [k, w] of table) { r -= w; if (r <= 0) { id = k; break; } }
   return { id, lv: ri(AREA.lo, AREA.hi) };
 }
 function frontAlive() { const i = S.party.findIndex(m => m.hp > 0); if (i > 0) S.party.unshift(S.party.splice(i, 1)[0]); }
-function startBattle() {
-  const w = pickWild();
+function startBattle(fished) {
+  const w = fished || pickWild();
   w.hp = maxhp(w.lv);
   addSeen(w.id);
   B = { wild: w, phase: 'menu', cur: 0, quiz: null, caught: false, ball: 'ball', combo: 0 };
   mode = 'battle'; frontAlive(); sfx('encounter');
   const where = AREA.kind === 'sea' ? '물가' : AREA.kind === 'mountain' || AREA.kind === 'cave' ? '자갈밭' : '풀숲';
-  say([`${where}에서 ${iga(w.id)} 튀어나왔다!`, `가자, ${lead().id}!`]);
+  say(fished ? [`${iga(w.id)} 물 위로 튀어 올랐다!`, `가자, ${lead().id}!`] : [`${where}에서 ${iga(w.id)} 튀어나왔다!`, `가자, ${lead().id}!`]);
 }
 function startTrainer(g) {
   const team = g.teamLv ? g.teamLv.map(([id, lv]) => ({ id, lv })) : g.final ? [{ id: g.team[0], lv: g.base + 10 }] : g.team.map((id, k) => ({ id, lv: g.base + k * 2 }));
@@ -1533,6 +2331,7 @@ function endBattle() {
   B = null; mode = 'world';
   if (T && T.won && T.g.final) mode = 'ending';
   save();
+  const a = checkAch(); if (a.length) say(a);
 }
 function useHeal(it, m, then) {
   const max = maxhp(m.lv);
@@ -1608,6 +2407,7 @@ function resolveQuiz(i) {
   const right = q.compose ? `${PARTS[q.id].join(' + ')} = ${q.id} (${MON[q.id].h})` : `${q.id} = ${MON[q.id].h}`;
   B.phase = 'menu'; B.cur = q.kind === 'fight' ? 0 : 1;
   if (q.kind === 'fight') {
+    noteAnswer(q.id, ok);
     if (!ok) { B.combo = 0; sfx('wrong'); return say([`땡! 정답은 ${right}.`, `${eunn(me.id)} 머뭇거렸다…`], wildAttack); }
     B.combo = (B.combo || 0) + 1;
     sfx(B.combo >= 3 ? 'combo' : 'right');
@@ -1629,6 +2429,7 @@ function resolveQuiz(i) {
   } else {
     const it = ITEM[B.ball];
     sfx('throw');
+    noteAnswer(q.id, ok);
     if (!ok) {
       if (it.k !== 'master') S.bag[it.k]--;
       anim = { kind: 'bounce', t: 0, dur: 40, at: { 20: 'bump' }, done: () => { sfx('wrong'); say([`이름이 틀렸다! ${it.name}이 튕겨 나왔다.` + (it.k === 'master' ? ' (마스터글자볼은 다시 주웠다)' : ''), `정답은 ${right}.`], wildAttack); } };
@@ -1657,10 +2458,14 @@ function resolveQuiz(i) {
 function wildAttack() {
   const w = B.wild, me = lead(), T = B.trainer;
   const mu = B.sealMode ? 1 : mult(w.id, me.id);
-  const dmg = B.sealMode ? Math.max(1, Math.round(maxhp(me.lv) * rand(.16, .22))) : Math.max(1, Math.round(atk(w.lv) * rand(.6, .9) * mu));
+  const rage = !!(T && !B.sealMode && w.hp > 0 && w.hp <= maxhp(w.lv) / 2);
+  const dmg = B.sealMode ? Math.max(1, Math.round(maxhp(me.lv) * rand(.16, .22))) : Math.max(1, Math.round(atk(w.lv) * rand(.6, .9) * mu * (rage ? 1.5 : 1)));
   anim = { kind: 'hitMe', t: 0, dur: 24, at: { 2: 'hurt' }, done: () => {
     me.hp = Math.max(0, me.hp - dmg);
-    const lines = [`${B.sealMode ? T.g.boss : w.id}의 공격! ${eunn(me.id)} ${dmg} 피해를 입었다.` + (mu > 1 ? ' 상극이라 아프다!' : '')];
+    const lines = [];
+    if (rage && !B.rageSaid) { B.rageSaid = 1; lines.push({ text: `${iga(w.id)} 화가 났다! 공격이 훨씬 세졌다!`, sfx: 'hurt' }); }
+    lines.push(`${B.sealMode ? T.g.boss : w.id}의 공격! ${eunn(me.id)} ${dmg} 피해를 입었다.` + (mu > 1 ? ' 상극이라 아프다!' : ''));
+    if (me.hp > 0 && me.hp <= maxhp(me.lv) * .3 && !B.pinchSaid) { B.pinchSaid = 1; lines.push(`위기! ${me.id}의 기운이 얼마 남지 않았다! 상처약을 쓰거나 동료를 바꾸자.`); }
     if (me.hp > 0) return say(lines);
     lines.push(`${iga(me.id)} 쓰러졌다!`);
     const next = S.party.findIndex(m => m.hp > 0);
@@ -1707,7 +2512,7 @@ function afterKO() {
   T.idx++;
   if (T.idx < T.team.length) {
     const n = T.team[T.idx];
-    B.wild = { id: n.id, lv: n.lv, hp: maxhp(n.lv) }; addSeen(n.id);
+    B.wild = { id: n.id, lv: n.lv, hp: maxhp(n.lv) }; addSeen(n.id); B.rageSaid = 0;
     B.gone = false; B.phase = 'menu'; B.cur = 0;
     const last = T.idx === T.team.length - 1;
     return say([`${T.g.boss}: ${last ? '제법이구나! 마지막 몬스터다.' : '아직이다!'} 나와라, ${n.id}!`]);
@@ -1763,6 +2568,9 @@ function worldInput() {
     const tx = PL.x + d[1], ty = PL.y + d[2];
     const sign = AREA.signs[tx + ',' + ty];
     if (sign) { sfx('blip'); return say(sign); }
+    const fz = fisherHere();
+    if (fz && tx === fz.x && ty === fz.y) { sfx('blip'); return talkFisher(fz); }
+    if (MAP[ty] && MAP[ty][tx] === '~') { sfx('blip'); return S.rod ? startFish() : say('물속에 몬스터 그림자가 어른거린다. 낚싯대가 있으면 낚을 수 있을 텐데… (바다의 낚시 아저씨가 판다)'); }
     if (gateTile(tx, ty) || (AREA.kind === 'village' && !gateLocked() && tx === MW - 2 && ty === MID - 1)) {
       sfx('blip');
       return say(gateLocked() ? `문지기: 멈춰요! 이 마을 ${AREA.gym.el} ${school(AREA.world)}의 인장이 있어야 지나갈 수 있어요. ${school(AREA.world)}은 맨 오른쪽 건물이에요!` : '문지기: 인장 확인했습니다! 조심해서 다녀오세요.');
@@ -1789,6 +2597,8 @@ function worldInput() {
     if (nx < 0) { enterArea(AREA.i - 1, MW - 1, PL.y); break; }
     const gq = gruntHere();
     if (gq >= 0) { const gp = gruntPos(gq); if (nx === gp.x && ny === gp.y) { triggerGrunt(gq); break; } }
+    const fz = fisherHere();
+    if (fz && nx === fz.x && ny === fz.y) { talkFisher(fz); break; }
     if (gateTile(nx, ny) && gateLocked()) { sfx('wrong'); say(`문지기: 멈춰요! 이 마을 ${AREA.gym.el} ${school(AREA.world)}의 인장이 있어야 지나갈 수 있어요. ${school(AREA.world)}은 맨 오른쪽 건물이에요!`); break; }
     if (MAP[ny] && WALKABLE(MAP[ny][nx])) { PL.fx = PL.x; PL.fy = PL.y; PL.x = nx; PL.y = ny; PL.t = 0; PL.moving = true; }
     else if (frame - bumpT > 18) { bumpT = frame; sfx('bump'); }
@@ -1801,7 +2611,16 @@ function stepWorld() {
   if (PL.t < 1) return;
   PL.t = 1; PL.moving = false; PL.fx = PL.x; PL.fy = PL.y;
   const ch = MAP[PL.y][PL.x];
-  if (ch === 'D' || ch === 'k') {
+  if (ch === 'k') {
+    sfx('door');
+    healAll(); S.respawn = { area: AREA.i, x: PL.x, y: PL.y + 1 }; save();
+    mode = 'home'; HM = { x: 7, y: 7, fx: 7, fy: 7, t: 1, moving: false, dir: 'up' };
+    say(['우리 집에 들어왔다.', '엄마: 어서 오렴! 따뜻한 밥 먹고 푹 쉬었다 가.', { text: '동료들의 기운이 모두 회복되었다.', sfx: 'heal' },
+      ...(S.homeTip ? [] : ['옷장 앞에서 A를 누르면 옷을 사고 갈아입을 수 있다. 책상 앞에서 A를 누르면 장식품으로 방을 꾸밀 수 있다!'])]);
+    S.homeTip = 1;
+    return;
+  }
+  if (ch === 'D') {
     sfx('door');
     healAll(); S.respawn = { area: AREA.i, x: PL.x, y: PL.y + 1 }; save();
     const lines = ch === 'k'
@@ -1877,6 +2696,7 @@ function dexToggle(id) {
 }
 function update() {
   frame++;
+  if (TUT) { tutUpdate(); return; }
   if (banner && --banner.t <= 0) banner = null;
   if (anim) {
     anim.t++;
@@ -1927,18 +2747,26 @@ function update() {
       say([`${id}, ${MON[id].h}! ${iga(id)} 너를 마음에 들어 한다.`,
         '여기는 우리 집 앞이다. 집에 들어가면 언제든 쉴 수 있다.',
         '엄마가 준 글자볼 5개, 상처약 3개, 500냥이 가방에 있다. B 버튼 메뉴의 「가방」에서 볼 수 있다.',
+        '화면 아래 노란 「튜토리얼」 버튼을 누르면 게임 방법을 언제든 볼 수 있다!',
         '마을 남쪽 풀숲에서 동료를 잡아 보자. 기운을 깎은 뒤 가방에서 글자볼을 던지면 된다!',
         '준비가 되면 오른쪽 木 서당에 도전하자. 서당은 이길 때까지 몇 번이든 도전할 수 있지만, 이기고 나면 다시 겨룰 수 없다! 인장이 있어야 동쪽 길이 열린다.'], () => rivalEvent(0));
     }
   } else if (mode === 'world') worldInput();
   else if (mode === 'wmenu') {
-    wmenuCur = listNav(WMENU.length, wmenuCur);
+    if (pressed.up) { wmenuCur = (wmenuCur + WMENU.length - 2) % WMENU.length; sfx('move'); }
+    if (pressed.down) { wmenuCur = (wmenuCur + 2) % WMENU.length; sfx('move'); }
+    if (pressed.left || pressed.right) { wmenuCur ^= 1; sfx('move'); }
     if (pressed.b || pressed.menu) mode = 'world';
     if (pressed.a) {
       sfx('ok');
       const it = WMENU[wmenuCur];
       if (it === '동료') { mode = 'party'; cur = 0; useItem = null; }
       else if (it === '가방') { mode = 'bag'; bagCur = 0; }
+      else if (it === '보관함') { mode = 'box'; boxCur = 0; boxSwap = false; }
+      else if (it === '복습 노트') mode = 'review';
+      else if (it === '업적') { mode = 'ach'; achCur = 0; }
+      else if (it === '대결') { mode = 'world'; say(['두 명 대결! 핸드폰 하나로 1P와 2P가 번갈아 10문제를 풀어요.', '먼저 1P부터! 맞히면 1점이에요.'], startDuel); }
+      else if (it === '낚시') { mode = 'world'; startFish(); }
       else if (it === '도감') { mode = 'dex'; dexCur = 0; }
       else if (it === '지도') { if (S.gotMap) { mode = 'map'; mapCur = S.area; } else say('아직 지도가 없다. 누군가 줄지도…?'); }
       else if (it === '급수 모드') { mode = 'grade'; gradeBack = 'world'; gradeCur = Math.max(0, GRADES.indexOf(S.grade || 0)); }
@@ -1976,7 +2804,7 @@ function update() {
     if (pressed.right) { dexCur = (dexCur + 1) % n; sfx('move'); }
     if (pressed.up) { dexCur = Math.max(0, dexCur - 8); sfx('move'); }
     if (pressed.down) { dexCur = Math.min(n - 1, dexCur + 8); sfx('move'); }
-    if (pressed.a) dexToggle(IDS[dexCur]);
+    if (pressed.a) { const id = IDS[dexCur]; if (S.caught.includes(id)) { photoId = id; mode = 'photo'; sfx('ok'); } else say('아직 잡지 못한 몬스터다. 잡으면 사진관에서 크게 볼 수 있다.'); }
     if (pressed.b || pressed.menu) mode = 'world';
   } else if (mode === 'map') {
     const n = S.cleared ? AREAS.length : WORLD_SIZE;
@@ -1991,10 +2819,23 @@ function update() {
     const c = quizChoice(q, DQ.cur);
     if (c >= 0) {
       const ok = c === q.ans;
+      noteAnswer(q.id, ok);
       if (ok) DQ.right++;
       sfx(ok ? 'right' : 'wrong');
       DQ.fb = { ok, text: `${q.id} = ${MON[q.id].h}` };
     }
+  } else if (mode === 'home') homeUpdate();
+  else if (mode === 'closet') closetUpdate();
+  else if (mode === 'deco') decoUpdate();
+  else if (mode === 'box') boxUpdate();
+  else if (mode === 'review') { if (pressed.a) startReview(); else if (pressed.b || pressed.menu) mode = 'world'; }
+  else if (mode === 'ach') { achCur = listNav(ACH.length, achCur); if (pressed.b || pressed.menu || pressed.a) mode = 'world'; }
+  else if (mode === 'photo') photoUpdate();
+  else if (mode === 'fish') fishUpdate();
+  else if (mode === 'qr') qrUpdate();
+  else if (mode === 'confirm') {
+    if (pressed.left || pressed.right) { CONFIRM.cur ^= 1; sfx('move'); }
+    if (pressed.a || pressed.b) { const c = CONFIRM, yes = pressed.a && c.cur === 0; CONFIRM = null; mode = 'world'; sfx('ok'); (yes ? c.yes : c.no)(); }
   } else if (mode === 'battle') battleInput();
   else if (mode === 'ending') {
     if (pressed.a) {
@@ -2016,6 +2857,16 @@ function draw() {
   else if (mode === 'map') drawMap();
   else if (mode === 'ending') drawEnding();
   else if (mode === 'daily') { if (DQ) drawDaily(); else drawLab(); }
+  else if (mode === 'home') drawHome();
+  else if (mode === 'closet') drawCloset();
+  else if (mode === 'deco') drawDeco();
+  else if (mode === 'box') { if (boxSwap) drawPartyList('누구와 바꿀까?'); else drawBox(); }
+  else if (mode === 'review') drawReview();
+  else if (mode === 'ach') drawAch();
+  else if (mode === 'photo') drawPhoto();
+  else if (mode === 'fish') { if (FQ) drawFish(); else drawWorld(); }
+  else if (mode === 'qr') { if (QR) drawQR(); else drawWorld(); }
+  else if (mode === 'confirm') drawConfirm();
   else if (mode === 'battle') {
     if (B.phase === 'party' && !msgs.length && !anim) drawPartyList('누구를 내보낼까?');
     else if (B.phase === 'bag' && !msgs.length && !anim) drawBag('가방 · 무엇을 쓸까?');
@@ -2023,6 +2874,7 @@ function draw() {
   }
   if ((mode === 'title' && msgs.length) || (inLab && msgs.length && mode !== 'daily')) drawLab();
   drawMsg();
+  if (TUT) drawTut();
   quantize();
 }
 // 옛날 화면 모드: 밝기에 따라 팔레트 4색으로 바꿔 칠한다 (컬러 모드에서는 그대로)
@@ -2069,6 +2921,8 @@ function start(data) {
   if (typeof S.money !== 'number') S.money = 500;
   if (S.gotMap === undefined) S.gotMap = S.seals.length > 0;
   S.rivalDone = S.rivalDone || {}; S.gruntDone = S.gruntDone || {};
+  S.wrong = S.wrong || {}; S.wrongOK = S.wrongOK || {}; S.stats = Object.assign({ streak: 0, best: 0, fish: 0, grads: 0, duels: 0 }, S.stats || {}); S.ach = S.ach || []; S.rod = S.rod || 0; S.boxSort = S.boxSort || 0;
+  S.wear = Object.assign({ ...DEFAULT_WEAR }, S.wear || {}); S.ward = S.ward || []; S.decor = S.decor || []; S.room = S.room || {};
   if (!GRADES.includes(S.grade)) S.grade = 0;
   S.dexReward = S.dexReward || 0; S.dailyLast = S.dailyLast || ''; S.dailyStreak = S.dailyStreak || 0;
   if (S.started && !S.rival) { const st = STARTERS.find(k => S.caught.includes(k)) || '木'; S.rival = STARTERS[(STARTERS.indexOf(st) + 1) % 3]; S.rivalDone[0] = 1; }
