@@ -61,6 +61,35 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; 
 .sys button { background: var(--pad); color: var(--label); border-radius: 99px; padding: 5px 14px; font-size: 12px; font-family: var(--f-ui); font-weight: 700; }
 #sndbtn[aria-pressed="false"] { background: #5b2f45; color: #f3d6e2; }
 #tutbtn { background: #f0c030; color: #23252b; }
+#netbtn { background: #3fa060; color: #ffffff; position: relative; }
+#netbtn.dot::after { content: ""; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: #e83030; }
+/* 같이 하기 창: 글자를 쳐야 해서 캔버스가 아니라 화면 위에 따로 띄운다 */
+#net { position: fixed; inset: 0; z-index: 50; background: rgba(18,20,28,.97); color: #eef0f6; font-family: var(--f-ui); display: none; overflow: auto;
+  user-select: text; -webkit-user-select: text; touch-action: auto; padding: max(12px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+#net.open { display: block; }
+#net .in { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+#net h2 { margin: 0; font-size: 20px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
+#net .tabs { display: flex; gap: 6px; }
+#net .tabs button, #net .btn { border: 0; border-radius: 99px; padding: 9px 14px; font: 700 14px var(--f-ui); background: #3a3d46; color: #eef0f6; cursor: pointer; }
+#net .tabs button.on { background: #e8504c; }
+#net .btn.go { background: #3fa060; } #net .btn.warn { background: #8a2a3a; } #net .btn.small { padding: 5px 10px; font-size: 12px; }
+#net .card { background: #262933; border: 2px solid #3a3d46; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+#net .muted { color: #a9adb8; font-size: 13px; line-height: 1.6; }
+#net .status { font-weight: 900; font-size: 15px; }
+#net .status.ok { color: #6ee08a; } #net .status.bad { color: #ff8a8a; }
+#net input, #net textarea { font: 700 15px var(--f-ui); border-radius: 8px; border: 2px solid #3a3d46; background: #14161d; color: #fff; padding: 9px; box-sizing: border-box; width: 100%; }
+#net textarea { height: 70px; font-size: 11px; font-weight: 400; }
+#net .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#net .qr { background: #fff; padding: 10px; border-radius: 8px; align-self: center; }
+#net .qr canvas, #net video { display: block; width: min(78vw, 320px); height: auto; image-rendering: pixelated; }
+#net video { border-radius: 8px; background: #000; align-self: center; }
+#net .chatlog { height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; background: #14161d; border-radius: 8px; padding: 10px; }
+#net .msg { max-width: 80%; padding: 7px 11px; border-radius: 12px; background: #3a3d46; align-self: flex-start; font-size: 15px; word-break: break-all; }
+#net .msg.me { background: #3f6fb8; align-self: flex-end; } #net .msg.sys { background: transparent; color: #f0c030; align-self: center; font-size: 13px; }
+#net .friend { display: flex; gap: 10px; align-items: center; }
+#net .friend .pic { width: 48px; height: 48px; image-rendering: pixelated; background: #bfe0f0; border-radius: 8px; flex: none; }
+#net .friend .who { flex: 1; min-width: 0; } #net .friend b { font-size: 16px; } #net .on-dot { color: #6ee08a; font-size: 12px; }
+#net table { width: 100%; border-collapse: collapse; font-size: 15px; } #net td { padding: 7px 4px; border-bottom: 1px solid #3a3d46; } #net tr.me td { color: #f0c030; }
 .help { max-width: 640px; font-size: 13px; line-height: 1.7; text-align: center; margin: 0; }
 .help kbd { background: var(--pad); border-radius: 4px; padding: 1px 6px; font-family: var(--f-ui); font-size: 12px; color: #ddd; }
 button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
@@ -93,6 +122,11 @@ button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
 }
 </style>
 
+<div id="net"><div class="in">
+  <h2><span>같이 하기 <small style="font-size:12px;color:#a9adb8">같은 와이파이</small></span><button class="btn small" id="netclose">닫기 ✕</button></h2>
+  <div class="tabs"><button data-tab="link" class="on">연결</button><button data-tab="friends">친구</button><button data-tab="chat">채팅</button><button data-tab="rank">순위</button></div>
+  <div id="netbody"></div>
+</div></div>
 <div class="wrap">
   <div class="bezel">
     <div class="screen"><canvas id="cv" width="320" height="288" aria-label="글자 몬스터 게임 화면"></canvas></div>
@@ -108,7 +142,7 @@ button:focus-visible { outline: 2px solid #e6c9d6; outline-offset: 2px; }
     </div>
     <div class="ab"><button data-btn="b" aria-label="B 버튼">B</button><button data-btn="a" aria-label="A 버튼">A</button></div>
   </div>
-  <div class="sys"><button data-btn="menu">메뉴</button><button id="palbtn">화면 색 바꾸기</button><button id="sndbtn" aria-pressed="true">소리: 켜짐</button><button id="tutbtn">튜토리얼</button></div>
+  <div class="sys"><button data-btn="menu">메뉴</button><button id="palbtn">화면 색 바꾸기</button><button id="sndbtn" aria-pressed="true">소리: 켜짐</button><button id="tutbtn">튜토리얼</button><button id="netbtn">같이 하기</button></div>
   <p class="help">이동 <kbd>← ↑ → ↓</kbd> · 확인 <kbd>Z</kbd> <kbd>Enter</kbd> · 취소·메뉴 <kbd>X</kbd> <kbd>Esc</kbd> · 메뉴 <kbd>M</kbd> · 퀴즈 답 <kbd>1</kbd>~<kbd>4</kbd></p>
 </div>
 
@@ -580,7 +614,7 @@ const PAL_NAMES = Object.keys(PALS);
 // ===== 유틸 =====
 const W = 320, H = 288;
 const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d', { willReadFrequently: true });
+let ctx = cv.getContext('2d', { willReadFrequently: true });
 const G4 = ['#fbfaf4', '#b9c1cc', '#5c6474', '#1c1c26'];   // 글상자용 흰색 · 연회색 · 진회색 · 먹색
 const C = {
   grass: '#86d46a', grass2: '#6fbf57', tall: '#3f9a45', tall2: '#2c7434', road: '#e8d59e', road2: '#d2bb7c',
@@ -789,7 +823,7 @@ function musicTick() {
 
 // ===== 상태 =====
 // 게임 버전: 바꿀 때마다 1씩 올린다. 핸드폰 앱의 sw.js 캐시 이름(hanja-monster-v12)과 같은 숫자
-const GAME_VERSION = 'v15';
+const GAME_VERSION = 'v19';
 const SAVE_KEY = 'hanja-monster-v3';
 const GRADE_KEY = 'hanja-monster-grade';
 let S = null;          // 저장되는 진행 상태
@@ -802,7 +836,7 @@ let cur = 0, starterCur = 0, dexCur = 0, wmenuCur = 0, mapCur = 0, titleCur = 0,
 const START = { area: 0, x: 3, y: 7 };
 const PL = { x: START.x, y: START.y, fx: START.x, fy: START.y, t: 1, dir: 'down', moving: false };
 
-function newSave() { return { party: [], box: [], caught: [], seen: [], bag: { ball: 5, pot1: 3 }, money: 500, area: 0, x: START.x, y: START.y, pal: '컬러', colorV: 1, started: false, seals: [], cleared: false, cleared2: false, respawn: { ...START }, visited: [0], gotMap: false, rival: null, rivalDone: {}, gruntDone: {}, grade: 0, dexReward: 0, dailyLast: '', dailyStreak: 0, wrong: {}, wrongOK: {}, stats: { streak: 0, best: 0, fish: 0, grads: 0, duels: 0 }, ach: [], rod: 0, boxSort: 0, wear: { ...DEFAULT_WEAR }, ward: [], decor: [], room: {} }; }
+function newSave() { return { party: [], box: [], caught: [], seen: [], bag: { ball: 5, pot1: 3 }, money: 500, area: 0, x: START.x, y: START.y, pal: '컬러', colorV: 1, started: false, seals: [], cleared: false, cleared2: false, respawn: { ...START }, visited: [0], gotMap: false, rival: null, rivalDone: {}, gruntDone: {}, grade: 0, dexReward: 0, dailyLast: '', dailyStreak: 0, wrong: {}, wrongOK: {}, stats: { streak: 0, best: 0, fish: 0, grads: 0, duels: 0 }, ach: [], rod: 0, boxSort: 0, wear: { ...DEFAULT_WEAR }, ward: [], decor: [], room: {}, pid: '', nick: '', friends: {}, blocked: [] }; }
 function save() { if (!S || !S.started) return; S.x = PL.x; S.y = PL.y; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 function loadSave() { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); if (v && v.party) return v; } catch (e) {} return null; }
 function say(lines, then) { msgs = msgs.concat(Array.isArray(lines) ? lines : [lines]); after = then || null; }
@@ -1271,7 +1305,7 @@ function drawDecor(id, x, y) {
     case 'd_trophy': rect(x + 3, y + 13, 10, 3, C.ink); rect(x + 6, y + 9, 4, 4, '#c89a30'); ob(x + 2, y - 1, 12, 11, '#f0c040'); rect(x, y + 1, 2, 5, '#f0c040'); rect(x + 14, y + 1, 2, 5, '#f0c040'); rect(x + 5, y + 1, 2, 4, '#fff0a0'); break;
   }
 }
-const RUG = { x: RX + 96, y: RFY + 48, w: 80, h: 46 };
+const RUG = { x: RX + 96, y: RFY + 48, w: 80, h: 48 };
 function drawRug(id) {
   if (!id) return;
   const { x, y, w, h } = RUG;
@@ -1298,31 +1332,67 @@ function drawRoom() {
   rect(RX + 112, RFY + 118, 32, 10, '#3fa060'); rect(RX + 114, RFY + 120, 28, 1, '#5cc07a');
   drawRug(S.room.R);
   WALL_SPOTS.forEach((x, i) => drawDecor(S.room['W' + i], x, RY + 8));
-  // 옷장
-  const wx = RX + 192, wy = RY + 10;
-  ob(wx, wy, 48, 54, '#d08a4a'); rect(wx + 1, wy + 1, 46, 4, '#e8a868'); rect(wx + 23, wy + 5, 2, 44, '#8a5228');
-  rect(wx + 4, wy + 8, 17, 38, '#c27a3c'); rect(wx + 27, wy + 8, 17, 38, '#c27a3c');
-  rect(wx + 19, wy + 24, 2, 6, '#f0d040'); rect(wx + 27, wy + 24, 2, 6, '#f0d040'); rect(wx + 1, wy + 49, 46, 4, '#8a5228');
-  text('옷장', wx + 24, wy + 10, '#fff3d6', 9, 'center');
-  // 침대
-  const bx = RX + 2, by = RFY - 2;
-  ob(bx, by, 44, 80, '#8a5228'); rect(bx + 3, by + 3, 38, 74, '#ffffff'); rect(bx + 6, by + 6, 32, 13, '#f4f4f4'); rect(bx + 6, by + 18, 32, 1, '#c8c8d0');
-  rect(bx + 3, by + 26, 38, 50, '#3a8ae0'); for (let k = 0; k < 6; k++) rect(bx + 3, by + 30 + k * 8, 38, 2, '#5aa8f8');
-  // 책상과 의자
-  const dx = RX + 64, dy = RY + RWALL - 8;
-  ob(dx, dy, 48, 24, '#e8b878'); rect(dx + 1, dy + 1, 46, 3, '#f4cc90');
-  rect(dx + 4, dy + 7, 12, 9, '#fbfbf0'); rect(dx + 6, dy + 9, 6, 1, C.ink); rect(dx + 28, dy + 6, 4, 10, '#e04848'); rect(dx + 33, dy + 7, 4, 9, '#3fa060'); rect(dx + 38, dy + 5, 3, 11, '#f0c040');
-  ob(dx + 17, RFY + 18, 14, 13, '#e04848'); rect(dx + 19, RFY + 20, 10, 3, '#f07070');
+  // 옷장: 3칸 x 2줄에 딱 맞게
+  const wx = RX + 192, wy = RFY - 34;
+  ob(wx, wy, 48, 66, '#d08a4a'); rect(wx + 1, wy + 1, 46, 4, '#e8a868'); rect(wx + 23, wy + 5, 2, 55, '#8a5228');
+  rect(wx + 4, wy + 8, 17, 50, '#c27a3c'); rect(wx + 27, wy + 8, 17, 50, '#c27a3c');
+  rect(wx + 19, wy + 30, 2, 8, '#f0d040'); rect(wx + 27, wy + 30, 2, 8, '#f0d040'); rect(wx + 1, wy + 60, 46, 5, '#8a5228');
+  text('옷장', wx + 24, wy + 12, '#fff3d6', 9, 'center');
+  // 침대: 3칸 x 5줄. 머리판 · 베개 · 접힌 이불 · 발판
+  const bx = RX, by = RFY;
+  ob(bx, by - 8, 48, 11, '#a8683a'); rect(bx + 1, by - 7, 46, 2, '#c8884a'); rect(bx + 2, by - 8, 3, 11, '#6a3a18'); rect(bx + 43, by - 8, 3, 11, '#6a3a18');
+  ob(bx, by + 2, 48, 78, '#8a5228'); rect(bx + 3, by + 3, 42, 72, '#ffffff');
+  ob(bx + 8, by + 6, 32, 15, '#f4f4f8'); rect(bx + 10, by + 8, 28, 2, '#ffffff'); rect(bx + 9, by + 18, 30, 2, '#d8d8e4');
+  rect(bx + 3, by + 28, 42, 47, '#3a8ae0'); rect(bx + 3, by + 28, 42, 7, '#f4f4f8'); rect(bx + 3, by + 35, 42, 1, '#2a6ab8');
+  for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) rect(bx + 9 + j * 12, by + 42 + k * 11, 6, 5, '#5aa8f8');
+  rect(bx, by + 75, 48, 5, '#6a3a18'); rect(bx + 2, by + 76, 44, 1, '#8a5228');
+  // 책상: 3칸 x 1줄 (위에서 본 책상)
+  const dx = RX + 64, dy = RFY - 6;
+  ob(dx, dy, 48, 20, '#e8b878'); rect(dx + 1, dy + 1, 46, 2, '#f4cc90'); rect(dx, dy + 19, 48, 3, '#b8783e');
+  rect(dx + 1, dy + 21, 3, 1, C.ink); rect(dx + 44, dy + 21, 3, 1, C.ink);
+  ob(dx + 4, dy + 5, 14, 10, '#fbfbf0'); rect(dx + 6, dy + 8, 8, 1, '#8a8a98'); rect(dx + 6, dy + 11, 6, 1, '#8a8a98'); rect(dx + 15, dy + 4, 2, 9, '#f0c040');
+  rect(dx + 24, dy + 5, 5, 10, '#e04848'); rect(dx + 29, dy + 6, 5, 9, '#3fa060'); rect(dx + 34, dy + 4, 4, 11, '#3a8ae0');
+  ob(dx + 40, dy + 6, 6, 8, '#9aa4b0'); rect(dx + 41, dy + 4, 1, 3, '#e04848'); rect(dx + 43, dy + 3, 1, 4, '#f0c040');
+  // 의자: 1칸 (앉는 판 + 등받이)
+  const cx = RX + 80, cy = RFY + 16;
+  rect(cx + 2, cy + 2, 2, 12, C.ink); rect(cx + 12, cy + 2, 2, 12, C.ink);
+  ob(cx + 2, cy + 1, 12, 10, '#e04848'); rect(cx + 3, cy + 2, 10, 2, '#f07070');
+  ob(cx + 1, cy + 10, 14, 5, '#a82828'); rect(cx + 2, cy + 11, 12, 1, '#c83a3a');
   FLOOR_SPOTS.forEach(([c, r], i) => drawDecor(S.room['F' + i], RX + c * 16, RFY + r * 16));
 }
 function drawHome() {
   drawRoom();
   const t = HM.moving ? HM.t : 1;
   const px = (HM.fx + (HM.x - HM.fx) * t) * 16, py = (HM.fy + (HM.y - HM.fy) * t) * 16;
-  drawPlayer(Math.round(RX + px), Math.round(RFY + py - 3), HM.dir, HM.moving && t < .5 ? 1 : 0);
+  if (HM.sleep == null) drawPlayer(Math.round(RX + px), Math.round(RFY + py - 3), HM.dir, HM.moving && t < .5 ? 1 : 0);
+  else drawSleep(HM.sleep);
   rect(0, H - 18, W, 18, C.bar); text(`우리 집 · ${S.money}냥 · 옷장=옷  책상=꾸미기  침대=쉬기`, W / 2, H - 16, '#ffffff', 10, 'center');
 }
+// 침대에 누워 자는 모습: 베개 위 얼굴 + 이불 속 몸 + 쿨쿨, 화면이 어두워졌다 밝아진다
+function drawSleep(t) {
+  const bx = RX, by = RFY, breath = Math.floor(t / 24) % 2;
+  rect(bx + 18, by + 8, 12, 11, C.ink); rect(bx + 19, by + 9, 10, 9, C.skin); rect(bx + 19, by + 9, 10, 3, C.hair);
+  rect(bx + 20, by + 14, 3, 1, C.ink); rect(bx + 25, by + 14, 3, 1, C.ink); rect(bx + 23, by + 16, 2, 1, '#e08080');
+  // 원래 이불을 턱 밑까지 끌어 올린다 (이불은 하나)
+  const fy = by + 19 - breath;
+  rect(bx + 3, fy, 42, by + 75 - fy, '#3a8ae0'); rect(bx + 3, fy, 42, 6, '#f4f4f8'); rect(bx + 3, fy + 6, 42, 1, '#2a6ab8');
+  for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) rect(bx + 9 + j * 12, by + 42 + k * 11, 6, 5, '#5aa8f8');
+  const dark = t < 40 ? t / 40 : t < 150 ? 1 : Math.max(0, 1 - (t - 150) / 40);
+  ctx.globalAlpha = dark * .7; rect(0, 0, W, H, '#0a0a2a'); ctx.globalAlpha = 1;
+  if (t > 20 && t < 170) for (let k = 0; k < 3; k++) {
+    const zt = (t + k * 25) % 75, zy = by + 4 - zt * .5, zx = bx + 34 + k * 7 + Math.sin(zt / 8) * 3;
+    if (zt < 60) text(k % 2 ? 'z' : 'Z', zx, zy, '#ffffff', 10 + k * 3, 'left', 900);
+  }
+  if (t > 50 && t < 160) text('쿨쿨…', W / 2, 120, '#ffffff', 16, 'center', 900);
+}
 function homeUpdate() {
+  if (HM.sleep != null) { // 침대에 누워 자는 중
+    HM.sleep++;
+    if (HM.sleep === 1) sfx('door');
+    if (HM.sleep === 170) { healAll(); save(); sfx('heal'); }
+    if (HM.sleep >= 200) { HM.sleep = null; HM.dir = 'down'; say(['푹 자고 일어났다! 개운하다.', { text: '동료들의 기운이 모두 회복되었다.', sfx: 'heal' }]); }
+    return;
+  }
   if (HM.moving) { HM.t += 1 / 8; if (HM.t >= 1) { HM.t = 1; HM.moving = false; HM.fx = HM.x; HM.fy = HM.y; } return; }
   if (pressed.menu || pressed.b) return say('옷장(옷 갈아입기) · 책상(방 꾸미기) · 침대(쉬기)를 쓸 수 있다. 나가려면 아래쪽 초록 매트로!');
   const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -1332,7 +1402,7 @@ function homeUpdate() {
     if (tx >= 12 && tx <= 14 && ty >= 0 && ty <= 1) return openCloset();
     if (tx >= 4 && tx <= 6 && ty === 0) { mode = 'deco'; DC = { spot: 0, cat: null }; return; }
     if (tx === 5 && ty === 1) return say('내 의자. 책상에서 A를 누르면 방을 꾸밀 수 있다.');
-    if (tx <= 2 && ty >= 0 && ty <= 4) { healAll(); save(); return say(['포근한 침대에서 한숨 푹 잤다… 쿨쿨.', { text: '동료들의 기운이 모두 회복되었다.', sfx: 'heal' }]); }
+    if (tx <= 2 && ty >= 0 && ty <= 4) { HM.sleep = 0; return; }
     if (ty < 0) return say(tx >= 6 && tx <= 8 ? (timeInfo().night ? '창밖에 별이 반짝인다.' : '창밖으로 마을이 보인다.') : '하늘색 줄무늬 벽지.');
     const fi = FLOOR_SPOTS.findIndex(([c, r]) => c === tx && r === ty);
     if (fi >= 0 && S.room['F' + fi]) return say(`${decorInfo(S.room['F' + fi]).name}. 보기만 해도 기분이 좋다!`);
@@ -1492,6 +1562,7 @@ const TUTS = [
   ['오늘의 한자', [['자박사 연구소에 들어가면 오늘의 한자 10문제!', '하루에 한 번 도전할 수 있어요.', '날마다 이어서 도전하면 선물이 점점 커져요.']], () => drawProf(144, 40)],
   ['급수 모드', [['9급부터 1급까지 고를 수 있어요.', '고른 급수의 한자만 몬스터와 문제로 나와요.', '처음 화면이나 메뉴 「급수」에서 바꿔요.']], () => { text('9급 → 1급', 160, 60, C.ink, 26, 'center', 900); }],
   ['옷장·방 꾸미기', [['우리 집 옷장 앞에서 A → 옷장!', '모자·윗옷·아래옷·신발·꾸미개를 사서 입어요. 산 옷은 필드와 전투에서도 보여요.', '사기 전에 입어 볼 수 있어요. A를 한 번 더 누르면 사요.'], ['책상 앞에서 A → 방 꾸미기!', '벽·바닥·러그 자리를 고르고 A로 장식품을 사서 놓아요.', '◀▶로 가진 장식품을 바꿔 놓아요.', '동료 몬스터 인형도 살 수 있어요.']], () => { ctx.save(); ctx.translate(136, 34); ctx.scale(4, 4); drawPlayer(0, 0, 'down', 0); ctx.restore(); }],
+  ['같이 하기 (친구)', [['같은 와이파이에 있는 친구와 연결해요. 화면 아래 초록 「같이 하기」 버튼!', '한 명이 「내가 먼저」로 QR을 띄우고, 친구가 「친구 QR 찍기」로 찍어요.', '친구 화면에 뜬 답장 QR을 다시 찍으면 연결 끝!'], ['연결되면 친구 목록에 저장되고, 채팅과 선물 보내기를 할 수 있어요.', '나쁜 말은 *** 로 가려져요. 싫은 친구는 「차단」!', '순위 탭에서 만난 친구들과 도감·연속 정답·인장을 겨뤄요.', '진짜 이름, 학교, 전화번호는 절대 쓰지 마세요!']], () => { ctx.save(); ctx.translate(70, 40); ctx.scale(3, 3); drawPlayer(0, 0, 'right', 0); ctx.restore(); ctx.save(); ctx.translate(200, 40); ctx.scale(3, 3); drawPlayer(0, 0, 'left', 0); ctx.restore(); text('♥', 160, 60, C.hpR, 20, 'center', 900); }],
   ['위기!', [['기운이 30% 아래로 떨어지면 위기!', '화면 테두리가 빨갛게 깜빡이고 급한 음악이 나와요.', '가방에서 상처약을 쓰거나, 동료를 바꾸거나, 도망쳐요.', '서당 관장과 보스의 몬스터는 기운이 반 아래면 화가 나요!']], () => { rect(40, 32, 240, 3, '#e83030'); rect(40, 129, 240, 3, '#e83030'); text('위기!', 160, 60, '#e83030', 30, 'center', 900); }]
 ].map(([t, pages, pic]) => ({ t, pages, pic }));
 let TUT = null;   // { cur, page: -1 = 목차 }
@@ -1515,7 +1586,7 @@ function drawTut() {
   rect(0, 0, W, H, '#fff8e8'); rect(0, 0, W, 22, C.bar);
   if (TUT.page < 0) {
     text('튜토리얼', 10, 4, '#ffffff', 13); text('게임 방법 모두 보기', W - 10, 5, C.plaque, 11, 'right');
-    TUTS.forEach((tu, i) => { const x = 22 + (i % 2) * 150, y = 28 + Math.floor(i / 2) * 19; if (i === TUT.cur) { rect(x - 14, y - 2, 148, 18, '#cfe2ff'); cursor(x - 11, y + 3); } text(`${i + 1}. ${tu.t}`, x, y, 3, 11); });
+    TUTS.forEach((tu, i) => { const x = 22 + (i % 2) * 150, y = 27 + Math.floor(i / 2) * 17; if (i === TUT.cur) { rect(x - 14, y - 2, 148, 16, '#cfe2ff'); cursor(x - 11, y + 3); } text(`${i + 1}. ${tu.t}`, x, y, 3, 11); });
     box(4, 204, 312, 80);
     text('보고 싶은 것을 골라 A', 18, 216, 3, 12);
     text('게임은 멈춰 있어요. 아래 튜토리얼 버튼으로 언제든 열어요.', 18, 238, 2, 10);
@@ -1530,6 +1601,215 @@ function drawTut() {
   let y = 150;
   for (const line of tu.pages[TUT.page]) for (const l of wrap(line, 284, 12)) { if (y < 256) text(l, 18, y, 3, 12); y += 19; }
   text(n > 1 ? '◀ ▶ 쪽 넘기기 · A 다음 · B 목차' : 'A 또는 B 목차로', 18, 264, 2, 10);
+}
+// ===== 같이 하기: 같은 와이파이에서 QR로 서버 없이 핸드폰끼리 연결 (WebRTC) =====
+const NETUI = { open: false, tab: 'link' };
+const NET = { pc: null, dc: null, role: '', step: 'idle', peer: null, log: [], unread: 0, myCode: '', scanStop: null };
+const BAD = ['씨발', '시발', '씨바', '시바', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '븅신', '새끼', '색끼', '개새', '존나', 'ㅈㄴ', '졸라', '지랄', 'ㅈㄹ', '미친', '꺼져', '닥쳐', '죽어', '죽을래', '엿먹', '바보', '멍청', '찐따', '애미', '느금', 'fuck', 'shit'];
+function cleanText(t) {
+  let s = String(t || '').slice(0, 120);
+  for (const w of BAD) s = s.split(w).join('*'.repeat(w.length));
+  return s.replace(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/g, '***-****-****');   // 전화번호 가리기
+}
+const loadJS = (() => { const got = {}; return url => got[url] || (got[url] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = url; sc.onload = ok; sc.onerror = () => { delete got[url]; no(new Error('load')); }; document.head.appendChild(sc); })); })();
+const QR_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', SCAN_LIB = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+// 연결 정보(SDP)를 짧게 줄여 QR에 담는다
+const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function packSDP(desc) {
+  const txt = JSON.stringify({ t: desc.type[0], s: desc.sdp });
+  if (window.CompressionStream) { const buf = await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'Z' + b64u(new Uint8Array(buf)); }
+  return 'R' + b64u(new TextEncoder().encode(txt));
+}
+async function unpackSDP(code) {
+  code = String(code || '').trim();
+  let txt;
+  if (code[0] === 'Z') txt = await new Response(new Blob([unb64u(code.slice(1))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  else if (code[0] === 'R') txt = new TextDecoder().decode(unb64u(code.slice(1)));
+  else throw new Error('code');
+  const o = JSON.parse(txt); return { type: o.t === 'o' ? 'offer' : 'answer', sdp: o.s };
+}
+function waitIce(pc) { return new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); const t = setTimeout(ok, 3000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); }); }
+function netReset() { try { NET.dc && NET.dc.close(); NET.pc && NET.pc.close(); } catch (e) {} stopScan(); Object.assign(NET, { pc: null, dc: null, role: '', step: 'idle', peer: null, myCode: '' }); }
+function newPC() {
+  const pc = new RTCPeerConnection({ iceServers: [] });
+  pc.onconnectionstatechange = () => { if (['failed', 'disconnected', 'closed'].includes(pc.connectionState) && NET.pc === pc) { sysMsg('연결이 끊겼어요.'); NET.step = 'lost'; NET.peer = null; netRender(); } };
+  return pc;
+}
+function hookDC(dc) {
+  NET.dc = dc;
+  dc.onopen = () => { NET.step = 'on'; stopScan(); sendNet({ t: 'hello', card: myCard() }); sfx('item'); netRender(); };
+  dc.onclose = () => { if (NET.dc === dc) { NET.step = 'lost'; NET.peer = null; sysMsg('연결이 끊겼어요.'); netRender(); } };
+  dc.onmessage = e => { try { onNet(JSON.parse(e.data)); } catch (er) {} };
+}
+const sendNet = o => { try { NET.dc && NET.dc.readyState === 'open' && NET.dc.send(JSON.stringify(o)); } catch (e) {} };
+function myCard() {
+  if (!S.pid) { S.pid = Math.random().toString(36).slice(2, 10); save(); }
+  return { pid: S.pid, nick: S.nick || '이름 없음', title: titleName(), dex: S.caught.length, best: S.stats.best, seals: S.seals.length, wear: S.wear, lead: S.party[0] ? S.party[0].id : '木' };
+}
+function onNet(m) {
+  if (m.t === 'hello' && m.card && m.card.pid) {
+    const c = m.card; c.nick = cleanText(c.nick).slice(0, 10); c.met = new Date().toLocaleDateString('ko-KR');
+    const isNew = !S.friends[c.pid]; S.friends[c.pid] = c; NET.peer = c.pid; save();
+    sysMsg(isNew ? `${c.nick}와(과) 친구가 되었어요!` : `${c.nick}와(과) 다시 연결됐어요!`);
+    if (!NETUI.open || NETUI.tab === 'link') NETUI.tab = 'chat';
+    netRender(); return;
+  }
+  if (NET.peer && S.blocked.includes(NET.peer)) return;   // 차단한 친구의 말·선물은 받지 않는다
+  if (m.t === 'chat') { NET.log.push({ who: 'them', text: cleanText(m.text) }); if (!NETUI.open || NETUI.tab !== 'chat') { NET.unread++; } sfx('blip'); netRender(); }
+  if (m.t === 'gift' && ITEM[m.k] && ['ball', 'super', 'hyper', 'pot1', 'pot2'].includes(m.k)) { give(m.k, 1); save(); sfx('coin'); sysMsg(`${peerName()}이(가) ${ITEM[m.k].name} 1개를 선물했어요!`); netRender(); }
+}
+const peerName = () => NET.peer && S.friends[NET.peer] ? S.friends[NET.peer].nick : '친구';
+function sysMsg(t) { NET.log.push({ who: 'sys', text: t }); if (NET.log.length > 200) NET.log.shift(); }
+async function hostStart() {
+  if (!needNick()) return;
+  netReset(); NET.role = 'host'; NET.step = 'making'; netRender();
+  try {
+    const pc = NET.pc = newPC(); hookDC(pc.createDataChannel('game'));
+    await pc.setLocalDescription(await pc.createOffer()); await waitIce(pc);
+    NET.myCode = await packSDP(pc.localDescription); NET.step = 'showOffer'; netRender();
+  } catch (e) { NET.step = 'err'; netRender(); }
+}
+async function gotCode(code) {
+  try {
+    const d = await unpackSDP(code);
+    if (d.type === 'offer') {
+      if (!needNick()) return;
+      netReset(); NET.role = 'guest'; NET.step = 'making'; netRender();
+      const pc = NET.pc = newPC(); pc.ondatachannel = e => hookDC(e.channel);
+      await pc.setRemoteDescription(d); await pc.setLocalDescription(await pc.createAnswer()); await waitIce(pc);
+      NET.myCode = await packSDP(pc.localDescription); NET.step = 'showAnswer'; netRender();
+    } else {
+      if (NET.role !== 'host' || !NET.pc) { alertNet('먼저 「내가 먼저」를 눌러 내 QR을 띄운 뒤에 찍어요.'); return; }
+      NET.step = 'joining'; netRender(); await NET.pc.setRemoteDescription(d);
+      setTimeout(() => { if (NET.step === 'joining') { NET.step = 'slow'; netRender(); } }, 8000);
+    }
+  } catch (e) { alertNet('코드를 읽지 못했어요. 다시 찍어 보세요.'); }
+}
+function needNick() { if (S.nick) return true; NETUI.tab = 'friends'; alertNet('먼저 「친구」 탭에서 닉네임을 정해요!'); netRender(); return false; }
+let netNote = '';
+function alertNet(t) { netNote = t; netRender(); setTimeout(() => { if (netNote === t) { netNote = ''; netRender(); } }, 4000); }
+// QR 그리기 · 카메라로 QR 읽기
+async function netQR(el, data) {
+  try { await loadJS(QR_LIB); } catch (e) { el.innerHTML = '<p class="muted">QR을 만들 수 없어요. (인터넷 연결 확인) 아래 코드를 복사해서 보내 주세요.</p>'; return; }
+  const q = qrcode(0, 'L'); q.addData(data); q.make();
+  const n = q.getModuleCount(), c = document.createElement('canvas'), k = 4; c.width = c.height = n * k;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect(x * k, y * k, k, k);
+  el.innerHTML = ''; el.appendChild(c);
+}
+function stopScan() { if (NET.scanStop) { NET.scanStop(); NET.scanStop = null; } }
+async function startScan(box) {
+  stopScan();
+  const v = document.createElement('video'); v.setAttribute('playsinline', ''); v.muted = true; box.innerHTML = ''; box.appendChild(v);
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+  catch (e) { box.innerHTML = '<p class="muted">카메라를 쓸 수 없어요. 카메라 허용을 확인하거나, 아래 칸에 친구 코드를 붙여 넣어요.</p>'; return; }
+  v.srcObject = stream; await v.play().catch(() => {});
+  let det = null; try { if ('BarcodeDetector' in window) det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {}
+  if (!det) { try { await loadJS(SCAN_LIB); } catch (e) {} }
+  const cv2 = document.createElement('canvas'), g = cv2.getContext('2d', { willReadFrequently: true });
+  let alive = true;
+  NET.scanStop = () => { alive = false; stream.getTracks().forEach(t => t.stop()); };
+  const tick = async () => {
+    if (!alive) return;
+    if (v.videoWidth) {
+      let found = null;
+      try {
+        if (det) { const r = await det.detect(v); if (r[0]) found = r[0].rawValue; }
+        else if (window.jsQR) { cv2.width = v.videoWidth; cv2.height = v.videoHeight; g.drawImage(v, 0, 0); const r = jsQR(g.getImageData(0, 0, cv2.width, cv2.height).data, cv2.width, cv2.height); if (r) found = r.data; }
+      } catch (e) {}
+      if (found && /^[ZR]/.test(found)) { stopScan(); sfx('ok'); gotCode(found); return; }
+    }
+    setTimeout(tick, 250);
+  };
+  tick();
+}
+function netOpen() { if (!S) { S = newSave(); } NETUI.open = true; document.getElementById('net').classList.add('open'); if (NET.step === 'on' && NETUI.tab === 'link') NETUI.tab = 'chat'; netRender(); }
+function netClose() { NETUI.open = false; stopScan(); document.getElementById('net').classList.remove('open'); for (const k in held) held[k] = false; save(); netBadge(); }
+function netBadge() { document.getElementById('netbtn').classList.toggle('dot', NET.unread > 0); }
+document.getElementById('netclose').onclick = netClose;
+document.querySelectorAll('#net .tabs button').forEach(b => b.onclick = () => { NETUI.tab = b.dataset.tab; if (NETUI.tab !== 'link') stopScan(); netRender(); });
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function cardPic(c) {   // 친구 모습: 입은 옷 그대로 작은 그림
+  const cv0 = document.createElement('canvas'); cv0.width = cv0.height = 48;
+  const keep = ctx; ctx = cv0.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  const before = TRY; TRY = Object.assign({ ...DEFAULT_WEAR }, c.wear || {});
+  try { ctx.fillStyle = '#bfe0f0'; ctx.fillRect(0, 0, 48, 48); ctx.save(); ctx.translate(4, 6); ctx.scale(2.5, 2.5); drawPlayer(0, 0, 'down', 0); ctx.restore(); } catch (e) {}
+  TRY = before; ctx = keep; return cv0.toDataURL();
+}
+function netRender() {
+  netBadge();
+  if (!NETUI.open) return;
+  document.querySelectorAll('#net .tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === NETUI.tab); if (b.dataset.tab === 'chat') b.textContent = NET.unread && NETUI.tab !== 'chat' ? `채팅 (${NET.unread})` : '채팅'; });
+  const body = document.getElementById('netbody'), on = NET.step === 'on';
+  const status = on ? `<div class="status ok">● ${esc(peerName())}와(과) 연결됨</div>` : NET.step === 'lost' ? '<div class="status bad">● 연결이 끊겼어요. 다시 연결해요.</div>' : '<div class="status">● 아직 연결 안 됨</div>';
+  const note = netNote ? `<div class="status bad">${esc(netNote)}</div>` : '';
+  if (NETUI.tab === 'link') {
+    let h = `<div class="card">${status}${note}<div class="muted">두 핸드폰이 <b>같은 와이파이</b>에 있어야 해요. 한 명이 「내가 먼저」, 다른 한 명이 「친구 QR 찍기」를 눌러요.</div>
+      <div class="row"><button class="btn go" id="n-host">내가 먼저 (QR 보여주기)</button><button class="btn" id="n-scan">친구 QR 찍기</button></div></div>`;
+    if (NET.step === 'making') h += '<div class="card"><div class="status">연결 준비 중…</div></div>';
+    if (NET.step === 'showOffer' || NET.step === 'showAnswer') h += `<div class="card"><div class="status">${NET.step === 'showOffer' ? '① 친구가 이 QR을 찍게 해요' : '② 이 답장 QR을 친구가 찍게 해요'}</div><div class="qr" id="n-qr"></div>
+      ${NET.step === 'showOffer' ? '<div class="muted">친구 화면에 답장 QR이 뜨면 → 아래 「답장 QR 찍기」를 눌러 찍어요.</div><button class="btn go" id="n-scan2">답장 QR 찍기</button>' : '<div class="muted">친구가 찍으면 저절로 연결돼요. 잠깐 기다려요!</div>'}
+      <details><summary class="muted">카메라가 안 되면: 코드 복사</summary><textarea readonly id="n-code">${esc(NET.myCode)}</textarea><button class="btn small" id="n-copy">코드 복사</button></details></div>`;
+    if (NET.step === 'joining') h += '<div class="card"><div class="status">연결하는 중…</div></div>';
+    if (NET.step === 'slow') h += '<div class="card"><div class="status bad">연결이 오래 걸려요.</div><div class="muted">두 핸드폰이 같은 와이파이인지 확인해요. 학교·카페 와이파이는 막혀 있을 수 있어요. 핸드폰 핫스팟에 둘 다 연결해 봐도 좋아요.</div></div>';
+    if (NET.step === 'err') h += '<div class="card"><div class="status bad">연결을 만들 수 없어요.</div></div>';
+    h += `<div class="card" id="n-scanbox" style="display:none"><div class="status">친구 화면의 QR을 비춰요</div><div id="n-cam"></div><div class="muted">카메라가 안 되면 친구 코드를 붙여 넣어요.</div><textarea id="n-paste" placeholder="친구 코드 붙여 넣기"></textarea><div class="row"><button class="btn go" id="n-pasteok">이 코드로 연결</button><button class="btn" id="n-scanstop">그만 찍기</button></div></div>`;
+    body.innerHTML = h;
+    const $ = id => document.getElementById(id);
+    $('n-host').onclick = hostStart;
+    const openScan = () => { $('n-scanbox').style.display = ''; startScan($('n-cam')); $('n-scanbox').scrollIntoView({ behavior: 'smooth' }); };
+    $('n-scan').onclick = () => { if (needNick()) openScan(); };
+    if ($('n-scan2')) $('n-scan2').onclick = openScan;
+    $('n-pasteok').onclick = () => { stopScan(); gotCode($('n-paste').value); };
+    $('n-scanstop').onclick = () => { stopScan(); $('n-scanbox').style.display = 'none'; };
+    if ($('n-qr')) netQR($('n-qr'), NET.myCode);
+    if ($('n-copy')) $('n-copy').onclick = () => { const t = $('n-code'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } alertNet('코드를 복사했어요!'); };
+    return;
+  }
+  if (NETUI.tab === 'friends') {
+    const fr = Object.values(S.friends);
+    let h = `<div class="card"><b>내 닉네임</b><div class="muted">⚠ 진짜 이름, 학교, 전화번호는 쓰지 마세요!</div><div class="row"><input id="n-nick" maxlength="10" placeholder="예: 글자왕" value="${esc(S.nick)}" style="flex:1"><button class="btn go" id="n-nickok">저장</button></div>${note}</div>`;
+    if (on) h += `<div class="card"><b>${esc(peerName())}에게 선물 보내기</b><div class="muted">내 가방에서 1개씩 보내요.</div><div class="row">${['ball', 'super', 'hyper', 'pot1', 'pot2'].map(k => `<button class="btn small" data-gift="${k}" ${has(k) ? '' : 'disabled style="opacity:.4"'}>${ITEM[k].name} (${S.bag[k] || 0})</button>`).join('')}</div></div>`;
+    h += `<div class="card"><b>친구 목록 (${fr.length}명)</b>${fr.length ? '' : '<div class="muted">아직 친구가 없어요. 「연결」 탭에서 친구와 연결해요!</div>'}`;
+    for (const c of fr) {
+      const blk = S.blocked.includes(c.pid), now = on && NET.peer === c.pid;
+      h += `<div class="friend"><img class="pic" src="${cardPic(c)}" alt=""><div class="who"><b>${esc(c.nick)}</b> ${now ? '<span class="on-dot">● 연결됨</span>' : ''}<div class="muted">${esc(c.title)} · 도감 ${c.dex} · 인장 ${c.seals} · 만난 날 ${esc(c.met || '')}</div></div>
+        <button class="btn small ${blk ? '' : 'warn'}" data-block="${esc(c.pid)}">${blk ? '차단 풀기' : '차단'}</button><button class="btn small" data-del="${esc(c.pid)}">지우기</button></div>`;
+    }
+    body.innerHTML = h + '</div>';
+    document.getElementById('n-nickok').onclick = () => { const v = cleanText(document.getElementById('n-nick').value.trim()).slice(0, 10); if (!v) return alertNet('닉네임을 써 주세요.'); S.nick = v; save(); if (on) sendNet({ t: 'hello', card: myCard() }); alertNet('닉네임을 저장했어요!'); };
+    body.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => { const k = b.dataset.gift; if (!has(k) || !on) return; S.bag[k]--; save(); sendNet({ t: 'gift', k }); sysMsg(`${peerName()}에게 ${ITEM[k].name} 1개를 선물했어요.`); sfx('coin'); netRender(); });
+    body.querySelectorAll('[data-block]').forEach(b => b.onclick = () => { const id = b.dataset.block, i = S.blocked.indexOf(id); if (i >= 0) S.blocked.splice(i, 1); else S.blocked.push(id); save(); netRender(); });
+    body.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { delete S.friends[b.dataset.del]; save(); netRender(); });
+    return;
+  }
+  if (NETUI.tab === 'chat') {
+    NET.unread = 0; netBadge();
+    const blk = NET.peer && S.blocked.includes(NET.peer);
+    body.innerHTML = `<div class="card">${status}<div class="chatlog" id="n-log">${NET.log.map(m => `<div class="msg ${m.who === 'me' ? 'me' : m.who === 'sys' ? 'sys' : ''}">${esc(m.text)}</div>`).join('') || '<div class="msg sys">연결되면 여기에서 이야기해요.</div>'}</div>
+      ${blk ? '<div class="muted">차단한 친구예요. 「친구」 탭에서 차단을 풀 수 있어요.</div>' : ''}
+      <div class="row"><input id="n-say" maxlength="120" placeholder="${on ? '할 말 쓰기' : '먼저 친구와 연결해요'}" ${on ? '' : 'disabled'} style="flex:1"><button class="btn go" id="n-send" ${on ? '' : 'disabled'}>보내기</button></div>
+      <div class="row">${['안녕!', '잘했어!', '한 판 더!', '고마워!', 'ㅋㅋㅋ', '👍'].map(t => `<button class="btn small" data-quick="${t}" ${on ? '' : 'disabled'}>${t}</button>`).join('')}</div>
+      <div class="muted">나쁜 말과 전화번호는 자동으로 *** 로 가려져요.</div></div>`;
+    const log = document.getElementById('n-log'); log.scrollTop = log.scrollHeight;
+    const send = t => { t = cleanText(String(t).trim()); if (!t || !on) return; sendNet({ t: 'chat', text: t }); NET.log.push({ who: 'me', text: t }); netRender(); const i = document.getElementById('n-say'); if (i) i.focus(); };
+    const inp = document.getElementById('n-say');
+    document.getElementById('n-send').onclick = () => send(inp.value);
+    inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(inp.value); } };
+    body.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => send(b.dataset.quick));
+    return;
+  }
+  if (NETUI.tab === 'rank') {
+    const keys = [['dex', '도감'], ['best', '연속 정답'], ['seals', '인장']];
+    NETUI.rk = NETUI.rk || 'dex';
+    const all = [{ ...myCard(), me: 1 }, ...Object.values(S.friends)].sort((a, b) => (b[NETUI.rk] || 0) - (a[NETUI.rk] || 0));
+    body.innerHTML = `<div class="card"><div class="row">${keys.map(([k, n]) => `<button class="btn small ${NETUI.rk === k ? 'go' : ''}" data-rk="${k}">${n}</button>`).join('')}</div>
+      <table>${all.map((c, i) => `<tr class="${c.me ? 'me' : ''}"><td>${i + 1}등</td><td>${esc(c.nick)}${c.me ? ' (나)' : ''}</td><td style="text-align:right">${c[NETUI.rk] || 0}</td></tr>`).join('')}</table>
+      <div class="muted">친구 기록은 마지막으로 연결했을 때 기록이에요. 다시 연결하면 새로 바뀌어요.</div></div>`;
+    body.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { NETUI.rk = b.dataset.rk; netRender(); });
+  }
 }
 // 마루가 달려와 말을 걸고 바로 대결
 function rivalEvent(k) {
@@ -1549,13 +1829,17 @@ const held = {}, pressed = {};
 const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right',
   t: 'tut', T: 'tut', z: 'a', Z: 'a', Enter: 'a', ' ': 'a', x: 'b', X: 'b', Escape: 'b', Backspace: 'b', m: 'menu', M: 'menu', '1': 'n0', '2': 'n1', '3': 'n2', '4': 'n3' };
 addEventListener('keydown', e => {
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (NETUI.open) { if (e.key === 'Escape') netClose(); return; }
   audioInit();
   const k = KEYMAP[e.key]; if (!k) return;
+  if (k === 'tut') { e.preventDefault(); if (!e.repeat) openTut(); return; }
   e.preventDefault();
   if (!e.repeat) pressed[k] = true;
   held[k] = true;
 });
 addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k) held[k] = false; });
+document.getElementById('netbtn').onclick = () => { audioInit(); netOpen(); };
 addEventListener('pointerdown', audioInit);
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
 document.querySelectorAll('[data-btn]').forEach(b => {
@@ -2696,6 +2980,7 @@ function dexToggle(id) {
 }
 function update() {
   frame++;
+  if (NETUI.open) return;
   if (TUT) { tutUpdate(); return; }
   if (banner && --banner.t <= 0) banner = null;
   if (anim) {
@@ -2923,6 +3208,7 @@ function start(data) {
   S.rivalDone = S.rivalDone || {}; S.gruntDone = S.gruntDone || {};
   S.wrong = S.wrong || {}; S.wrongOK = S.wrongOK || {}; S.stats = Object.assign({ streak: 0, best: 0, fish: 0, grads: 0, duels: 0 }, S.stats || {}); S.ach = S.ach || []; S.rod = S.rod || 0; S.boxSort = S.boxSort || 0;
   S.wear = Object.assign({ ...DEFAULT_WEAR }, S.wear || {}); S.ward = S.ward || []; S.decor = S.decor || []; S.room = S.room || {};
+  S.friends = S.friends || {}; S.blocked = S.blocked || []; S.nick = S.nick || '';
   if (!GRADES.includes(S.grade)) S.grade = 0;
   S.dexReward = S.dexReward || 0; S.dailyLast = S.dailyLast || ''; S.dailyStreak = S.dailyStreak || 0;
   if (S.started && !S.rival) { const st = STARTERS.find(k => S.caught.includes(k)) || '木'; S.rival = STARTERS[(STARTERS.indexOf(st) + 1) % 3]; S.rivalDone[0] = 1; }

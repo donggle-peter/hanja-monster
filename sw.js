@@ -1,5 +1,5 @@
 // 글자 몬스터 오프라인 캐시: 한 번 열면 인터넷 없이도 실행된다
-const CACHE = 'hanja-monster-v15';
+const CACHE = 'hanja-monster-v19';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
